@@ -1,6 +1,6 @@
 // Sucres et caps. Chaque paiement est une seule requête conditionnelle : personne ne dépense deux fois le même sucre.
 import * as db from '../core/db.mjs';
-import { today } from '../core/clock.mjs';
+import { DAY, now, today } from '../core/clock.mjs';
 import { notify } from './messages.mjs';
 import { setting } from './settings.mjs';
 
@@ -83,6 +83,11 @@ export function takeRound(player) {
 	});
 }
 
+/** Date à partir de laquelle ce joueur peut offrir du sucre ; null s'il le peut déjà. */
+export function giftsFrom(player) {
+	const date = player.createdAt + setting('gift_days') * DAY;
+	return date > now() ? date : null;
+}
 /** Faux si le joueur n'a pas assez de sucres roux. */
 export const offerSugar = (from, to, amount) => db.transaction(async () => {
 	if (amount < 1 || !await spendSugar(from.id, amount)) return false;

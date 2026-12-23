@@ -6,6 +6,7 @@ export const SETTINGS = {
 	white_sugars: { initial: 3, max: 100, label: 'Sucres blancs reçus chaque jour' },
 	daily_round: { initial: 20, max: 10_000, label: 'Sucres roux de la tournée du patron' },
 	sponsor_percentage: { initial: 15, max: 100, label: 'Part du parrain, en % de la tournée' },
+	gift_days: { initial: 0, max: 3650, label: "Jours d'ancienneté pour offrir du sucre à un joueur (0 : dès l'inscription)" },
 	victory_caps: { initial: 1, max: 10_000, label: 'Caps gagnées par victoire' },
 	robot_caps: { initial: 0, max: 10_000, label: 'Caps max par jour contre les robots (0 : ils ne rapportent rien)' },
 	table_price: { initial: 30, max: 10_000, label: "Prix d'une table, en sucres roux" },

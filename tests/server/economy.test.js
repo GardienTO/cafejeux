@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { earnCaps, payGame } from '../../server/game/purses.mjs';
+import { saveSetting } from '../../server/game/settings.mjs';
 import { excludes, includes } from '../support/markup.js';
 import { idOf, openSite } from '../support/site.js';
 
@@ -90,4 +91,19 @@ test('la première victoire est récompensée', async () => {
 	assert.equal((await site.purse('Bob')).caps, 0);
 	includes(await site.visit('Alice', 'pvmsg/list'), 'Bravo pour cette victoire');
 	includes(await site.visit('Bob', 'game/5/ranking'), 'Alice');
+});
+test("un compte trop récent n'offre pas de sucre", async () => {
+	await saveSetting('gift_days', 7);
+	await site.act('Alice', 'bank/take');
+	const path = `user/${await site.number('Bob')}/giveMoney`;
+	const page = await site.visit('Alice', path);
+	includes(page, 'trop récent');
+	excludes(page, '<form');
+	includes(await site.submit('Alice', path, { qty: 5 }), 'trop récent');
+	assert.equal((await site.purse('Bob')).boughtSugar, 0);
+	await site.wait(7 * DAY);
+	await site.act('Alice', 'user/drink?id=0');
+	includes(await site.visit('Alice', path), '<form');
+	includes(await site.submit('Alice', path, { qty: 5 }), 'Quelle générosité');
+	assert.equal((await site.purse('Bob')).boughtSugar, 5);
 });

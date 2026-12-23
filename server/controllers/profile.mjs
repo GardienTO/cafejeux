@@ -1,5 +1,5 @@
 // Page d'un joueur : scores, parties, meubles et cadeaux.
-import { local, now } from '../core/clock.mjs';
+import { local, now, shortDate } from '../core/clock.mjs';
 import { found } from '../core/http.mjs';
 import { areSeparated, contactKind } from '../game/contacts.mjs';
 import { drinkOfDay } from '../game/drinks.mjs';
@@ -9,7 +9,7 @@ import { findFurniture, furnitureOf, takeBack } from '../game/furniture.mjs';
 import { GAMES, releasedGames } from '../game/games.mjs';
 import { isBusy } from '../game/matchmaker.mjs';
 import { findByNumber, findPlayers } from '../game/players.mjs';
-import { findPurse, offerSugar } from '../game/purses.mjs';
+import { findPurse, giftsFrom, offerSugar } from '../game/purses.mjs';
 import { SCORES_PER_PAGE, scoresOf } from '../game/scores.mjs';
 import { furnitureItem } from '../game/shop.mjs';
 import { findTable, tablesOf } from '../game/tables.mjs';
@@ -106,11 +106,13 @@ export async function takeFurniture(req, res) {
 
 export async function gift(req, res) {
 	const player = await find(req);
-	res.page('profile/gift', { player, purse: await findPurse(req.player.id) });
+	res.page('profile/gift', { player, purse: await findPurse(req.player.id), gifts_from: giftsFrom(req.player) });
 }
 export async function giveSugar(req, res) {
 	const to = await find(req), amount = req.form.integer('qty');
 	if (to.id === req.player.id) return res.errors('Vous essayez de faire quoi là exactement ?');
+	const start = giftsFrom(req.player);
+	if (start !== null) return res.errors(`Votre compte est trop récent : vous pourrez offrir du sucre à partir de cette date : ${shortDate(start)}.`);
 	if (await areSeparated(req.player.id, to.id)) return res.errors('Ce joueur ne peut pas recevoir vos cadeaux.');
 	if (!await offerSugar(req.player, to, amount)) return res.errors("Vous n'avez pas assez de sucre.");
 	res.page('profile/gift_done', { amount, purse: await findPurse(req.player.id) });

@@ -9,10 +9,14 @@
     Seuls les sucres <strong>roux</strong> peuvent être donnés.
   </p>
   <p>Vous possédez {{ ui.sugar(purse.boughtSugar) }}.</p>
+  {% if gifts_from is not null %}
+  <p class="nack">Votre compte est trop récent : vous pourrez offrir du sucre à partir de cette date : {{ gifts_from|short_date }}.</p>
+  {% else %}
   <form {{ ui.posts('user/' ~ player.number ~ '/giveMoney') }}>
     <div id="formError"></div>
     {{ ui.field('qty', 'Sucres roux', 1) }}
     {{ ui.submit('Offrir à ' ~ player.displayName) }}
   </form>
+  {% endif %}
   <div class="actions"><a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retourner à sa fiche</a></div>
 {% endblock %}
