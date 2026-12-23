@@ -81,7 +81,7 @@ export async function local(req, res) {
 
 /** Ce que disent les navigateurs des parties contre un robot, jouées sans le site. */
 export async function startRobot(req, res) {
-	await startRobotGame(req.player.id);
+	await startRobotGame(req.player.id, req.query.integer('level'));
 	res.data({ caps: await nextPrize(req.player.id), limit: robotLimit() });
 }
 export async function winRobot(req, res) { res.data({ caps: await winRobotGame(req.player.id), limit: robotLimit() }); }

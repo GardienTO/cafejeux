@@ -160,18 +160,18 @@ class DuelTable extends HTMLElement {
 
 	async #playWithRobot() {
 		const { game, file, options } = this.dataset;
+		const { rank, name: level } = this.#view.robotLevel;
 		// La plupart des joueurs n'ont jamais besoin des robots : ils ne sont pas dans les scripts de la première page.
 		const [files, { RobotTable }, prize] = await Promise.all([
 			loadFiles(file),
 			import('./robot-table.js'),
-			server.startRobot().catch(() => NO_PRIZE),
+			server.startRobot(rank).catch(() => NO_PRIZE),
 		]);
 		if (!this.#searching) {
 			return;
 		}
 		// Quelqu'un peut arriver juste avant : js/live/news.js ouvre alors sa partie.
 		server.cancelSearch();
-		const { rank, name: level } = this.#view.robotLevel;
 		this.#robotTable = new RobotTable({
 			game: Number(game),
 			level: rank,

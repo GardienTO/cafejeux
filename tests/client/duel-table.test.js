@@ -243,21 +243,21 @@ test('une victoire contre un robot rapporte des caps, si le site en donne', asyn
 	click(table, 'search');
 	await wait(5);
 	await waitForRobot(table);
-	assert.deepEqual(page.robot, ['robot/start']);
+	assert.deepEqual(page.robot, ['robot/start?level=1']);
 	assert.match(page.texts.join(''), /ne coûte pas de sucre, et une victoire vous rapporte 2 caps\./);
 
 	await wait(1);
 	page.client.settings.bridge.win(page.client.settings.player);
 	page.client.settings.bridge.end();
 	await settle();
-	assert.deepEqual(page.robot, ['robot/start', 'robot/win'], 'aussitôt : le joueur peut partir');
+	assert.deepEqual(page.robot, ['robot/start?level=1', 'robot/win'], 'aussitôt : le joueur peut partir');
 	// Le robot joue ici sa propre partie, sans fin : il part.
 	mock.method(console, 'error', () => {});
 	mock.method(Robot.prototype, 'tick', () => {
 		throw new Error('The end');
 	});
 	await wait(3);
-	assert.deepEqual(page.robot, ['robot/start', 'robot/win']);
+	assert.deepEqual(page.robot, ['robot/start?level=1', 'robot/win']);
 	assert.deepEqual(
 		page.parts.map(({ textContent }) => textContent).filter(text => /remportez|gagnez/.test(text)),
 		['Robot a quitté la partie : vous remportez ce match !', 'Vous gagnez 2 caps !'],

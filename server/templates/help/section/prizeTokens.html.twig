@@ -10,9 +10,10 @@
   vous gagnez
   {{ ui.caps(setting('victory_caps')) }}.
 </p>
-{% if setting('robot_caps') and setting('victory_caps') %}
+{% if setting('robot_caps') %}
 <p>
-  Quand il n'y a personne, une victoire contre un robot en rapporte autant, jusqu'à
+  Quand il n'y a personne, une victoire contre un robot rapporte {{ ui.caps(setting('robot_easy_caps')) }} s'il est facile,
+  {{ ui.caps(setting('robot_medium_caps')) }} s'il est moyen et {{ ui.caps(setting('robot_hard_caps')) }} s'il est difficile, jusqu'à
   {{ ui.caps(setting('robot_caps')) }} par jour.
 </p>
 {% endif %}

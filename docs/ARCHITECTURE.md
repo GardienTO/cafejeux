@@ -202,9 +202,9 @@ la file d'attente sont appelés une seconde avant.
 
 - Tout se passe dans le navigateur, avec un serveur en mémoire et un second client jamais dessiné. La partie ne coûte
   pas de sucre, ne donne pas d'expérience et n'apparaît pas dans l'historique.
-- Une victoire ne rapporte rien, sauf si les administrateurs fixent un nombre de caps par jour (réglage `robot_caps`).
-  Rien ne prouve cette victoire : garder cette limite basse.
-- Le joueur choisit un robot facile, moyen ou difficile.
+- Le joueur choisit un robot facile, moyen ou difficile. Une victoire rapporte 1, 2 ou 3 caps selon ce niveau, noté au début de
+  la partie, et 10 caps au plus par jour. Les administrateurs changent ces valeurs (réglages `robot_…`). Rien ne prouve cette
+  victoire : garder la limite du jour basse.
 - `public/js/play/robots/` a un fichier par jeu, dont la fonction `choose()` lit le programme et renvoie les coups à
   jouer. Son tableau `LEVELS` règle chaque niveau : coups d'avance, erreurs de visée, coups au hasard.
 - Pour Anticorp's et Marbils, `miniwar-battle.js` et `marbil-table.js` refont la physique du programme : le robot essaie

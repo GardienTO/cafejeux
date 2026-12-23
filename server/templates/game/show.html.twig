@@ -7,8 +7,8 @@
   {% endset %}
   {% if game.released %}
     {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas.' %}
-    {% if setting('robot_caps') and setting('victory_caps') %}
-      {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas dans les classements. Vous pouvez y gagner ' ~ setting('robot_caps') ~ ' caps par jour.' %}
+    {% if setting('robot_caps') %}
+      {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas dans les classements. Vous pouvez y gagner ' ~ setting('robot_easy_caps') ~ ' caps en facile, ' ~ setting('robot_medium_caps') ~ ' en moyen et ' ~ setting('robot_hard_caps') ~ ' en difficile, jusqu\'à ' ~ setting('robot_caps') ~ ' par jour.' %}
     {% endif %}
     <h1><strong>Bar :</strong> {{ game.name }}</h1>
     {# js/duel/ remplit cette page pendant une partie. Les ids et les classes sont ceux d'origine. #}

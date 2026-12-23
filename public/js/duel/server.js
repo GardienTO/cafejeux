@@ -37,7 +37,7 @@ export const server = {
 	/** Marche même pendant la fermeture de la page. */
 	leave: id => navigator.sendBeacon(`duel/${id}/leave`),
 	/** Rendent les caps d'une victoire contre un robot, et la limite du jour. */
-	startRobot: () => request('robot/start'),
+	startRobot: level => request(`robot/start?level=${level}`),
 	beatRobot: () => request('robot/win', 'POST', undefined, { keepalive: true }),
 	recording: (id, from) => request(`party/${id}/messages?from=${from}`, 'GET'),
 };

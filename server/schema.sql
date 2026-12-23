@@ -170,13 +170,14 @@ CREATE TABLE IF NOT EXISTS duel_queue (
   seen_at BIGINT NOT NULL
 );
 
--- Caps gagnés contre les robots. `started_at` : dernière partie qui n'a encore rien rapporté. `caps` : ceux de `day`.
+-- Caps gagnés contre les robots. `started_at` : dernière partie qui n'a encore rien rapporté. `caps` : ceux de `day`. `level` : 0 facile, 1 moyen, 2 difficile.
 CREATE TABLE IF NOT EXISTS robot_prize (
   player_id VARCHAR(36) PRIMARY KEY REFERENCES player (id) ON DELETE CASCADE,
   started_at BIGINT,
   day VARCHAR(10) NOT NULL,
   caps INTEGER NOT NULL
 );
+ALTER TABLE robot_prize ADD COLUMN IF NOT EXISTS level SMALLINT NOT NULL DEFAULT 0;
 
 -- Défis, supprimés une fois acceptés. `answer` : texte d'un refus, gardé jusqu'à sa lecture.
 CREATE TABLE IF NOT EXISTS challenge (
