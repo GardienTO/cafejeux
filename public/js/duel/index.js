@@ -14,9 +14,6 @@ const ROBOT_CONFIRMATION = 'Êtes-vous sûr de vouloir abandonner la partie cont
 /** Quand le site ne répond pas : une partie contre un robot n'en a pas besoin. */
 const NO_PRIZE = { caps: 0, limit: 0 };
 
-/** Secondes de recherche avant qu'un robot vienne. La page le dit aussi. */
-const ROBOT_WAIT = 5;
-
 class DuelTable extends HTMLElement {
 	#view = new DuelView(this);
 	#ticker = null;
@@ -123,7 +120,7 @@ class DuelTable extends HTMLElement {
 			} else if (duel !== null) {
 				// Le joueur est parti pendant que la réponse arrivait.
 				server.leave(duel.id);
-			} else if (this.#waited >= ROBOT_WAIT && this.#view.wantsRobot) {
+			} else if (this.#waited >= Number(this.dataset.robotDelay) && this.#view.wantsRobot) {
 				await this.#playWithRobot();
 			}
 		} catch (error) {

@@ -112,7 +112,7 @@ await import('../../public/js/duel/index.js');
 
 function openTable() {
 	const table = new elements['duel-table']();
-	Object.assign(table.dataset, { game: String(EXPANZ), file: 'expanz', options: '[]' });
+	Object.assign(table.dataset, { game: String(EXPANZ), file: 'expanz', options: '[]', robotDelay: '5' });
 	table.querySelector('.users .field1 .name').textContent = 'Alice';
 	table.connectedCallback();
 	return table;
@@ -234,6 +234,15 @@ test("un robot vient après 5 secondes, si le joueur l'accepte", async () => {
 	click(table, 'abandon');
 	assert.deepEqual(page.beacons, ['duel/search/cancel']);
 	assert.equal(page.ticker, null);
+});
+
+test("les administrateurs choisissent quand vient un robot", async () => {
+	const table = openTable();
+	table.dataset.robotDelay = '0';
+	tick(table, true);
+	click(table, 'search');
+	await waitForRobot(table);
+	assert.equal(opponentOf(table), 'Robot', 'tout de suite');
 });
 
 test('une victoire contre un robot rapporte des caps, si le site en donne', async () => {

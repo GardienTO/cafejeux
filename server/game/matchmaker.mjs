@@ -1,20 +1,18 @@
 // Réunit les joueurs : recherche au bar, file d'attente de ceux qui n'ont plus de sucre, et défis acceptés.
 import { randomInt } from 'node:crypto';
 import * as db from '../core/db.mjs';
-import { now } from '../core/clock.mjs';
+import { SECOND, now } from '../core/clock.mjs';
 import { createDuel, findUnfinished, joinDuel } from './duels.mjs';
 import { optionsOfPlayers } from './games.mjs';
 import { lockPlayers } from './players.mjs';
 import { findPurse, payGame } from './purses.mjs';
 import { updateDuel } from './referee.mjs';
+import { setting } from './settings.mjs';
 
 /** Qui attend un adversaire demande des nouvelles chaque seconde ; dans la file, toutes les quelques secondes. */
 const MAX_SEARCH_SILENCE = 15_000, MAX_QUEUE_SILENCE = 30_000;
-/**
- * Ensuite, un joueur seul joue avec quelqu'un de la file. Doit rester plus court que l'attente d'un robot (js/duel/index.js) : une
- * personne passe d'abord.
- */
-const MAX_WAIT = 4_000;
+/** Ensuite, un joueur seul joue avec quelqu'un de la file, toujours avant qu'un robot vienne. */
+const maxWait = () => Math.min(4, Math.max(0, setting('robot_delay') - 1)) * SECOND;
 
 export const joinQueue = playerId => db.run(
 	`INSERT INTO duel_queue (player_id, joined_at, seen_at) VALUES (:playerId, :now, :now)
@@ -97,7 +95,7 @@ export async function search(playerId, gameId) {
 	return db.transaction(async () => {
 		const opponentId = await takeWaiting(gameId, playerId);
 		let duel = opponentId === null ? null : await startDuel({ gameId, kind: 'bar', ids: [playerId, opponentId] });
-		if (duel === null && await wait(gameId, playerId) >= MAX_WAIT) duel = await startWithQueue(gameId, playerId);
+		if (duel === null && await wait(gameId, playerId) >= maxWait()) duel = await startWithQueue(gameId, playerId);
 		if (duel !== null) await join(duel);
 		return duel;
 	});

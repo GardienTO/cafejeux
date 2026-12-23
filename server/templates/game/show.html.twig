@@ -6,13 +6,14 @@
     <a class="button b_friend" href="/local/{{ game.id }}" target="_blank">Jouer à deux sur le même écran</a>
   {% endset %}
   {% if game.released %}
-    {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas.' %}
+    {% set delay = setting('robot_delay') %}
+    {% set robot = 'Il vient ' ~ (delay ? 'après ' ~ delay ~ (delay > 1 ? ' secondes' : ' seconde') : 'tout de suite') ~ ", si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas dans les classements." %}
     {% if setting('robot_caps') %}
-      {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas dans les classements. Vous pouvez y gagner ' ~ setting('robot_easy_caps') ~ ' caps en facile, ' ~ setting('robot_medium_caps') ~ ' en moyen et ' ~ setting('robot_hard_caps') ~ ' en difficile, jusqu\'à ' ~ setting('robot_caps') ~ ' par jour.' %}
+      {% set robot = robot ~ ' Vous pouvez y gagner ' ~ setting('robot_easy_caps') ~ ' caps en facile, ' ~ setting('robot_medium_caps') ~ ' en moyen et ' ~ setting('robot_hard_caps') ~ " en difficile, jusqu'à " ~ setting('robot_caps') ~ ' par jour.' %}
     {% endif %}
     <h1><strong>Bar :</strong> {{ game.name }}</h1>
     {# js/duel/ remplit cette page pendant une partie. Les ids et les classes sont ceux d'origine. #}
-    <duel-table class="game" data-game="{{ game.id }}" data-file="{{ game.slug }}" data-options="{{ options|json_encode }}"{% if game.hint %} data-hint="{{ game.hint }}"{% endif %}{% if expected %} data-expected="1"{% endif %}>
+    <duel-table class="game" data-game="{{ game.id }}" data-file="{{ game.slug }}" data-options="{{ options|json_encode }}" data-robot-delay="{{ delay }}"{% if game.hint %} data-hint="{{ game.hint }}"{% endif %}{% if expected %} data-expected="1"{% endif %}>
       {{ ui.sizes() }}
       <div id="backButton"><a class="button b_back" {{ ui.to('game') }}>Choisir un autre jeu</a></div>
       <table>

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { joinQueue } from '../../server/game/matchmaker.mjs';
 import { saveSetting } from '../../server/game/settings.mjs';
 import { excludes, includes } from '../support/markup.js';
-import { openSite } from '../support/site.js';
+import { idOf, openSite } from '../support/site.js';
 
 const site = openSite();
 const NOTHING = { caps: 0, limit: 0 };
@@ -38,7 +39,7 @@ test('les administrateurs changent ces valeurs', async () => {
 	await saveSetting('robot_caps', 0);
 	assert.deepEqual(await start(2), NOTHING);
 	assert.equal(await beatRobot(2), 0);
-	includes(await site.visit('Alice', 'game/1'), 'ne coûte pas de sucre et ne compte pas.');
+	includes(await site.visit('Alice', 'game/1'), 'ne compte pas dans les classements."');
 	excludes(await site.visit('Alice', 'help/prizeTokens'), 'robot');
 });
 test('une partie rapporte ses caps une fois', async () => {
@@ -50,4 +51,16 @@ test('une partie rapporte ses caps une fois', async () => {
 	assert.equal((await win()).caps, 1);
 	assert.equal((await win()).caps, 0, 'la même partie');
 	assert.equal((await site.purse('Alice')).caps, 1);
+});
+test("les administrateurs choisissent quand vient un robot", async () => {
+	includes(await site.visit('Alice', 'game/1'), 'après 5 secondes');
+	await saveSetting('robot_delay', 1);
+	const page = await site.visit('Alice', 'game/1');
+	includes(page, 'data-robot-delay="1"');
+	includes(page, 'après 1 seconde,');
+	await saveSetting('robot_delay', 0);
+	includes(await site.visit('Alice', 'game/1'), 'tout de suite');
+	// La file des joueurs sans sucre passe toujours avant le robot.
+	await joinQueue(idOf('Alice'));
+	assert.ok((await site.json('Bob', 'POST', 'duel/search/5')).duel);
 });

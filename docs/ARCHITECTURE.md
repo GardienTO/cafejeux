@@ -175,7 +175,7 @@ seconde : un coup met au plus une seconde à arriver.
 | `robot-table.js` | robot à la place de l'adversaire |
 
 - `game/matchmaker.mjs` réunit deux joueurs qui cherchent le même jeu, et tire au sort celui qui commence. Une option de jeu sert
-  si les deux l'ont activée. Après 4 secondes, l'adversaire peut venir de la file des joueurs sans sucre.
+  si les deux l'ont activée. Après 4 secondes au plus, l'adversaire peut venir de la file des joueurs sans sucre.
 - `game/challenges.mjs` lance un duel entre deux joueurs d'accord : match amical, ou partie de leur table.
 - `game/referee.mjs` garde les messages et passe le tour. Chaque joueur a 5 minutes pour toute la partie, comme sur le site
   d'origine. Les limites de temps sont vérifiées quand un joueur demande des nouvelles.
@@ -197,8 +197,8 @@ retrouve son sucre, et `game/audit.mjs` montre aux administrateurs qui est souve
 
 ## Robots
 
-Si le joueur l'accepte, un robot prend la place de l'adversaire quand personne ne vient après 5 secondes. Les joueurs de
-la file d'attente sont appelés une seconde avant.
+Si le joueur l'accepte, un robot prend la place de l'adversaire quand personne ne vient après 5 secondes (réglage
+`robot_delay`). Les joueurs de la file d'attente sont appelés au moins une seconde avant.
 
 - Tout se passe dans le navigateur, avec un serveur en mémoire et un second client jamais dessiné. La partie ne coûte
   pas de sucre, ne donne pas d'expérience et n'apparaît pas dans l'historique.
