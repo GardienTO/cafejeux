@@ -142,6 +142,11 @@ function borrow(place, length) {
 /** Un flou cache les détails : un grand est fait sur une image plus petite, où il couvre encore ce nombre de pixels. */
 const ENOUGH_PIXELS = 8;
 
+/** Vrai si une partie de l'image donne les mêmes pixels que l'image entière. */
+export function isLocal({ type, blurX, blurY }, scale) {
+	return type === 'ColorMatrix' || Math.max(blurX, blurY) * scale < 2 * ENOUGH_PIXELS;
+}
+
 /** Remplace chaque pixel par la moyenne de ses voisins, autant de fois que le dit la qualité. */
 function blur(plane, { width, height, blurX, blurY, quality }) {
 	const [kx, ky] = [blurX, blurY].map(size => Math.max(1, Math.floor(size / ENOUGH_PIXELS)));

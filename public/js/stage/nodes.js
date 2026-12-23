@@ -1,3 +1,4 @@
+import { areSame } from './effects.js';
 import { IDENTITY, SAME_COLORS, combine, invert, isSameList, joinBounds, moveBounds, toPoint } from './geometry.js';
 import { canReveal, isClear } from './looks.js';
 
@@ -192,7 +193,7 @@ export class Node {
 			if (colors !== undefined) {
 				this.colors = colors;
 			}
-			if (filters !== undefined) {
+			if (filters !== undefined && !areSame(filters, this.filters)) {
 				this.filters = filters;
 			}
 			this.blendMode = blendMode ?? this.blendMode;

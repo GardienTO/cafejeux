@@ -1,4 +1,4 @@
-import { IDENTITY, SAME_COLORS, applyColors, invert, mix, scaleOf, toCss, toPoint } from './geometry.js';
+import { IDENTITY, SAME_COLORS, applyColors, invert, joinBounds, mix, scaleOf, toCss, toPoint } from './geometry.js';
 import { platform } from './platform.js';
 
 /** Moitié du carré où les dégradés sont décrits. */
@@ -284,16 +284,27 @@ export class Picture {
 				this.#tints.clear();
 			}
 			const canvas = platform.createCanvas(this.width, this.height);
-			const context = canvas.getContext('2d', { willReadFrequently: true });
-			context.drawImage(this.canvas, 0, 0);
-			tint(context, 0, 0, this.width, this.height, [...colors.slice(0, 3), 1, ...colors.slice(4)]);
-			this.#tints.set(key, canvas);
+			canvas.getContext('2d', { willReadFrequently: true });
+			this.#tints.set(key, { canvas, old: [0, this.width, 0, this.height] });
 		}
-		return this.#tints.get(key);
+		const known = this.#tints.get(key);
+		if (known.old !== null) {
+			const [left, right, top, bottom] = known.old;
+			const place = [left, top, right - left, bottom - top];
+			const context = known.canvas.getContext('2d');
+			context.clearRect(...place);
+			context.drawImage(this.canvas, ...place, ...place);
+			tint(context, ...place, [...colors.slice(0, 3), 1, ...colors.slice(4)]);
+			known.old = null;
+		}
+		return known.canvas;
 	}
 
-	forgetTints() {
-		this.#tints.clear();
+	/** @param {number[]} box pixels changés */
+	changed(box) {
+		this.#tints.forEach(known => {
+			known.old = joinBounds(known.old, box);
+		});
 	}
 }
 

@@ -11,6 +11,28 @@ export function readLook(node) {
 	return look;
 }
 
+/**
+ * Images dont seuls des pixels ont changé entre deux listes, et où : `{ image, box }`. Null si autre chose a changé.
+ */
+export function findChanges(old, look) {
+	if (old.length !== look.length) {
+		return null;
+	}
+	const changes = [];
+	for (let i = 0; i < look.length; i++) {
+		if (look[i] === old[i]) {
+			continue;
+		}
+		const image = look[i - 1];
+		const box = image?.bitmap?.lastChanges(look[i] - old[i]) ?? null;
+		if (box === null) {
+			return null;
+		}
+		changes.push({ image, box });
+	}
+	return changes;
+}
+
 /** Ce qui est autour peut encore remontrer ce que ces couleurs cachent : voir canReveal(). */
 export function isClear(colors) {
 	return colors[3] <= 0 && colors[7] <= 0;

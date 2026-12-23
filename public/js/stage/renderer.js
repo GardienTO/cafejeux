@@ -1,7 +1,7 @@
 import { SAME_COLORS, combine, combineColors, isSameList, joinBounds, moveBounds, scaleOf } from './geometry.js';
 import { tint } from './drawings.js';
-import { applyFilter, marginOf } from './filters.js';
-import { readLook } from './looks.js';
+import { applyFilter, isLocal, marginOf } from './filters.js';
+import { findChanges, readLook } from './looks.js';
 import { forDrawing, forReading } from './spares.js';
 
 const OPERATIONS = {
@@ -21,6 +21,10 @@ const OPERATIONS = {
 };
 /** Plus grand effet gardé avec ce qu'on n'en voit pas, en pixels. */
 const MAX_AREA = 2_500_000;
+/** Un effet qui change de forme de moins de pixels que cela est gardé. */
+const UNSEEN = 0.25;
+/** Un effet est refait en entier quand plus de cette part a changé. */
+const MAX_PART = 0.5;
 /** Couleurs d'un masque : seule sa forme compte. */
 const SOLID = [0, 0, 0, 0, 0, 0, 0, 255];
 
@@ -186,9 +190,12 @@ export class Surface {
 		const [x, y] = [Math.round(matrix[4]), Math.round(matrix[5])];
 		const known = node.effect ?? null;
 		const isSame =
-			known !== null && known.filters === node.filters && isSameList(known.turn, turn) && hasSameLook(known, node);
+			known !== null &&
+			known.filters === node.filters &&
+			isNearly(known, turn) &&
+			(hasSameLook(known, node) || this.#repair(known, node));
 		const place = [x, y, this.width, this.height];
-		const canStay = isSame && (known.isWhole || isSameList(known.place, place));
+		const canStay = isSame && (known.isWhole || isSameList(known.place, place) || this.#slide(known, node, place));
 		// Ce qui bouge sans autre changement n'aura pas à être refait.
 		if (!canStay) {
 			forget(known);
@@ -207,11 +214,109 @@ export class Surface {
 		context.restore();
 	}
 
+	/** Ne refait que ce qui entoure les pixels changés d'une image, comme un trou dans un terrain. */
+	#repair(effect, node) {
+		const look = readLook(node);
+		const changes = this.#canPatch(effect, node) ? findChanges(effect.look, look) : null;
+		if (changes === null || !changes.every(({ image }) => image.isIn(node))) {
+			return false;
+		}
+		const origin = [...effect.turn, 0, 0];
+		const [mx, my] = marginsOf(node, this.scale);
+		const { width, height } = effect.surface;
+		let changed = null;
+		for (const { image, box } of changes) {
+			let [matrix, margins] = [image.matrix, [0, 0]];
+			for (let one = image.parent; one !== node; one = one.parent) {
+				matrix = combine(one.matrix, matrix);
+				margins = marginsOf(one, this.scale).map((margin, i) => margin + margins[i]);
+			}
+			const bounds = moveBounds(combine(origin, matrix), box.map(length => length * 20));
+			changed = joinBounds(changed, widen(bounds, [margins[0] + mx + 2, margins[1] + my + 2]));
+		}
+		const left = Math.max(0, Math.floor(changed[0]) - effect.x);
+		const right = Math.min(width, Math.ceil(changed[1]) - effect.x);
+		const top = Math.max(0, Math.floor(changed[2]) - effect.y);
+		const bottom = Math.min(height, Math.ceil(changed[3]) - effect.y);
+		if ((right - left) * (bottom - top) > width * height * MAX_PART) {
+			return false;
+		}
+		if (right > left && bottom > top) {
+			this.#patch(effect, node, [left, right, top, bottom]);
+			forgetTint(effect);
+		}
+		Object.assign(effect, { look, version: node.version });
+		return true;
+	}
+
+	/** Quand un très grand nœud bouge, seules les bandes qui entrent dans la vue sont faites. */
+	#slide(effect, node, place) {
+		const bounds = reachOf(node, [...effect.turn, 0, 0], this.scale);
+		if (!this.#canPatch(effect, node) || bounds === null || !isSameList(effect.place.slice(2), place.slice(2))) {
+			return false;
+		}
+		const margins = marginsOf(node, this.scale);
+		const whole = boxAround(bounds, margins);
+		if (areaOf(whole) <= MAX_AREA) {
+			return false;
+		}
+		const [mx, my] = margins;
+		const [left, right, top, bottom] = this.#limitToView(whole, place, margins);
+		const [width, height] = [right - left, bottom - top];
+		// Les pixels du bord de l'ancienne vue n'ont pas tous leurs voisins.
+		const { surface: old, x, y } = effect;
+		const [fromX, toX] = [Math.max(left, x + mx) - left, Math.min(right, x + old.width - mx) - left];
+		const [fromY, toY] = [Math.max(top, y + my) - top, Math.min(bottom, y + old.height - my) - top];
+		if (toX <= fromX || toY <= fromY || (toX - fromX) * (toY - fromY) < width * height * MAX_PART) {
+			return false;
+		}
+		const surface = new Surface(effect.spares.take(width, height), old.view, width, height);
+		const kept = [toX - fromX, toY - fromY];
+		surface.context.setTransform(1, 0, 0, 1, 0, 0);
+		surface.context.drawImage(old.canvas, fromX + left - x, fromY + top - y, ...kept, fromX, fromY, ...kept);
+		forget(effect);
+		Object.assign(effect, { surface, place, x: left, y: top });
+		for (const box of [
+			[0, width, 0, fromY],
+			[0, width, toY, height],
+			[0, fromX, fromY, toY],
+			[toX, width, fromY, toY],
+		]) {
+			if (box[1] > box[0] && box[3] > box[2]) {
+				this.#patch(effect, node, box);
+			}
+		}
+		return true;
+	}
+
+	#canPatch(effect, { filters }) {
+		return effect.surface !== null && filters.length > 0 && filters.every(filter => isLocal(filter, this.scale));
+	}
+
+	/** Refait une partie d'un effet, avec ses voisins, dont elle dépend. */
+	#patch(effect, node, [left, right, top, bottom]) {
+		const { x, y, surface, spares } = effect;
+		const [mx, my] = marginsOf(node, this.scale);
+		const box = [x + left - mx, x + right + mx, y + top - my, y + bottom + my];
+		const { canvas, image } = this.#drawEffect(node, effect.turn, box, spares);
+		surface.context.putImageData(image, left - mx, top - my, mx, my, right - left, bottom - top);
+		spares.give(canvas);
+	}
+
+	/** Seulement ce qui se voit d'un grand nœud. */
+	#limitToView([left, right, top, bottom], [x, y], [mx, my]) {
+		return [
+			Math.max(left, -x - mx),
+			Math.min(right, this.width - x + mx),
+			Math.max(top, -y - my),
+			Math.min(bottom, this.height - y + my),
+		];
+	}
+
 	/** @param {number} maxArea au-delà, seule la partie visible de l'effet est faite */
 	#createEffect(node, turn, place, maxArea) {
-		const [x, y] = place;
 		const origin = [...turn, 0, 0];
-		const [mx, my] = marginsOf(node, this.scale);
+		const margins = marginsOf(node, this.scale);
 		const spares = node.filters.length > 0 ? forReading : forDrawing;
 		const effect = {
 			version: node.version,
@@ -220,6 +325,7 @@ export class Surface {
 			turn,
 			place,
 			spares,
+			bounds: node.bounds,
 			surface: null,
 			tinted: null,
 			isWhole: true,
@@ -228,20 +334,9 @@ export class Surface {
 		if (bounds === null) {
 			return effect;
 		}
-		let box = [
-			Math.floor(bounds[0]) - mx - 1,
-			Math.ceil(bounds[1]) + mx + 1,
-			Math.floor(bounds[2]) - my - 1,
-			Math.ceil(bounds[3]) + my + 1,
-		];
-		if ((box[1] - box[0]) * (box[3] - box[2]) > maxArea) {
-			// Seulement ce qui se voit d'un grand nœud.
-			const seen = [
-				Math.max(box[0], -x - mx),
-				Math.min(box[1], this.width - x + mx),
-				Math.max(box[2], -y - my),
-				Math.min(box[3], this.height - y + my),
-			];
+		let box = boxAround(bounds, margins);
+		if (areaOf(box) > maxArea) {
+			const seen = this.#limitToView(box, place, margins);
 			effect.isWhole = isSameList(seen, box);
 			box = seen;
 		}
@@ -249,23 +344,38 @@ export class Surface {
 		if (right <= left || bottom <= top) {
 			return effect;
 		}
+		return Object.assign(effect, { surface: this.#drawEffect(node, turn, box, spares).surface, x: left, y: top });
+	}
+
+	/** @param {number[]} box gauche, droite, haut et bas, à partir de la place du nœud */
+	#drawEffect(node, turn, [left, right, top, bottom], spares) {
 		const [width, height] = [right - left, bottom - top];
 		const canvas = spares.take(width, height);
 		// Les masques se trouvent à partir de la place du nœud sur la scène.
 		const world = combine(this.view, node.world);
 		const surface = new Surface(canvas, move(this.view, -world[4] - left, -world[5] - top), width, height);
-		surface.#drawContent(node, move(origin, -left, -top), SAME_COLORS);
+		surface.#drawContent(node, [...turn, -left, -top], SAME_COLORS);
+		let image = null;
 		if (node.filters.length > 0) {
-			const image = surface.context.getImageData(0, 0, width, height);
+			image = surface.context.getImageData(0, 0, width, height);
 			node.filters.forEach(filter => applyFilter(image, filter, this.scale));
 			surface.context.putImageData(image, 0, 0);
 		}
-		return Object.assign(effect, { surface, x: left, y: top });
+		return { surface, canvas, image };
 	}
 }
 
 function move([a, b, c, d, x, y], dx, dy) {
 	return [a, b, c, d, x + dx, y + dy];
+}
+
+/** Certains décors changent de taille sans cesse, de bien moins d'un pixel. */
+function isNearly({ turn, bounds }, next) {
+	if (isSameList(turn, next)) {
+		return true;
+	}
+	const change = moveBounds([...turn.map((value, i) => next[i] - value), 0, 0], bounds);
+	return change !== null && change.every(length => Math.abs(length) < UNSEEN);
 }
 
 function hasSameLook(effect, node) {
@@ -305,7 +415,7 @@ function marginsOf({ filters }, scale) {
 }
 
 /** Ce que couvre un nœud avec les effets de son contenu, en pixels. */
-function reachOf(node, matrix, scale) {
+export function reachOf(node, matrix, scale) {
 	return node.children === null ? moveBounds(matrix, node.bounds) : reachOfAll(node.children, matrix, scale);
 }
 
@@ -322,6 +432,13 @@ function reachOfAll(nodes, matrix, scale) {
 function widen(bounds, [mx, my]) {
 	return bounds === null ? null : [bounds[0] - mx, bounds[1] + mx, bounds[2] - my, bounds[3] + my];
 }
+
+/** En pixels entiers, avec la place des effets. */
+function boxAround([left, right, top, bottom], [mx, my]) {
+	return [Math.floor(left) - mx - 1, Math.ceil(right) + mx + 1, Math.floor(top) - my - 1, Math.ceil(bottom) + my + 1];
+}
+
+const areaOf = ([left, right, top, bottom]) => (right - left) * (bottom - top);
 
 function forgetTint(effect) {
 	if (effect.tinted !== null) {

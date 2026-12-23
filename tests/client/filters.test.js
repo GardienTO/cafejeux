@@ -1,8 +1,10 @@
 import { createCanvas } from '@napi-rs/canvas';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { Bitmap } from '../../public/js/stage/bitmaps.js';
 import { NODE } from '../../public/js/stage/faces.js';
 import { applyFilter } from '../../public/js/stage/filters.js';
+import { ImageNode } from '../../public/js/stage/nodes.js';
 import { play } from '../support/stage.js';
 
 const WIDTH = 90;
@@ -98,4 +100,75 @@ test('les effets qui ne changent pas sont gardés', async () => {
 	assert.equal(second.isWhole, true, "le reste servira, puisqu'il bouge");
 	node.face._x += 10;
 	assert.equal(draw(), second);
+});
+
+/** Scène avec une seule image, entourée d'une lumière. */
+async function showTerrain(size) {
+	const { stage } = await play('viewer', {
+		width: 200,
+		height: 200,
+		variables: { gfx: '0,0,0,0,0,0,0,0,2,0,0,0,3,0,3,6,6,0', avatarurl: 'avatar', dir: '0' },
+	});
+	const { root, language } = stage;
+	[...root.children].forEach(child => root.remove(child));
+	const terrain = new Bitmap(size, size, true, 0);
+	for (let x = 20; x < size; x += 50) {
+		terrain.fill(x, 40 + (x % 70), 30, size - 150, 0xff40a060);
+	}
+	const node = root.face.createEmptyMovieClip('terrain', 1)[NODE];
+	node.face.filters = [language.create(language.globals.flash.filters.GlowFilter, 0, 1, 2, 2, 2)];
+	const canvas = createCanvas(400, 400);
+	const redo = () => node.add(new ImageNode(stage, terrain, false), 0);
+	redo();
+	return {
+		node,
+		terrain,
+		redo,
+		draw() {
+			stage.render(canvas, [2, 0, 0]);
+			return Buffer.from(canvas.getContext('2d').getImageData(0, 0, 400, 400).data);
+		},
+	};
+}
+
+test("un trou dans un terrain ne refait que les pixels d'autour", async () => {
+	const { node, terrain, redo, draw } = await showTerrain(200);
+	draw();
+	node.face._x += 1;
+	const before = draw();
+	const { effect } = node;
+	assert.equal(effect.isWhole, true);
+	assert.equal(terrain.read(80, 145) >>> 24, 0);
+	assert.equal(terrain.read(85, 85) >>> 24, 255);
+
+	const hole = new Bitmap(30, 30, true, 0xff000000);
+	terrain.draw(hole, [1, 0, 0, 1, 70, 70], [1, 1, 1, 1, 0, 0, 0, 0], 'destination-out', null, false);
+	const after = draw();
+	assert.equal(terrain.read(85, 85), 0);
+	assert.equal(node.effect, effect);
+	assert.notDeepEqual(after, before);
+	redo();
+	assert.ok(draw().equals(after), 'la même image que si tout était refait');
+	assert.notEqual(node.effect, effect);
+});
+
+test('la vue glisse sur un très grand terrain sans tout refaire', async () => {
+	const { node, redo, draw } = await showTerrain(1000);
+	draw();
+	const { effect } = node;
+	assert.equal(effect.isWhole, false);
+	for (const [x, y] of [
+		[-7, -5],
+		[-40, -60],
+		[-25, -80],
+	]) {
+		node.face._x = x;
+		node.face._y = y;
+		draw();
+	}
+	const last = draw();
+	assert.equal(node.effect, effect);
+	redo();
+	assert.ok(draw().equals(last), 'la même image que si tout était refait');
+	assert.notEqual(node.effect, effect);
 });

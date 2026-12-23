@@ -47,33 +47,50 @@ const VICTORY = 500;
 const MISSED = -20;
 
 /** Tirs essayés avant de laisser la page respirer : voir Robot. */
-const PAUSE = 30;
+const PAUSE = 5;
 
 const measure = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 const findTop = (list, score) => list.map(one => [score(one), one]).reduce((a, b) => (b[0] > a[0] ? b : a))[1];
 
-function prepare(game, { classes, random }) {
+function* prepare(game, { classes, random }) {
 	const count = game[OWN].length;
 	if (count === PER_TEAM) {
 		return endTurn(2, null);
 	}
-	const [x, y] = count === 0 ? classes[CONSTANTS][MAPS][game[MAP]][ZONES][game[NUMBER]] : choosePlace(new Battle(game), random);
+	const [x, y] =
+		count === 0
+			? classes[CONSTANTS][MAPS][game[MAP]][ZONES][game[NUMBER]]
+			: yield* choosePlace(new Battle(game), random);
 	const isLast = count === PER_TEAM - 1 && game[THEIRS].length === PER_TEAM;
 	return (isLast ? goOn : endTurn)(1, SOLDIER, x, y);
 }
 
 /** Un cosmo se pose près d'un autre du joueur, assez loin pour qu'un tir ne touche pas les deux. */
-function choosePlace(battle, random) {
+function* choosePlace(battle, random) {
 	const own = battle.cosmos.filter(({ isOwn }) => isOwn);
-	const places = own.flatMap(one =>
-		listPairs(21, 21)
-			.map(([i, j]) => battle.settle(one.x + (i - 10) * 9, one.y + (j - 10) * 9, NEAR))
-			.filter(place => place !== null && measure(place, one) < ZONE - 1),
-	);
+	const places = [];
+	for (const one of own) {
+		for (const [n, [i, j]] of listPairs(21, 21).entries()) {
+			if (n % PAUSE === 0) {
+				yield;
+			}
+			const place = battle.settle(one.x + (i - 10) * 9, one.y + (j - 10) * 9, NEAR);
+			if (place !== null && measure(place, one) < ZONE - 1) {
+				places.push(place);
+			}
+		}
+	}
 	const score = place =>
 		rateSafety(battle, place, []) + Math.min(80, ...battle.cosmos.map(one => measure(place, one))) / 2 + random() * 6;
-	const { x, y } = pickBest(places, score, random) ?? own[0];
+	const rated = [];
+	for (const [n, place] of places.entries()) {
+		if (n % PAUSE === 0) {
+			yield;
+		}
+		rated.push([place, score(place)]);
+	}
+	const { x, y } = pickBest(rated, ([, points]) => points, random)?.[0] ?? own[0];
 	return [x, y];
 }
 
@@ -103,9 +120,10 @@ class Turn {
 	}
 
 	/** Places atteintes en quelques sauts, avec les angles de ces sauts. */
-	#findPlaces(jumps, ways) {
+	*#findPlaces(jumps, ways) {
 		const places = [{ place: this.#me, path: [] }];
 		for (let from = 0; from < places.length && places[from].path.length < jumps; from++) {
+			yield;
 			const { place, path } = places[from];
 			for (let i = 0; i < ways; i++) {
 				const angle = place.angle + ((i / (ways - 1)) * 2 - 1) * MAX_JUMP_ANGLE;
@@ -212,7 +230,7 @@ class Turn {
 		const has = weapon => inventory[weapon.slot][LEFT] !== 0;
 		const { jumps, ways, studied } = this.#level;
 		const plans = [];
-		for (const { place, path } of this.#findPlaces(jumps, ways)) {
+		for (const { place, path } of yield* this.#findPlaces(jumps, ways)) {
 			plans.push({
 				place,
 				path,
@@ -244,8 +262,8 @@ class Turn {
 	}
 
 	/** Après une grenade, le temps d'un saut. */
-	retreat() {
-		const { path } = findTop(this.#findPlaces(1, this.#level.ways), ({ place, path: jumps }) => {
+	*retreat() {
+		const { path } = findTop(yield* this.#findPlaces(1, this.#level.ways), ({ place, path: jumps }) => {
 			const seen = this.#enemies.filter(enemy => this.#canSee(enemy, place)).length;
 			const nearest = Math.min(...this.#enemies.map(one => measure(one, place)));
 			return rateSafety(this.#battle, place, this.#friends) - 4 * seen + nearest / 40 - 2 * jumps.length;
@@ -261,16 +279,16 @@ class Turn {
 	}
 }
 
-export function choose(game, context) {
+export function* choose(game, context) {
 	if (game[IS_PREPARING]) {
-		return prepare(game, context);
+		return [yield* prepare(game, context)];
 	}
 	const active = game[ACTIVE];
 	const timeLeft = active[TIME_LEFT] ?? null;
 	const turn = new Turn(game, context);
 	if (timeLeft === null) {
-		return turn.fight(active[INVENTORY]);
+		return yield* turn.fight(active[INVENTORY]);
 	}
 	// Le programme finit lui-même le tour.
-	return timeLeft > 0 && context.level > 0 ? turn.retreat() : [];
+	return timeLeft > 0 && context.level > 0 ? yield* turn.retreat() : [];
 }
