@@ -41,6 +41,7 @@ vérifiées au démarrage. Liste complète : `.env.example`.
 compte qui peut créer des tables ; celui du serveur n'en a pas besoin.
 
 **Serveur web** : il relaie tout au serveur Node, comme dans `docker/nginx.conf`. Le site doit être à la racine de son domaine.
+`X-Forwarded-For` doit donner l'adresse du joueur, qui sert à repérer les doubles comptes.
 
 ## Mettre à jour
 

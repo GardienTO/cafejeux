@@ -1,6 +1,7 @@
 // Adresses du site. Un lien (GET) ne change jamais rien : n'importe quel site pourrait l'ouvrir.
 import express from 'express';
 import * as dashboard from './controllers/admin/dashboard.mjs';
+import * as adminDoubles from './controllers/admin/doubles.mjs';
 import * as adminDuels from './controllers/admin/duels.mjs';
 import * as gifts from './controllers/admin/gifts.mjs';
 import * as moderation from './controllers/admin/moderation.mjs';
@@ -220,6 +221,7 @@ export function createRouter() {
 	administrator.post('/admin/players/:number/delete', adminPlayers.remove);
 	administrator.form('/admin/gifts', gifts.show, gifts.give);
 	administrator.post('/admin/letters', gifts.write);
+	administrator.get('/admin/doubles', adminDoubles.show);
 	administrator.get('/admin/duels', adminDuels.show);
 	administrator.post('/admin/duels/:duel/cancel', adminDuels.cancel);
 	administrator.form('/admin/tables', adminTables.list, adminTables.list);

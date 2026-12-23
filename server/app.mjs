@@ -33,6 +33,8 @@ function reportError(error, req, res, next) {
 export function createApp() {
 	const app = express();
 	app.disable('x-powered-by');
+	// L'adresse du joueur vient du serveur web, jamais du navigateur.
+	app.set('trust proxy', 'loopback, linklocal, uniquelocal');
 	app.set('query parser', text => Input.query(text));
 	Object.assign(app.response, answers);
 

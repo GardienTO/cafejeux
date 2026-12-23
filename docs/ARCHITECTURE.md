@@ -33,6 +33,9 @@ jamais pendant une partie ni sur un élément `data-unsaved`.
 qui sert une fois à lire l'id et le nom du joueur, et qui est aussitôt oublié. Un bannissement sur Eternaltwin ne compte
 donc qu'à la connexion suivante. Il n'y a pas d'inscription sur le site.
 
+**Doubles comptes** : `game/traces.mjs` note, à chaque ouverture du site, le réseau du joueur et l'empreinte d'un repère que garde son
+navigateur. `admin/doubles` montre les comptes qui en partagent un ; rien n'est décidé tout seul. Ces traces durent 90 jours.
+
 ## Administration
 
 Les pages sont dans `controllers/admin/` et `templates/admin/`. Pour les autres joueurs, elles n'existent pas (404).

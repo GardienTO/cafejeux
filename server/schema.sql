@@ -99,6 +99,17 @@ CREATE TABLE IF NOT EXISTS player_usage (
   PRIMARY KEY (player_id, action)
 );
 
+-- Traces de connexion, pour repérer les doubles comptes. `device` : empreinte d'un repère gardé par le navigateur.
+CREATE TABLE IF NOT EXISTS player_trace (
+  player_id VARCHAR(36) NOT NULL REFERENCES player (id) ON DELETE CASCADE,
+  network VARCHAR(45) NOT NULL,
+  device VARCHAR(64) NOT NULL,
+  browser VARCHAR(40) NOT NULL,
+  seen_at BIGINT NOT NULL,
+  PRIMARY KEY (player_id, network, device)
+);
+CREATE INDEX IF NOT EXISTS player_trace_seen ON player_trace (seen_at);
+
 -- Peines des comptes supprimés, retrouvées si le joueur revient.
 CREATE TABLE IF NOT EXISTS penalty (
   player_id VARCHAR(36) PRIMARY KEY,

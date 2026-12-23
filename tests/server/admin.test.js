@@ -13,7 +13,7 @@ import { idOf, openSite } from '../support/site.js';
 import { createTableOf } from '../support/tables.js';
 
 const PAGES = [
-	'admin', 'admin/players', 'admin/players/1', 'admin/gifts', 'admin/duels', 'admin/tables', 'admin/news', 'admin/shop', 'admin/settings', 'admin/log',
+	'admin', 'admin/players', 'admin/players/1', 'admin/gifts', 'admin/duels', 'admin/doubles', 'admin/tables', 'admin/news', 'admin/shop', 'admin/settings', 'admin/log',
 ];
 // « Alice » n'est acceptée que parce que les tests ont un Eternaltwin local.
 const site = openSite({ CAFEJEUX_ADMINISTRATORS: `Alice, ${idOf('Admin')}` });

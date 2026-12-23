@@ -9,15 +9,16 @@ const LIFETIME = DAY;
 /** L'écrire à chaque demande serait du gâchis. */
 const PRECISION = HOUR;
 
-const hash = token => createHash('sha256').update(token).digest('hex');
+export const hash = token => createHash('sha256').update(token).digest('hex');
 
-/** En https, le navigateur refuse ce nom à un autre site du même domaine. */
-const cookieName = () => config.isSecure ? '__Host-cafejeux' : 'cafejeux';
+/** En https, le navigateur refuse ces noms à un autre site du même domaine. */
+const cookieName = name => config.isSecure ? `__Host-${name}` : name;
 const cookieOptions = () => ({ httpOnly: true, sameSite: 'lax', secure: config.isSecure, path: '/' });
-function readToken(req) {
-	const start = `${cookieName()}=`;
+export function readCookie(req, name) {
+	const start = `${cookieName(name)}=`;
 	return (req.headers.cookie ?? '').split(';').map(text => text.trim()).find(text => text.startsWith(start))?.slice(start.length) ?? null;
 }
+export const writeCookie = (res, name, value, options = {}) => res.cookie(cookieName(name), value, { ...cookieOptions(), ...options });
 
 class Session {
 	#res;
@@ -34,7 +35,7 @@ class Session {
 		this.#data = Object.fromEntries(Object.entries({ ...this.#data, ...changes }).filter(([, value]) => value !== null));
 		if (this.#token === null) {
 			this.#token = randomBytes(32).toString('hex');
-			this.#res.cookie(cookieName(), this.#token, cookieOptions());
+			writeCookie(this.#res, 'cafejeux', this.#token);
 			await db.run('DELETE FROM session WHERE expires_at <= :now', { now: now() });
 		}
 		await db.run(
@@ -52,7 +53,7 @@ class Session {
 	async destroy() {
 		await this.#forget();
 		this.#data = {};
-		this.#res.clearCookie(cookieName(), cookieOptions());
+		this.#res.clearCookie(cookieName('cafejeux'), cookieOptions());
 	}
 	async #forget() {
 		if (this.#token !== null) await db.run('DELETE FROM session WHERE id = :id', { id: hash(this.#token) });
@@ -61,7 +62,7 @@ class Session {
 }
 
 export async function openSession(req, res, next) {
-	const token = readToken(req);
+	const token = readCookie(req, 'cafejeux');
 	const id = token === null ? null : hash(token);
 	const line = id && await db.row('SELECT data, expires_at FROM session WHERE id = :id AND expires_at > :now', { id, now: now() });
 	req.session = new Session(res, line ? token : null, line?.data ?? {});

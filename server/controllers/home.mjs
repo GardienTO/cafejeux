@@ -1,6 +1,8 @@
 // Première page, barre du haut, présentation, nouveautés et aide.
+import { randomBytes } from 'node:crypto';
 import { found } from '../core/http.mjs';
-import { now } from '../core/clock.mjs';
+import { DAY, now, today } from '../core/clock.mjs';
+import { hash, readCookie, writeCookie } from '../core/session.mjs';
 import { comeIn } from '../game/chat.mjs';
 import { contactsOf } from '../game/contacts.mjs';
 import { drinkOfDay } from '../game/drinks.mjs';
@@ -13,8 +15,10 @@ import { closure, notice } from '../game/settings.mjs';
 import { drinksOf } from '../game/shop.mjs';
 import { countReports, isModerator } from '../game/staff.mjs';
 import { tablesOf } from '../game/tables.mjs';
+import { keepTrace, networkOf } from '../game/traces.mjs';
 import { currentPlayer, isOpenFor } from '../guards.mjs';
 
+const DEVICE_COOKIE = 'cafejeux-device';
 const START_PAGES = {
 	'static/present': 'static/present.html.twig', 'user/avatar': 'player/avatar.html.twig', 'user/drink': 'player/drink.html.twig',
 	game: 'game/list.html.twig',
@@ -39,11 +43,22 @@ async function toolbar(player) {
 	};
 }
 
+/** Une écriture par jour et par endroit, au plus. */
+async function trace(req, res, player) {
+	const known = readCookie(req, DEVICE_COOKIE), device = /^[0-9a-f]{64}$/.test(known ?? '') ? known : randomBytes(32).toString('hex');
+	if (device !== known) writeCookie(res, DEVICE_COOKIE, device, { maxAge: 365 * DAY });
+	const network = networkOf(req.ip), place = `${today()} ${network} ${device.slice(0, 8)}`;
+	if (req.session.get('place') === place) return;
+	await keepTrace(player.id, { network, device: hash(device), agent: req.get('User-Agent') });
+	await req.session.save({ place });
+}
+
 /** La page entière ; le client charge ensuite les autres dedans. */
 export async function index(req, res) {
 	const player = await currentPlayer(req);
 	// Numéro du joueur qui a donné cette adresse.
 	if (player === null && req.query.hasInteger('ref')) await req.session.save({ sponsor: req.query.integer('ref') });
+	if (player !== null) await trace(req, res, player);
 	if (!isOpenFor(player)) return res.page('closed', { player, closure: closure() });
 	if (player !== null) await comeIn(player);
 	const start = player === null ? 'static/present' : await nextStep(player) ?? 'game';

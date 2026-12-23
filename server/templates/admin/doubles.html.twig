@@ -1,0 +1,46 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/doubles' %}
+
+{% block back %}<back>admin/doubles</back>{% endblock %}
+
+{% macro accounts(group) %}
+{% import 'macros.html.twig' as ui %}
+{% import 'admin/macros.html.twig' as form %}
+<table class="table wide">
+  <tr><th>Joueur</th><th>Inscription</th><th>Vu ici</th><th>Navigateur</th></tr>
+  {% for account in group.accounts %}
+    <tr>
+      <td>{{ form.player(account.player) }}{% if account.player.isBanned %} <strong class="warning">suspendu</strong>{% endif %}</td>
+      <td>{{ account.player.createdAt|short_date }}</td>
+      <td>{{ account.seenAt|short_date }}</td>
+      <td>{{ account.browser ?: 'inconnu' }}</td>
+    </tr>
+  {% endfor %}
+</table>
+{% endmacro %}
+
+{% block panel %}
+  <p class="info">
+    Comptes vus au même endroit depuis {{ days }} jours. Ce ne sont pas des preuves : une famille partage souvent un ordinateur
+    ou une connexion. Vérifiez avant de sanctionner quelqu'un.
+  </p>
+  <h2><strong>Même</strong> navigateur</h2>
+  {% for group in devices %}
+    <h3>{{ group.size }} comptes</h3>
+    {{ _self.accounts(group) }}
+  {% else %}
+    <p>Aucun.</p>
+  {% endfor %}
+
+  <h2><strong>Même</strong> réseau</h2>
+  {% for group in networks %}
+    <h3>{{ group.key }} : {{ group.size }} comptes</h3>
+    {% if group.size > many %}
+      <p class="help">Trop de comptes pour vouloir dire quelque chose : une école ou un opérateur mobile, sans doute.</p>
+    {% else %}
+      {{ _self.accounts(group) }}
+    {% endif %}
+  {% else %}
+    <p>Aucun.</p>
+  {% endfor %}
+{% endblock %}
