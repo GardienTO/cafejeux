@@ -1,0 +1,17 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'ranking' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Changer le</strong> classement</h2>
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/ranking') }}>Annuler</a>
+  <p>
+    Vous pouvez ici remettre à zéro le classement interne de la table. Vous pouvez choisir de conserver ou de modifier la
+    liste des jeux jouables pour ce classement.
+  </p>
+  <div id="formError"></div>
+  <form id="groupForm" {{ ui.posts('group/' ~ table.id ~ '/changeGame') }}>
+    {{ include('table/games.html.twig', { selected: table.games }) }}
+    {{ ui.submit('Remettre le classement à zéro') }}
+  </form>
+{% endblock %}

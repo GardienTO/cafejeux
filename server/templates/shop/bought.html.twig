@@ -1,0 +1,15 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}
+<user prizeToken="{{ purse.caps }}" money="{{ purse.boughtSugar }}" freeMoney="{{ purse.freeSugar }}"></user>
+{% if drink is not null %}<fill id="drinkContainer"><![CDATA[{{ block('drinkContainer', 'head.html.twig') }}]]></fill>{% endif %}
+{% endblock %}
+
+{% block target %}shopMain{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2>Achat terminé</h2>
+  <p class="ack">Votre achat s'est déroulé avec succès.</p>
+  <a class="button b_back" {{ ui.to('shop/type/' ~ item.type) }}>Retour à la boutique</a>
+{% endblock %}

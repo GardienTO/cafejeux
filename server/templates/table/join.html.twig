@@ -1,0 +1,32 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'join' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Rejoindre</strong> la table</h2>
+  {% if result == 'joined' %}
+    <p class="ack">Vous faites partie de cette table.</p>
+  {% elseif result == 'pending' %}
+    <p class="ack">
+      Votre candidature a été envoyée. Vous recevrez un message quand le créateur de la table l'aura acceptée.
+    </p>
+    <a class="button b_delete" {{ ui.doesAfter('Retirer votre candidature ?', 'group/' ~ table.id ~ '/part') }}>Retirer ma candidature</a>
+  {% elseif result == 'full' %}
+    <p class="nack">Désolé, il n'y a plus de place autour de cette table.</p>
+  {% elseif result == 'too-many' %}
+    <p class="nack">Un joueur peut faire partie de 8 tables au maximum.</p>
+  {% elseif result == 'refused' %}
+    <p class="nack">Vous ne pouvez pas rejoindre cette table.</p>
+  {% else %}
+    <p>Vous êtes sur le point de rejoindre la table <strong>{{ table.name }}</strong>.</p>
+    <p class="help">
+      {% if table.acceptsEverybody %}
+        Cette table accepte tous les nouveaux membres automatiquement.
+      {% else %}
+        Une fois votre candidature validée, vous devrez être accepté par le créateur de la table pour en faire
+        effectivement partie.
+      {% endif %}
+    </p>
+    <a class="button b_join" {{ ui.doesAfter('Poser votre candidature pour cette table ?', 'group/' ~ table.id ~ '/join') }}>Rejoindre cette table !</a>
+  {% endif %}
+{% endblock %}

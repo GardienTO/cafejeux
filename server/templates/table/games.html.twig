@@ -1,0 +1,13 @@
+<div class="gameSelecter">
+  <div class="title">
+    Choisissez un ou plusieurs jeux qui compteront pour le <strong>classement interne</strong> de votre table.
+  </div>
+  {% for game in games %}
+    <div class="smallGame">
+      <label for="game_check_{{ game.id }}" style="background-image : url(games/img_small/{{ game.slug }}.gif);">{{ game.name }}</label>
+      <input type="checkbox" name="game_{{ game.id }}" id="game_check_{{ game.id }}" value="1"{% if game.id in selected %} checked="checked"{% endif %}/>
+    </div>
+  {% endfor %}
+  <div class="clear"></div>
+  <a class="checkAll" href="#" onclick="js.Utils.checkAll('groupForm'); return false;">Tout cocher</a>
+</div>

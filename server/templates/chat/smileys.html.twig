@@ -1,0 +1,18 @@
+{# Encres du joueur et smileys, pour le champ `input` d'un chat. Le script des encres est dans js/live/. #}
+{% import 'macros.html.twig' as ui %}
+<initcolors k="{{ inks|join(':') }}" l="{{ inks|join(':') }}"></initcolors>
+<tip cache="smileytip_{{ input }}_{{ room }}" class="contacts" id="{{ reference }}" placeRef="1"><![CDATA[
+  <div class="iconColors">
+    <strong>Encres : </strong>
+    {% for ink in inks %}
+      <a href="#" class="color_{{ ink }}" onclick="js.App.setChatColor('{{ room }}',{{ ink }}); js.Utils.setClass('currentColor','color_{{ ink }}'); js.Utils.byId('{{ input }}').focus(); mt.js.Tip.hide(); return false;">{{ ink }}</a>
+    {% endfor %}
+    <div class="clear"></div>
+  </div>
+  <div class="smileys">
+    {% for code, picture in smileys() %}
+      <a href="#" onclick="js.Utils.byId('{{ input }}').value += '{{ code|e('js') }}'; js.Utils.byId('{{ input }}').focus(); mt.js.Tip.hide(); return false;"><img alt="{{ code }}" src="img/smiley/icon_{{ picture }}.gif"/></a>
+    {% endfor %}
+    <div class="clear"></div>
+  </div>
+]]></tip>

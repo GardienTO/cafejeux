@@ -1,0 +1,33 @@
+{# L'attribut dit à js/live/ de redemander cette page quand un défi arrive. #}
+<fill id="main" room="defy"><![CDATA[
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Matchs</strong> amicaux</h1>
+  <div class="challenge">
+    {% if sent %}
+      <h2><strong>Votre</strong> défi</h2>
+      <p>
+        <img alt="" src="img/design/loading.gif"/>
+        Vous attendez la réponse de {{ ui.user(sent.opponent) }} : {{ include('challenge/row.html.twig', { challenge: sent }) }}
+      </p>
+      <a class="button b_delete" {{ ui.does('defy/cancel') }}>Annuler ce défi</a>
+      <div class="clear"></div>
+    {% endif %}
+    <h2><strong>Défis</strong> reçus</h2>
+    {% for challenge in received %}
+      <div class="challengeView">
+        {{ ui.avatar(challenge.player) }}
+        <p>{{ ui.user(challenge.player) }} vous défie : {{ include('challenge/row.html.twig') }}</p>
+        <a class="button b_fight" {{ ui.does('defy/' ~ challenge.id ~ '/accept') }}>Accepter</a>
+        <form {{ ui.posts('defy/' ~ challenge.id ~ '/refuse') }}>
+          <input class="field" type="text" name="reason" maxlength="100" placeholder="Votre réponse (facultatif)" aria-label="Votre réponse"/>
+          <input class="button" type="submit" value="Refuser"/>
+        </form>
+        <div class="clear"></div>
+      </div>
+    {% else %}
+      <p>Personne ne vous propose de match amical pour le moment...</p>
+    {% endfor %}
+    <a class="button b_friend" {{ ui.to('defy/choosePlayer') }}>Défier un joueur</a>
+    <a class="button b_back" {{ ui.to('game') }}>Jouer au bar</a>
+  </div>
+]]></fill>

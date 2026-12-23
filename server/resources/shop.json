@@ -1,0 +1,488 @@
+[
+	{
+		"id": 68,
+		"type": "Sugar",
+		"name": "100 sucres roux",
+		"price": 600,
+		"picture": "img/icons/large_token.gif",
+		"description": "<p>Ces sucres vous permettent de :</p> <ul> <li>jouer à tous les jeux du Café.</li> <li>créer votre propre table de jeu.</li> <li>passer des annonces pour vos tables.</li> <li>offrir des sucres à d'autres joueurs.</li> <li>Important : Les sucres roux peuvent être utilisés quand vous le désirez, ils ne seront pas perdus le lendemain&nbsp;!</li> </ul>",
+		"target": "100"
+	},
+	{
+		"id": 13,
+		"type": "Color",
+		"name": "Frutipomme",
+		"price": 5,
+		"picture": "img/shop/color_green.gif",
+		"description": "<p>Une encre fabriquée par la Maison Frutiparc, bien connue pour ses produits d'une grande qualité.</p>",
+		"target": "2"
+	},
+	{
+		"id": 16,
+		"type": "Color",
+		"name": "Aérienne",
+		"price": 5,
+		"picture": "img/shop/color_lightBlue.gif",
+		"description": "<p>Idéale à la fois pour les grandes envolées lyriques et les discussions plus légères, l'Aérienne saura vous séduire par ses qualités fines et subtiles.</p>",
+		"target": "5"
+	},
+	{
+		"id": 12,
+		"type": "Color",
+		"name": "Bleufest",
+		"price": 15,
+		"picture": "img/shop/color_blue.gif",
+		"description": "<p>Un bleu frais et revigorant évoquant par ses touches nordiques les rudes étendues glacées de la contrée de Hammerfest, d'où elle provient.</p>",
+		"target": "1"
+	},
+	{
+		"id": 15,
+		"type": "Color",
+		"name": "Lashtékome",
+		"price": 25,
+		"picture": "img/shop/color_pink.gif",
+		"description": "<p>Elue couleur Kromeugnone au festival Kawaï (Japon) en 1935, elle est aujourd'hui ré-éditée dans un format économique.</p>",
+		"target": "4"
+	},
+	{
+		"id": 22,
+		"type": "Color",
+		"name": "Mystère",
+		"price": 25,
+		"picture": "img/shop/color_purple.gif",
+		"description": "<p>Couleur de nuit, couleur de mystère... Emportez vos compagnons dans un voyage au-delà des étoiles, par-delà les flots d'une mer de cristal.</p>",
+		"target": "8"
+	},
+	{
+		"id": 20,
+		"type": "Color",
+		"name": "Autorité",
+		"price": 40,
+		"picture": "img/shop/color_red.gif",
+		"description": "<p>Marquez votre territoire. Affirmez votre suprématie. Ayez toujours le dernier mot. Autorité.</p>",
+		"target": "6"
+	},
+	{
+		"id": 14,
+		"type": "Color",
+		"name": "Golden feutrine",
+		"price": 100,
+		"picture": "img/shop/color_gold.gif",
+		"description": "<p>Cette encre est un pur produit de collection ! Issue de la ligne printemps-été 1951 et conçue par Eugène Gromelin lui-même, la Golden Feutrine apporte pertinence, grande classe et élégance à toutes vos discussions.</p>",
+		"target": "3"
+	},
+	{
+		"id": 21,
+		"type": "Color",
+		"name": "Grand standing",
+		"price": 180,
+		"picture": "img/shop/color_script.gif",
+		"description": "<p>La plume, pour écrire, est un outil totalement dépassé. Optez pour une écriture moderne, stylisée et propre ! Les lettres capitales sont à la mode en ce début de nouveau millénaire et vous êtes évidemment toujours à la pointe de la mode !</p>",
+		"target": "7"
+	},
+	{
+		"id": 1,
+		"type": "Drink",
+		"name": "Cappuccino «Mystère»",
+		"price": 5,
+		"picture": "img/drinks/package_cappu.gif",
+		"description": "<p>Savourez sa mousse onctueuse et généreuse pendant une partie sur CaféJeux.</p>",
+		"target": "3"
+	},
+	{
+		"id": 3,
+		"type": "Drink",
+		"name": "Thé «Mint Royale»",
+		"price": 5,
+		"picture": "img/drinks/package_mint.gif",
+		"description": "<p>Goûtez aux parfums enivrants de ce thé venu d'Orient et porteur de toute la sagesse des vieux chameaux du désert.</p>",
+		"target": "4"
+	},
+	{
+		"id": 4,
+		"type": "Drink",
+		"name": "Expresso corsé",
+		"price": 5,
+		"picture": "img/drinks/package_black.gif",
+		"description": "<p>Un coup de fouet pour les réveils difficiles.</p>",
+		"target": "5"
+	},
+	{
+		"id": 5,
+		"type": "Drink",
+		"name": "Café Framboisino",
+		"price": 20,
+		"picture": "img/drinks/package_frutish.gif",
+		"description": "<p>La rencontre surprenante d'un café de caractère et d'un fruit aux accents boisés.</p>",
+		"target": "6"
+	},
+	{
+		"id": 6,
+		"type": "Drink",
+		"name": "Fruithé rouge",
+		"price": 20,
+		"picture": "img/drinks/package_fruit.gif",
+		"description": "<p>Délicatement parfumé aux fruits des bois, le Fruithé a su restituer les arômes subtils d'un soir d'automne.</p>",
+		"target": "7"
+	},
+	{
+		"id": 7,
+		"type": "Drink",
+		"name": "Grog",
+		"price": 50,
+		"picture": "img/drinks/package_grog.gif",
+		"description": "<p>La recette originale du grog vanillé du Scumm Bar, aux accents de rhum des îles (contient du kérosène, du propylène-glycol, de la graisse d'essieu, du pepperoni, entre autres...).</p>",
+		"target": "8"
+	},
+	{
+		"id": 8,
+		"type": "Drink",
+		"name": "Café Marshmallow",
+		"price": 50,
+		"picture": "img/drinks/package_coffmarsh.gif",
+		"description": "<p>Un goût parfaitement équilibré et une merveilleuse puissance aromatique : vous serez séduit par son onctuosité si agréable au palais.</p>",
+		"target": "9"
+	},
+	{
+		"id": 9,
+		"type": "Drink",
+		"name": "ChocoJeux Marshmallow",
+		"price": 50,
+		"picture": "img/drinks/package_chocmarsh.gif",
+		"description": "<p>ChocoJeux Marshmallow vous apporte énergie et bonne humeur pour bien démarrer la journée.</p>",
+		"target": "10"
+	},
+	{
+		"id": 10,
+		"type": "Drink",
+		"name": "Ultra Orange",
+		"price": 150,
+		"picture": "img/drinks/package_orange.gif",
+		"description": "<p>Faites le plein d'énergie positive et rigolote avec un délicieux jus d'oranges pressées et laissez-vous bercer par les doux rayons de soleil du matin !</p>",
+		"target": "11"
+	},
+	{
+		"id": 11,
+		"type": "Drink",
+		"name": "L'Anarchipel",
+		"price": 150,
+		"picture": "img/drinks/package_blue.gif",
+		"description": "<p>Partez à l'aventure avec ce coktail aux mystérieuses saveurs exotiques et aux surprenants accents tropicaux !</p>",
+		"target": "12"
+	},
+	{
+		"id": 17,
+		"type": "GameOption",
+		"name": "Lunettes tri-phaz",
+		"price": 10,
+		"picture": "img/shop/magmax_splinter.jpg",
+		"description": "<p>En utilisant cette carte dans le jeu Magmax, vous pourrez :</p> <ul> <li>détecter les mines de votre adversaire.</li> <li>voir les blobs protégés par un bouclier.</li> </ul> <p>De plus, si votre blob est face au camp adverse, vous pourrez également voir ses cartes en main !</p>",
+		"target": "4_0"
+	},
+	{
+		"id": 18,
+		"type": "GameOption",
+		"name": "Glissade",
+		"price": 10,
+		"picture": "img/shop/magmax_glissade.jpg",
+		"description": "<p>En utilisant cette carte dans le jeu Magmax, votre blob glissera sur une ligne jusqu'à ce qu'il rencontre un obstacle ou le bord du terrain.</p> <p>Vous pourrez ainsi traverser tout le terrain et surprendre votre adversaire !</p>",
+		"target": "4_1"
+	},
+	{
+		"id": 19,
+		"type": "GameOption",
+		"name": "Rayon lumineux",
+		"price": 15,
+		"picture": "img/shop/magmax_laser.jpg",
+		"description": "<p>En utilisant cette carte dans le jeu Magmax, votre blob propulsera un rayon lumineux permettant de détruire tous les obstacles et les blobs en ligne droite. Attention cependant, si vous tirez sur un blob protégé, l'effet du rayon sera inversé !</p>",
+		"target": "4_2"
+	},
+	{
+		"id": 23,
+		"type": "GameOption",
+		"name": "Zone 1 : Scissure de Sylvius",
+		"price": 10,
+		"picture": "img/shop/miniwar_map_0.gif",
+		"description": "<p>La bataille pour le contrôle du Cortex a commencé&nbsp;! Les cosmos ont déjà envahi la zone du lobe pariétal en prévision d'une bataille de toxines à longue portée.</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_0"
+	},
+	{
+		"id": 24,
+		"type": "GameOption",
+		"name": "Zone 2 : La caverne du Larynx",
+		"price": 10,
+		"picture": "img/shop/miniwar_map_1.gif",
+		"description": "<p>Entrez dans la cavité épiglottique&nbsp;! Une bonne gestion des corps gras vous permettra de contrôler les points stratégiques de cette zone. Attention à la fosse glottale&nbsp;!</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_1"
+	},
+	{
+		"id": 25,
+		"type": "GameOption",
+		"name": "Zone 3 : Le poudingue alvéolé",
+		"price": 50,
+		"picture": "img/shop/miniwar_map_2.gif",
+		"description": "<p>Une bonne gestion des phospholipides vous aidera à prendre le contrôle de cette zone dangereuse. Attention aux faux pas, les parois lipophiles sont extrêmement glissantes.</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_2"
+	},
+	{
+		"id": 26,
+		"type": "GameOption",
+		"name": "Zone 4 : Fistule pancréatique",
+		"price": 50,
+		"picture": "img/shop/miniwar_map_3.gif",
+		"description": "<p>L'embuscade aura lieu en zone rétropéritonéale. La densité organique de la cavité devrait vous permettre d'approcher discrètement les cosmos ennemis. A l'assaut&nbsp;!</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_3"
+	},
+	{
+		"id": 27,
+		"type": "GameOption",
+		"name": "Zone 5 : L'invasion des Tympans",
+		"price": 50,
+		"picture": "img/shop/miniwar_map_4.gif",
+		"description": "<p>L'intrusion d'un objet alien dans le conduit auditif a permis à vos troupes de consolider leur position dans ce secteur. Malheureusement, un groupe de cosmos ennemi est également présent dans la zone. Eradiquez-les&nbsp;!</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_4"
+	},
+	{
+		"id": 28,
+		"type": "GameOption",
+		"name": "Zone 6 : Prospection stomacale",
+		"price": 50,
+		"picture": "img/shop/miniwar_map_5.gif",
+		"description": "<p>L'interception d'une équipe pariétale vous a permis d'obtenir des informations critiques sur l'apparition d'un artefact alien à l'intérieur du fundus. Explorez la zone et assurez-vous qu'aucun cosmo ennemi n'en sorte vivant.</p> <p>ATTENTION&nbsp;: Chacun des deux joueurs doit posséder la carte pour qu'elle soit sélectionnée.</p>",
+		"target": "6_5"
+	},
+	{
+		"id": 44,
+		"type": "Furniture",
+		"name": "Cloison",
+		"price": 10,
+		"picture": "img/furns/furn19.gif",
+		"description": "<p>Un séparateur en papier de riz, très commode pour aménager votre salon.</p>",
+		"target": "19"
+	},
+	{
+		"id": 50,
+		"type": "Furniture",
+		"name": "Chaise CaféJeux",
+		"price": 10,
+		"picture": "img/furns/furn201.gif",
+		"description": "<p>La chaise standard du Café, confortable, fonctionnelle et finement sculptée.</p>",
+		"target": "201"
+	},
+	{
+		"id": 30,
+		"type": "Furniture",
+		"name": "Ficus Caféiné",
+		"price": 15,
+		"picture": "img/furns/furn2.gif",
+		"description": "<p>Un Ficus Caféinus-Banalis, fourni avec son système d'auto-arrosage.</p>",
+		"target": "2"
+	},
+	{
+		"id": 45,
+		"type": "Furniture",
+		"name": "Petite table",
+		"price": 20,
+		"picture": "img/furns/furn101.gif",
+		"description": "<p>La table de base en chêne du Bois-Joli, estampillée CJ (4 places).</p>",
+		"target": "101"
+	},
+	{
+		"id": 46,
+		"type": "Furniture",
+		"name": "Table rallongée",
+		"price": 30,
+		"picture": "img/furns/furn102.gif",
+		"description": "<p>La table avec rallonge en chêne du Bois-Joli, estampillée CJ (6 places).</p>",
+		"target": "102"
+	},
+	{
+		"id": 29,
+		"type": "Furniture",
+		"name": "Banquette confortable",
+		"price": 35,
+		"picture": "img/furns/furn1.gif",
+		"description": "<p>La version classique de la Banquette du Café, designée par Eugène Gromelin en 1915.</p>",
+		"target": "1"
+	},
+	{
+		"id": 31,
+		"type": "Furniture",
+		"name": "Ficus Overdosé",
+		"price": 40,
+		"picture": "img/furns/furn3.gif",
+		"description": "<p>Ce Ficus overdosé diffuse un léger parfum de café très agréable.</p>",
+		"target": "3"
+	},
+	{
+		"id": 41,
+		"type": "Furniture",
+		"name": "Banquette très confortable",
+		"price": 50,
+		"picture": "img/furns/furn15.gif",
+		"description": "<p>La version super-molletonnée et rallongée de la Banquette classique.</p>",
+		"target": "15"
+	},
+	{
+		"id": 47,
+		"type": "Furniture",
+		"name": "Grande table",
+		"price": 50,
+		"picture": "img/furns/furn103.gif",
+		"description": "<p>Une grande table en chêne du Bois-Joli, estampillée CJ (8 places).</p>",
+		"target": "103"
+	},
+	{
+		"id": 42,
+		"type": "Furniture",
+		"name": "Banquette de luxe auto-chauffante",
+		"price": 80,
+		"picture": "img/furns/furn16.gif",
+		"description": "<p>La Banquette classique version grand luxe grâce à un système auto-chauffant et auto-massant.</p>",
+		"target": "16"
+	},
+	{
+		"id": 38,
+		"type": "Furniture",
+		"name": "Borne Hammerfest",
+		"price": 100,
+		"picture": "img/furns/furn12.gif",
+		"description": "<p>Une version arcade du célèbre jeu Hammerfest (disponible sur www.hammerfest.fr).</p>",
+		"target": "12"
+	},
+	{
+		"id": 48,
+		"type": "Furniture",
+		"name": "Table immense",
+		"price": 100,
+		"picture": "img/furns/furn104.gif",
+		"description": "<p>Une table de banquet en chêne du Bois-Joli, estampillée CJ (10 places).</p>",
+		"target": "104"
+	},
+	{
+		"id": 49,
+		"type": "Furniture",
+		"name": "Table romantique",
+		"price": 100,
+		"picture": "img/furns/furn105.gif",
+		"description": "<p>La version grand standing de la table classique, vernie et taillée dans les plus beaux bois.</p>",
+		"target": "105"
+	},
+	{
+		"id": 32,
+		"type": "Furniture",
+		"name": "Borne Fatal Flurry",
+		"price": 150,
+		"picture": "img/furns/furn4.gif",
+		"description": "<p>Le passe-temps idéal seul ou entre amis : uppercuts, marteaux-pilons et manchettes !</p>",
+		"target": "4"
+	},
+	{
+		"id": 36,
+		"type": "Furniture",
+		"name": "Flipper Retour du Jeudi",
+		"price": 150,
+		"picture": "img/furns/furn10.gif",
+		"description": "<p>Détruisez l'étoile noire pour débloquer le multi-ball&nbsp;!</p>",
+		"target": "10"
+	},
+	{
+		"id": 39,
+		"type": "Furniture",
+		"name": "Borne Kaluga",
+		"price": 150,
+		"picture": "img/furns/furn13.gif",
+		"description": "<p>Collectez les pommes en contrôlant Kaluga, la Tzongre (disponible sur www.frutiparc.com) !</p>",
+		"target": "13"
+	},
+	{
+		"id": 67,
+		"type": "Furniture",
+		"name": "Chaise de prestige",
+		"price": 150,
+		"picture": "img/furns/furn205.gif",
+		"description": "<p>Une version revisitée de la classique chaise CaféJeux par le couturier Philémon Cizelé. Incroyablement confortable, elle vous fera passer un excellent moment en compagnie de vos amis.</p>",
+		"target": "205"
+	},
+	{
+		"id": 33,
+		"type": "Furniture",
+		"name": "Flipper Motion Ball",
+		"price": 200,
+		"picture": "img/furns/furn5.gif",
+		"description": "<p>Le meilleur jeu de billes de tous les temps (disponible sur www.frutiparc.com) !</p>",
+		"target": "5"
+	},
+	{
+		"id": 34,
+		"type": "Furniture",
+		"name": "Stade de poche",
+		"price": 200,
+		"picture": "img/furns/furn6.gif",
+		"description": "<p>Revivez l'ambiance survoltée des stades dans votre Café, idéal pour les soirs de match&nbsp;!</p>",
+		"target": "6"
+	},
+	{
+		"id": 35,
+		"type": "Furniture",
+		"name": "Table de Marbils",
+		"price": 250,
+		"picture": "img/furns/furn7.gif",
+		"description": "<p>Une version table du célèbre Marbils.</p>",
+		"target": "7"
+	},
+	{
+		"id": 37,
+		"type": "Furniture",
+		"name": "Flipper Magmax",
+		"price": 250,
+		"picture": "img/furns/furn11.gif",
+		"description": "<p>Un grand jeu adapté en flipper brûlant par la Coopérative MT.</p>",
+		"target": "11"
+	},
+	{
+		"id": 40,
+		"type": "Furniture",
+		"name": "Boîte à musique",
+		"price": 300,
+		"picture": "img/furns/furn14.gif",
+		"description": "<p>Parfait pour animer vos nuits entre amis.</p>",
+		"target": "14"
+	},
+	{
+		"id": 43,
+		"type": "Furniture",
+		"name": "Borne de Danse Saute-Partout",
+		"price": 300,
+		"picture": "img/furns/furn17.gif",
+		"description": "<p>Frimez entre amis en révélant vos qualités de danseur sur les grands tubes du moment&nbsp;!</p>",
+		"target": "17"
+	},
+	{
+		"id": 54,
+		"type": "Furniture",
+		"name": "Petit Touffu",
+		"price": 350,
+		"picture": "img/furns/furn20.gif",
+		"description": "<p>Cet adorable baobab nain fera la joie des petits et des grands par la douce chaleur qu'il dégage. Arrosez une fois tous les 10 jours et évitez la lumière directe.</p>",
+		"target": "20"
+	},
+	{
+		"id": 65,
+		"type": "Furniture",
+		"name": "Table très design",
+		"price": 400,
+		"picture": "img/furns/furn115.gif",
+		"description": "<p>Dessinée par le célèbre couturier Philémon Cizelé, cette table basse prestigieuse ne se trouve qu'au Café Jeux et nulle part ailleurs.</p>",
+		"target": "115"
+	},
+	{
+		"id": 55,
+		"type": "Furniture",
+		"name": "Grande Tijue fleurie",
+		"price": 500,
+		"picture": "img/furns/furn21.gif",
+		"description": "<p>Une espèce très rare de Salsifia Julivius blanche qui ne pousse que dans les bars et les cafés. C'est à cela qu'on lui attribue son délicat parfum d'arabica mêlé à un soupçon de cacao. La légende raconte que ce serait Eugène Gromelin lui-même qui aurait créé cette espèce...</p>",
+		"target": "21"
+	}
+]

@@ -1,0 +1,26 @@
+{% extends 'part.html.twig' %}
+
+{% block target %}searchResult{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2>Résultats</h2>
+  {% if players %}
+    <p class="help">{{ players|length }} utilisateur{{ players|length > 1 ? 's correspondent' : ' correspond' }} à votre recherche.</p>
+    <table class="table">
+      <tr><th>&#160;</th><th>Pseudo</th><th>&#160;</th></tr>
+      {% for player in players %}
+        <tr>
+          <td>{{ ui.status(player) }}</td>
+          <td><a {{ ui.to('user/' ~ player.number) }}>{{ player.displayName }}</a></td>
+          <td>
+            <a {{ ui.to('pvmsg/new?to=' ~ player.displayName|url_encode) }} {{ ui.tip('Envoyer un message') }}><img alt="" src="img/icons/small_act_send.gif"/></a>
+            <a {{ ui.does('user/' ~ player.number ~ '/addContact') }} {{ ui.tip('Ajouter à mes contacts') }}><img alt="" src="img/icons/small_friend.gif"/></a>
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p class="nack">Aucun utilisateur ne correspond à votre recherche.</p>
+  {% endif %}
+{% endblock %}

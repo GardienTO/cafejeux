@@ -1,0 +1,43 @@
+{% import 'macros.html.twig' as ui %}
+<h2><strong>Comment bien</strong> débuter ?</h2>
+<img class="art" alt="" src="img/artworks/entrance_small.jpg"/>
+<p>
+  Le Café Jeux a fait sa réputation depuis près d'un siècle en matière de jeux.
+  Le principe est simple :
+</p>
+<p>
+  <strong>Chaque jour, vous recevez
+  {{ ui.freeSugar(setting('white_sugars')) }}
+  (sucres) qui vous
+  permettent de jouer vos parties.</strong>
+</p>
+<div class="clear"></div>
+<h2><strong>Comment</strong> jouer ?</h2>
+<p>
+  En cliquant sur le lien <a {{ ui.to('game') }}>Jouer au bar</a> à gauche, vous accédez
+  à la liste des jeux disponibles au Café. Chaque jeu se joue en duel contre un autre joueur actuellement connecté au
+    Café Jeux.
+</p>
+<p>
+  <img alt="" src="img/games/label_easy.gif" {{ ui.tip("Jeu facile d'accès") }}/>
+  <img alt="" src="img/games/label_medium.gif" {{ ui.tip('Jeu de difficulté moyenne') }}/>
+  <img alt="" src="img/games/label_hard.gif" {{ ui.tip('Jeu demandant plus de temps pour être parfaitement maîtrisé') }}/>
+</p>
+<p class="help">
+  Notez la présence d'un petit bandeau au coin de chaque jeu : il vous indique la
+  complexité du jeu !
+</p>
+<p>
+  Une fois la partie lancée, les deux joueurs jouent chacun leur tour. Vous avez un
+  temps limité pour jouer l'ensemble de vos tours. Les parties gagnées et perdues
+  sont comptabilisées et vous permettent de participer au
+  <a {{ ui.to('help/ranking') }}>classement</a> de chaque jeu.
+</p>
+<h2><strong>Et</strong> ensuite ?</h2>
+<p>
+  Vous pouvez à tout moment <a {{ ui.to('help/group') }}>rejoindre une table de jeu</a>
+  pour <strong>chatter en direct</strong> avec d'autres joueurs, les affronter et participer à
+  de mini-classements internes !
+</p>
+<a class="button b_continue" {{ ui.to('help/group') }}>En savoir plus sur les tables</a>
+<a class="button" {{ ui.to('help/history') }}>Parlez-moi de l'histoire du Café</a>

@@ -1,0 +1,34 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/news' %}
+
+{% block back %}<back>admin/news</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <h2>{% if article %}<strong>Modifier</strong> « {{ article.title }} »{% else %}<strong>Publier</strong> une nouvelle{% endif %}</h2>
+  <form {{ article ? ui.posts('admin/news/' ~ article.id) : form.postsAfter('Publier cette nouvelle ?', 'admin/news') }}>
+    {{ ui.field('title', 'Titre', article ? article.title : '', 'text', 80) }}
+    {{ form.select('picture', 'Image', pictures, article ? article.picture : null) }}
+    {{ ui.editor('content', article ? article.content : '') }}
+    {% if not article %}{{ form.checkbox('letter', 'Envoyer aussi ce texte à tous les joueurs, dans une lettre du café') }}{% endif %}
+    {{ ui.submit(article ? 'Enregistrer' : 'Publier') }}
+  </form>
+  {% if article %}<a class="button b_back" {{ ui.to('admin/news') }}>Annuler</a>{% endif %}
+
+  <h2><strong>Nouvelles</strong> publiées</h2>
+  {% if articles %}
+    <table class="table wide">
+      <tr><th>Titre</th><th>Date</th><th>&#160;</th></tr>
+      {% for row in articles %}
+        <tr>
+          <td><a {{ ui.to('admin/news/' ~ row.id) }}>{{ row.title }}</a></td>
+          <td>{{ ui.date(row.publishedAt) }}</td>
+          <td>{{ form.action('admin/news/' ~ row.id ~ '/delete', 'Supprimer', 'Supprimer « ' ~ row.title ~ ' » ?') }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Seule la nouvelle de la réouverture est affichée pour l'instant.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/tables' %}
+
+{% block back %}<back>admin/tables/{{ table.id }}</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <a class="button b_back" {{ ui.to('admin/tables') }}>Toutes les tables</a>
+  <h2><strong>{{ table.name }}</strong> n° {{ table.id }}</h2>
+  <a class="button" {{ ui.to('group/' ~ table.id) }}>Voir la table</a>
+  <form {{ ui.posts('admin/tables/' ~ table.id) }}>
+    {{ ui.field('name', 'Nom', table.name, 'text', 40) }}
+    {{ form.select('owner', 'Créateur', names, owner_number) }}
+    {{ form.area('description', 'Présentation', table.description) }}
+    {% if table.logo %}{{ form.checkbox('keep_logo', 'Garder le logo : ' ~ table.logo, true) }}{% endif %}
+    {% if table.advert %}{{ form.checkbox('keep_advert', "Garder l'annonce : " ~ table.advert, true) }}{% endif %}
+    {{ ui.submit('Enregistrer') }}
+  </form>
+  <h2><strong>Membres</strong> ({{ members|length }})</h2>
+  <ul>{% for member in members %}<li>{{ form.player(member) }}</li>{% endfor %}</ul>
+  <h2><strong>Supprimer</strong> la table</h2>
+  <p class="nack">Son chat, son forum et son classement disparaissent pour toujours. Les membres retrouvent leurs meubles.</p>
+  {{ form.action('admin/tables/' ~ table.id ~ '/delete', 'Supprimer pour toujours', 'Supprimer définitivement la table « ' ~ table.name ~ ' » ?') }}
+{% endblock %}

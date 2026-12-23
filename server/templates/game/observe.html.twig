@@ -1,0 +1,21 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Matchs</strong> en cours</h1>
+  <a class="button b_back" {{ ui.to('game') }}>Retour au bar</a>
+  {% if duels %}
+    <table class="table tableClick">
+      <tr><th>Jeu</th><th>Joueurs</th><th>Début</th></tr>
+      {% for duel in duels %}
+        <tr {{ ui.opens('party/' ~ duel.id ~ '/watch') }} {{ ui.tip('Cliquez pour regarder cette partie.') }}>
+          <td>{{ ui.gameName(games[duel.gameId]) }}</td>
+          <td>{{ players[duel.players[1]].displayName }} <img alt="contre" src="img/icons/small_fight.gif"/> {{ players[duel.players[2]].displayName }}</td>
+          <td>{{ duel.createdAt|hour }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Aucun match en cours au bar actuellement.</p>
+  {% endif %}
+{% endblock %}

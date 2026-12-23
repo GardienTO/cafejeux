@@ -1,0 +1,14 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to('forum') }}>Retour aux forums</a>
+    <h1><strong>Mes</strong> sujets favoris</h1>
+    {% if threads %}
+      {{ include('forum/threads.html.twig') }}
+    {% else %}
+      <p>Vous n'avez aucun sujet favori. Le bouton « Ajouter aux favoris » est en bas de chaque sujet.</p>
+    {% endif %}
+  </div>
+{% endblock %}

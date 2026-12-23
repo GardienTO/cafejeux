@@ -1,0 +1,23 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'recruit' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  {% set price = setting('advert_price') %}
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/recruit') }}>Annuler</a>
+  <h2><strong>Promouvoir</strong> votre table !</h2>
+  <p>
+    Les annonces permettent de promouvoir votre table si vous souhaitez recruter de nouveaux membres. 10 annonces parmi
+    celles envoyées depuis 7 jours sont affichées sur la page <strong>Rejoindre une table</strong>. Poster une annonce
+    coûte {{ ui.sugar(price) }}.
+  </p>
+  <p class="warning">Votre annonce doit respecter la charte du site, et ne promouvoir que votre table.</p>
+  <div id="formError"></div>
+  <form class="adEdit" onsubmit="if( confirm('Êtes-vous sûr de vouloir envoyer cette annonce pour {{ price }} sucre(s) ?') ) js.XmlHttp.post('group/{{ table.id }}/ad',this); return false;">
+    <div class="row rowFlex">
+      <div class="input"><textarea name="content" maxlength="255" aria-label="Annonce">{{ table.advert }}</textarea></div>
+      <div class="clear"></div>
+    </div>
+    {{ ui.submit('Poster cette annonce') }}
+  </form>
+{% endblock %}

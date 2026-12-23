@@ -1,0 +1,31 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}<back ignore="1"></back>{% endblock %}
+{% block target %}partyHistory{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  {% if duels %}
+    <table class="table">
+      <tr><th>Jeu</th><th>Joueurs</th><th>Vainqueur</th><th>Date</th></tr>
+      {% for duel in duels %}
+        <tr>
+          <td>{{ ui.gameName(games[duel.gameId]) }}</td>
+          <td>{{ ui.user(players[duel.players[1]]) }} <img alt="contre" src="img/icons/small_fight.gif"/> {{ ui.user(players[duel.players[2]]) }}</td>
+          <td>
+            {% if duel.outcome is null %}
+              <em>en cours</em>
+            {% elseif duel.outcome.winner is null %}
+              <em>match nul</em>
+            {% else %}
+              {{ players[duel.players[duel.outcome.winner]].displayName }}
+            {% endif %}
+          </td>
+          <td>{{ ui.date(duel.createdAt) }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p><em>Aucune partie jouée à cette table pour le moment.</em></p>
+  {% endif %}
+{% endblock %}

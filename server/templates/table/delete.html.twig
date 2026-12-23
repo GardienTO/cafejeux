@@ -1,0 +1,13 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'members' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2>Supprimer DÉFINITIVEMENT la table ?</h2>
+  <p class="warning">
+    <strong>Attention !</strong> Vous êtes sur le point de supprimer définitivement votre table
+    <strong>{{ table.name }}</strong>. Il sera IMPOSSIBLE d'annuler cette action. Aucun sucre ne sera remboursé.
+  </p>
+  <a class="button b_bomb" {{ ui.doesAfter('Supprimer cette table pour toujours ?', 'group/' ~ table.id ~ '/delete') }}><strong>Supprimer</strong> ma table</a>
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/members') }}>Annuler</a>
+{% endblock %}

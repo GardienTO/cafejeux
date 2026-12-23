@@ -1,0 +1,31 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/shop' %}
+
+{% block back %}<back>admin/shop?type={{ type }}</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <ul class="sections">
+    {% for other, shelf in shelves %}
+      <li{% if other == type %} class="selected"{% endif %}><a {{ ui.to('admin/shop?type=' ~ other) }}>{{ shelf.label }}</a></li>
+    {% endfor %}
+  </ul>
+  <form {{ ui.posts('admin/shop/' ~ type) }}>
+    <table class="table wide">
+      <tr><th>&#160;</th><th>Article</th><th>Prix en caps</th><th>Prix d'origine</th><th>En vente</th></tr>
+      {% for item in items %}
+        <tr{% if not item.isOnSale %} class="loss"{% endif %}>
+          <td><img class="thumbnail" alt="" src="{{ item.picture }}"/></td>
+          <td>{{ item.name }}</td>
+          <td><input class="field number" type="number" min="0" name="price_{{ item.id }}" value="{{ item.price }}" aria-label="Prix de {{ item.name }}"/></td>
+          <td>{{ item.originalPrice }}</td>
+          <td><input type="checkbox" name="sale_{{ item.id }}" value="1" aria-label="Vendre {{ item.name }}"{% if item.isOnSale %} checked="checked"{% endif %}/></td>
+        </tr>
+      {% endfor %}
+    </table>
+    {{ ui.submit('Enregistrer ce rayon') }}
+  </form>
+  <p class="help">Un article retiré de la vente reste chez les joueurs qui l'ont déjà.</p>
+  {{ form.action('admin/shop/' ~ type, "Revenir aux prix d'origine", "Remettre tout ce rayon en vente aux prix d'origine ?", 'reset', 1) }}
+{% endblock %}

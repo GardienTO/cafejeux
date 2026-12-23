@@ -1,0 +1,29 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Modifier</strong> mes infos</h1>
+  <a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Annuler</a>
+  <form {{ ui.posts('user/modifInfos') }}>
+    <p>
+      Toutes les informations suivantes sont facultatives. Elles sont affichées aux joueurs sur votre fiche publique.
+    </p>
+    <div id="formError"></div>
+    <fieldset>
+      <div class="row">
+        <div class="label"><label for="birthdayD">Date de naissance :</label></div>
+        <div class="input">
+          <input class="field shortNumber" type="text" name="birthdayD" id="birthdayD" value="{{ player.birthday ? player.birthday|slice(8, 2) }}"/>/
+          <input class="field shortNumber" type="text" name="birthdayM" value="{{ player.birthday ? player.birthday|slice(5, 2) }}"/>/
+          <input class="field number" type="text" name="birthdayY" value="{{ player.birthday ? player.birthday|slice(0, 4) }}"/>
+        </div>
+        <div class="clear"></div>
+      </div>
+      {{ ui.field('city', 'Ville ou région', player.city, 'text', 50) }}
+    </fieldset>
+    {{ ui.submit('Enregistrer ces informations') }}
+  </form>
+  <p class="help">
+    Votre pseudo, votre mot de passe et votre adresse e-mail se modifient depuis votre compte Eternaltwin.
+  </p>
+{% endblock %}

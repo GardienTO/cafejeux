@@ -1,0 +1,31 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/tables' %}
+{% set path = 'admin/tables?q=' ~ text|url_encode ~ ';page=' %}
+
+{% block back %}<back>{{ path ~ page }}</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <form {{ ui.posts('admin/tables') }}>
+    {{ ui.field('q', 'Nom de la table', text, 'text', 40) }}
+    {{ ui.submit('Chercher') }}
+  </form>
+  {% if tables %}
+    <table class="table tableClick wide">
+      <tr><th>N°</th><th>Table</th><th>Créateur</th><th>Membres</th><th>Création</th></tr>
+      {% for table in tables %}
+        <tr {{ ui.opens('admin/tables/' ~ table.id) }}>
+          <td>{{ table.id }}</td>
+          <td>{{ table.name }}</td>
+          <td>{{ owners[table.ownerId].displayName }}</td>
+          <td>{{ table.memberCount }}</td>
+          <td>{{ ui.date(table.createdAt) }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    {{ ui.pages(path, page, pages) }}
+  {% else %}
+    <p>Aucune table.</p>
+  {% endif %}
+{% endblock %}

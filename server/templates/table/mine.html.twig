@@ -1,0 +1,36 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('table/tabs.html.twig', { tab: 'group/my' }) }}
+  <img class="art" alt="" src="img/artworks/screen_chat.gif"/>
+  <p>
+    Les joueurs peuvent se rejoindre autour d'une table pour discuter entre eux (chat et forum) et s'affronter sur les
+    jeux de leur choix !
+  </p>
+  <p class="help">Un joueur peut faire partie de {{ max_tables }} tables au maximum.</p>
+  <p>
+    Pour tout savoir sur les tables et leur fonctionnement, vous pouvez
+    <a {{ ui.to('help?section=group') }}>consulter l'aide</a> à tout moment.
+  </p>
+  <div class="clear"></div>
+  <a class="button b_join" {{ ui.to('group') }}>J'aimerais <strong>rejoindre</strong> une table !</a>
+  <a class="button b_group" {{ ui.to('group/create') }}>
+    Je veux <strong>créer</strong> ma table ({{ ui.sugar(setting('table_price')) }})
+  </a>
+  <div class="clear"></div>
+  {% if rows %}
+    <h2><strong>Mes classements</strong> de table</h2>
+    <div class="tableHeader"></div>
+    <table class="table tableClick tableRanking">
+      <tr><th>&#160;</th><th>Table</th><th>Score</th></tr>
+      {% for row in rows %}
+        <tr {{ ui.opens('group/' ~ row.table.id) }}>
+          <td class="logo">{{ include('table/logo.html.twig', { table: row.table }, false) }}</td>
+          <td>{{ row.table.name }}</td>
+          <td class="score">{% if row.points is null %}<em>Aucun score</em>{% else %}{{ row.points }}{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+{% endblock %}

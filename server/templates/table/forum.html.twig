@@ -1,0 +1,40 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'forum' %}
+
+{% block before %}
+  {# Les messages sont maintenant lus. #}
+  <fill id="groupForumTab"><![CDATA[<a href="#group/{{ table.id }}?go=forum" onclick="return false;">Forum</a>]]></fill>
+{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  {% set path = 'group/' ~ table.id %}
+  <form {{ ui.posts(path ~ '/post') }}>
+    {{ ui.editor('message', '', inks) }}
+    {{ ui.submit('Envoyer !') }}
+  </form>
+  <h2><strong>Forum privé</strong> de la table</h2>
+  {{ ui.pages(path ~ '/forum?page=', page, pages) }}
+  <div class="forum">
+    <table>
+      {% for post in posts %}
+        {% set author = players[post.authorId] %}
+        <tr{% if post.id > last_read %} class="unread"{% endif %}>
+          <td class="header">
+            {{ ui.avatar(author) }}
+            <div class="user">{{ ui.user(author, true) }}</div>
+            <div class="date">{{ ui.date(post.postedAt) }}</div>
+            {% if can_delete or author.id == player.id %}
+              <a class="button b_delete" {{ ui.doesAfter('Voulez-vous vraiment effacer ce message ?', path ~ '/deletePost?id=' ~ post.id) }}>Supprimer</a>
+            {% endif %}
+          </td>
+          <td class="content">{{ post.content|formatted }}</td>
+        </tr>
+        <tr class="separator"><td colspan="2"></td></tr>
+      {% else %}
+        <tr><td><em>Aucun message pour le moment. Lancez la discussion !</em></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {{ ui.pages(path ~ '/forum?page=', page, pages) }}
+{% endblock %}

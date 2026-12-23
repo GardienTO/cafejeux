@@ -1,0 +1,18 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Chercher</strong> un ami</h1>
+  <form {{ ui.posts('user/search') }}>
+    {{ ui.field('name', 'Début du pseudo') }}
+    <div class="row">
+      <div class="input inputCheck">
+        <input type="checkbox" name="online" id="online" value="1"{% if online %} checked="checked"{% endif %}/>
+        <label for="online">uniquement les utilisateurs connectés</label>
+      </div>
+      <div class="clear"></div>
+    </div>
+    {{ ui.submit('Chercher un joueur') }}
+  </form>
+  <div id="searchResult"></div>
+{% endblock %}

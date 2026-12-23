@@ -1,0 +1,16 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <h1>{{ include('forum/title.html.twig') }}</h1>
+    <a class="button b_back" {{ ui.to('forum') }}>Retour aux forums</a>
+    {% if threads %}
+      {{ include('forum/threads.html.twig') }}
+    {% else %}
+      <p>Aucun sujet pour le moment : lancez le premier !</p>
+    {% endif %}
+    <a class="button b_post" {{ ui.to('forum/' ~ forum.id ~ '/post') }}>Nouveau sujet</a>
+    {{ ui.pages('forum/' ~ forum.id ~ '?page=', page, pages) }}
+  </div>
+{% endblock %}

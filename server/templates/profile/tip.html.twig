@@ -1,0 +1,16 @@
+{% import 'macros.html.twig' as ui %}
+<tip uid="{{ player.number }}"><![CDATA[
+  <div class="title">{{ player.displayName }}</div>
+  {{ ui.avatar(player) }}
+  <ul>
+    <li>
+      {% if player.age is not null %}{{ player.age }} ans &middot;{% endif %}
+      <img alt="" src="img/icons/small_{{ player.isFemale ? 'female' : 'male' }}.gif"/>
+      {% if player.city %}&middot; {{ player.city }}{% endif %}
+    </li>
+    <li><em>Inscrit{{ player.isFemale ? 'e' }} depuis {{ player.createdAt|elapsed }}</em></li>
+    {% if drink is not null %}<li>{{ drink.name }}</li>{% endif %}
+  </ul>
+  {% if tables %}<ul class="groups">{% for table in tables %}<li>{{ table.name }}</li>{% endfor %}</ul>{% endif %}
+  <div class="footer">{{ ui.status(player) }} {{ player.isOnline ? 'online' : 'offline' }}</div>
+]]></tip>

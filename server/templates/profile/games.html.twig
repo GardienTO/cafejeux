@@ -1,0 +1,18 @@
+{# `rows` vient de ProfileController::rows(). #}
+{% import 'macros.html.twig' as ui %}
+<div class="tableHeader"></div>
+<table class="table">
+  <tr><th>&#160;</th><th>Adversaire</th><th>Jeu</th><th>Date</th><th>Durée</th><th>&#160;</th></tr>
+  {% for row in rows %}
+    <tr{% if row.won is same as(false) %} class="loss"{% endif %}>
+      <td class="auth" {{ ui.tip(row.won is null ? 'Match nul' : row.won ? 'Victoire !' : 'Défaite...') }}>
+        <img alt="" src="img/icons/small_{{ row.won is null ? 'draw' : row.won ? 'win' : 'lose' }}.gif"/>
+      </td>
+      <td>{{ ui.user(row.opponent) }}</td>
+      <td>{% if row.game is not null %}<a {{ ui.to('game/' ~ row.game.id) }}>{{ ui.gameName(row.game) }}</a>{% endif %}</td>
+      <td>{{ ui.date(row.ended_at) }}</td>
+      <td>{{ row.duration|duration }}</td>
+      <td class="auth">{% if row.recorded %}<a {{ ui.to('party/' ~ row.id ~ '/watch') }} {{ ui.tip('Cliquez pour revoir cette partie.') }}><img alt="Revoir" src="img/icons/small_histo.gif"/></a>{% endif %}</td>
+    </tr>
+  {% endfor %}
+</table>

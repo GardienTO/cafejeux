@@ -1,0 +1,8 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Matchs</strong> amicaux</h1>
+  <p class="nack">La partie n'a pas pu commencer : l'un des deux joueurs est déjà occupé, ou n'a plus de sucre.</p>
+  <a class="button b_back" {{ ui.to('defy') }}>Retour</a>
+{% endblock %}

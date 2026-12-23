@@ -1,0 +1,43 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to('forum') }}>Retour aux forums</a>
+    <h1><strong>Chercher sur</strong> le forum</h1>
+    <form {{ ui.posts('forum/search') }}>
+      {{ ui.field('search', 'Mots clés', search) }}
+      <div class="row">
+        <div class="label"><label for="themeId">Forum :</label></div>
+        <div class="input">
+          <select name="themeId" id="themeId">
+            <option value="0">Tous les forums</option>
+            {% for option in forums %}
+              <option value="{{ option.id }}"{% if option.id == forum_id %} selected="selected"{% endif %}>{{ option.title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      {{ ui.submit('Rechercher') }}
+    </form>
+    {% if threads %}
+      {{ include('forum/threads.html.twig') }}
+    {% else %}
+      {% if search != '' %}<p class="nack">Aucun sujet ne correspond à votre recherche.</p>{% endif %}
+      <h3>Aide</h3>
+      <p>Cette page vous permet de rechercher des messages dans le forum.</p>
+      <p>Vous pouvez affiner votre recherche en utilisant les signes + et - devant chaque mot de votre recherche.</p>
+      <h3>Quelques exemples</h3>
+      <pre>sucres</pre>
+      <p>rechercher tous les messages traitant de sucres.</p>
+      <pre>sucres jeux</pre>
+      <p>rechercher tous les messages traitant de sucres OU de jeux.</p>
+      <pre>+sucres +jeux</pre>
+      <p>rechercher tous les messages traitant de sucres ET de jeux.</p>
+      <pre>sucres -jeux</pre>
+      <p>rechercher tous les messages traitant de sucres MAIS PAS de jeux.</p>
+      <pre>+sucres +"j'en ai plein"</pre>
+      <p>rechercher tous les messages traitant de sucres et contenant le texte "j'en ai plein"</p>
+    {% endif %}
+  </div>
+{% endblock %}

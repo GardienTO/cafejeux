@@ -1,0 +1,128 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set online = player.isOnline %}
+  <div class="userSheet">
+    <h1>{% if mine %}<strong>ma</strong> page{% else %}<strong>Fiche</strong> d'identité{% endif %}</h1>
+    <div class="matchOptions">
+      {% if mine %}
+        <a class="largeButton bl_watch" {{ ui.to('party/history') }}>Mes parties <em>Revoir vos anciennes parties</em></a>
+      {% elseif online and not busy %}
+        <a class="largeButton" {{ ui.to('defy/new?to=' ~ player.number) }}>Défier <em>Proposer un match amical à ce joueur</em></a>
+      {% else %}
+        <a class="largeButton disabled" href="#" onclick="return false;">
+          {{ online ? 'Ce joueur est déjà en train de jouer' : "Ce joueur n'est pas connecté" }}
+          <em>Vous ne pouvez pas le défier pour le moment</em>
+        </a>
+      {% endif %}
+    </div>
+    <div class="card {{ mine ? 'myCard' : 'false' }}">
+      {% if mine %}
+        <a class="edit" {{ ui.to('user/modifInfos') }}>Modifier</a>
+      {% else %}
+        <div class="sideButtons">
+          <a {{ ui.to('pvmsg/new?to=' ~ player.displayName|url_encode) }} {{ ui.tip('Envoyer un message') }}><img alt="" src="img/icons/large_act_mail.gif"/>Ecrire</a>
+          {% if contact == 'friend' %}
+            <a {{ ui.does('user/' ~ player.number ~ '/remContact?redir=1') }} {{ ui.tip('Retirer de mes amis') }}><img alt="" src="img/icons/large_friend.gif"/>Retirer</a>
+          {% else %}
+            <a {{ ui.does('user/' ~ player.number ~ '/addContact?redir=1') }} {{ ui.tip('Ajouter à mes amis') }}><img alt="" src="img/icons/large_friend.gif"/>Ami</a>
+          {% endif %}
+        </div>
+      {% endif %}
+      {{ ui.avatar(player) }}
+      <ul class="infos">
+        <li class="name">{{ player.displayName }} <em>({{ ui.status(player) }} {{ online ? 'online' : 'offline' }})</em></li>
+        <li class="age">
+          {{ player.age is null ? 'âge inconnu' : player.age ~ ' ans' }}
+          <img alt="" src="img/icons/small_{{ player.isFemale ? 'female' : 'male' }}.gif"/>
+        </li>
+        <li class="city">{{ player.city }}</li>
+      </ul>
+      <ul class="misc">
+        <li class="lastSeen"><strong>Dernière connexion</strong> : {% if player.seenAt %}{{ ui.date(player.seenAt) }}{% else %}<em>inconnue</em>{% endif %}</li>
+        <li class="drinkName">
+          <strong>Boisson</strong> :
+          {% if drink is null %}
+            <em>pas connecté{{ player.isFemale ? 'e' }} aujourd'hui</em>
+          {% else %}
+            {% set tip %}<img src="img/drinks/{{ drink.image }}"/> {{ drink.description }}{% endset %}
+            <span class="helpLink"><span class="drinkName" {{ ui.htmlTip(tip, 'normalTip drinkTip') }}>{{ drink.name }}</span></span>
+          {% endif %}
+        </li>
+        <li class="oldness"><strong>Ancienneté</strong> : {{ player.createdAt|elapsed }}</li>
+        {% if mine %}
+          {% set tip %}Vos parties amicales sont actuellement <strong>{{ player.friendlyObservable ? "observables par d'autres joueurs" : 'privées' }}</strong>. Cliquez sur Modifier pour {{ player.friendlyObservable ? 'les rendre privées' : 'les rendre observables' }}.{% endset %}
+          <li>
+            <strong>Matchs amicaux</strong> :
+            <span {{ ui.htmlTip(tip) }}>{{ player.friendlyObservable ? 'Observables' : 'Privés' }}</span>
+            [ <a {{ ui.does('user/changeFriendlyObservable') }}>Modifier</a> ]
+          </li>
+        {% endif %}
+      </ul>
+      <div class="clear"></div>
+    </div>
+
+    <h2><strong>Classements</strong></h2>
+    <table class="table mainRanking">
+      <tr>
+        <th>&#160;</th>
+        <th {{ ui.tip("Vous gagnez de l'expérience à chacune de vos parties ! Quand la barre est pleine, vous passez au niveau supérieur.") }}>XP</th>
+        <th>Classement Bar</th>
+        <th>Amicaux</th>
+      </tr>
+      {% for game in games %}
+        {% set score = scores[game.id] ?? null %}
+        {% set tally = friendly[game.id] ?? null %}
+        <tr>
+          <th><a {{ ui.to('game/' ~ game.id) }}>{{ ui.gameName(game) }}</a></th>
+          <td>{% if score is null %}&#160;{% else %}{{ ui.experience(score.experience, 'xpSmall', 24) }}{% endif %}</td>
+          <td>
+            {% if score is null or score.rank is null %}
+              <em>Aucun score</em>
+            {% else %}
+              <a {{ ui.to('game/rankings?game=' ~ game.id ~ ';page=' ~ ((score.rank - 1) // per_page + 1)) }}><img alt="" src="img/icons/small_rank_1.gif"/> {{ ui.rank(score.rank) }}</a>
+            {% endif %}
+          </td>
+          <td>
+            {% if tally is null %}
+              &#160;
+            {% else %}
+              <span class="playStats"><strong onmouseover="mt.js.Tip.show(this,js.App.applyTpl('global@scoreStats',js.App.splitValues('{{ tally.victories }};{{ tally.draws }};{{ tally.defeats }}')),null)" onmouseout="mt.js.Tip.hide()">{{ tally.rate }} %</strong></span>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+    {% if tables %}
+      <table class="table tableRanking">
+        <tr><th>&#160;</th><th>Table</th><th>Score</th></tr>
+        {% for table in tables %}
+          <tr {{ ui.opens('group/' ~ table.id ~ '?from=user/' ~ player.number) }}>
+            <td class="logo">{{ include('table/logo.html.twig', { table: table }, false) }}</td>
+            <td>{{ table.name }}</td>
+            <td class="score">{% if table_scores[table.id] is not null %}{{ table_scores[table.id] }}{% else %}<em>Aucun score</em>{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    <div class="clear"></div>
+
+    <div class="actions">
+      {% if mine %}
+        <a class="button b_ad" {{ ui.to('user/' ~ player.number ~ '/furnitures') }}>Mes meubles</a>
+        <a class="button" {{ ui.to('user/options') }}>Mes options de jeux</a>
+        <a class="button" {{ ui.to('user/avatar') }}>Modifier mon personnage</a>
+      {% else %}
+        <a class="button b_histo" {{ ui.to('user/' ~ player.number ~ '/barHistory') }}>Historique de ses parties</a>
+        <a class="button b_ad" {{ ui.to('user/' ~ player.number ~ '/furnitures') }}>Ses meubles</a>
+        <a class="button b_token" {{ ui.to('user/' ~ player.number ~ '/giveMoney') }}>Offrir des sucres roux !</a>
+        {% if blocked %}
+          <a class="button b_yes" {{ ui.does('user/' ~ player.number ~ '/remBlackContact?redir=1') }}>Débloquer ce joueur</a>
+        {% else %}
+          <a class="button b_delete" {{ ui.does('user/' ~ player.number ~ '/addBlackContact?redir=1') }}>Bloquer ce joueur</a>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}

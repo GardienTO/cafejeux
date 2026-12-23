@@ -1,0 +1,29 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back>forum/thread/{{ thread.id }}?page={{ page }}</back>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set forum = thread.forum %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to('forum/' ~ forum.id) }}>Retour au forum</a>
+    <div class="forum">
+      <h1>{{ include('forum/title.html.twig') }}</h1>
+      <h2 class="thread_title">{{ thread.title }}</h2>
+      {{ ui.pages('forum/thread/' ~ thread.id ~ '?page=', page, pages) }}
+      {% set replies = page > 1 ? posts : posts|slice(1) %}
+      {% for list, class in { 'first': 'thread', 'replies': 'thread replies' } %}
+        {% set shown = list == 'replies' ? replies : (page > 1 ? [] : posts|slice(0, 1)) %}
+        {% if shown %}
+          <table class="{{ class }}">
+            {% for post in shown %}
+              {{ include('forum/post.html.twig', { author: players[post.authorId], isUnread: post.id > thread.lastReadId }) }}
+            {% endfor %}
+          </table>
+        {% endif %}
+      {% endfor %}
+      <div id="threadButtons">{{ include('forum/thread_buttons.html.twig') }}</div>
+      {{ ui.pages('forum/thread/' ~ thread.id ~ '?page=', page, pages) }}
+    </div>
+  </div>
+{% endblock %}

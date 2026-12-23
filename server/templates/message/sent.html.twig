@@ -1,0 +1,11 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back ignore="1"></back>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('message/tabs.html.twig', { selected: 'pvmsg/new' }) }}
+  <p class="ack">Votre message a été envoyé.</p>
+  <a class="button b_back" {{ ui.to('pvmsg') }}>Retour à mes messages</a>
+  <a class="button" {{ ui.to('user/' ~ recipient.number) }}>Voir la fiche de {{ recipient.displayName }}</a>
+{% endblock %}

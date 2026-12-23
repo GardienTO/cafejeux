@@ -1,0 +1,34 @@
+{% import 'macros.html.twig' as ui %}
+{% import _self as local %}
+<div class="tableHeader"></div>
+<table class="table tableClick threads">
+  <tr>
+    <th class="subject">Sujet</th>
+    <th class="author">Auteur</th>
+    <th class="resp">Rép.</th>
+    <th class="last">Dernière</th>
+  </tr>
+  {% set group = null %}
+  {% for thread in threads %}
+    {% set day = thread.isPinned ? 'Post-it' : thread.lastPostAt|day %}
+    {% if day != group %}
+      {% set group = day %}
+      <tr><th class="date" colspan="4">{{ day }}</th></tr>
+    {% endif %}
+    <tr class="treaded_{{ thread.isRead ? 'true' : 'false' }}" {{ ui.opens('forum/thread/' ~ thread.id) }}>
+      <td class="title">
+        {% if thread.isLocked %}<img class="lockicon" alt="Verrou" src="img/icons/small_lock.gif" title="Sujet verrouillé"/>{% endif %}
+        {{ thread.title }}
+      </td>
+      <td class="user">{{ local.author(players[thread.authorId]) }}</td>
+      <td class="msgcount">{{ thread.postCount - 1 }}</td>
+      <td class="lastmsg">{{ thread.lastPostAt|hour }}, {{ local.author(players[thread.lastAuthorId]) }}</td>
+    </tr>
+  {% endfor %}
+</table>
+
+{# Le clic sur un nom ne doit pas ouvrir aussi le sujet. #}
+{% macro author(player) %}
+{% import 'macros.html.twig' as ui %}
+<span onclick="event.stopPropagation();">{{ ui.user(player) }}</span>
+{% endmacro %}

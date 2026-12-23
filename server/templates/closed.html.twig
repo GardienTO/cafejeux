@@ -1,0 +1,26 @@
+{# Page entière pour qui ne peut pas entrer ; `player` est null sans connexion. #}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  {{ include('colors.html.twig') }}
+  <title>CaféJeux</title>
+  <link rel="icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="message">
+  {% if closure is not null %}
+    <h1>Le café est fermé</h1>
+    <p>{{ closure|nl2br }}</p>
+  {% else %}
+    <h1>L'entrée du café vous est refusée</h1>
+    <p>Votre compte a été suspendu par un administrateur{{ player.isBannedForever ? '' : " jusqu'à cette date : " ~ (player.bannedUntil|short_date) }}.</p>
+    {% if player.banReason %}<p>Motif : {{ player.banReason }}</p>{% endif %}
+  {% endif %}
+  {% if player is null %}
+    <form method="post" action="/oauth/start"><button>Se connecter avec Eternaltwin</button></form>
+  {% else %}
+    <form method="post" action="/oauth/leave"><button>Se déconnecter ({{ player.displayName }})</button></form>
+  {% endif %}
+</body>
+</html>

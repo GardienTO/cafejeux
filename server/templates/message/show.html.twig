@@ -1,0 +1,47 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}
+<menu id="msgMenu" selected="msg.{{ message.id }}"></menu>
+<back>pvmsg?page={{ page }};id={{ message.id }}</back>
+{{ include('message/counter.html.twig') }}
+<fill id="msg.{{ message.id }}.icon"><img alt="" src="img/icons/small_button_gray.gif"/></fill>
+{% endblock %}
+
+{% block target %}msgView{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <current-message number="{{ message.id }}"></current-message>
+  {% if author %}{{ ui.avatar(author, 1) }}{% endif %}
+  <dl>
+    <dt>De :</dt>
+    <dd>
+      {% if author %}
+        {{ ui.user(author, true) }}
+        {% if contact is null %}
+          <a {{ ui.does('user/' ~ author.number ~ '/addContact') }} {{ ui.tip('Ajouter ' ~ author.displayName ~ ' à mes amis.') }}><img alt="" src="img/icons/small_act_yes.gif"/></a>
+          <a {{ ui.does('user/' ~ author.number ~ '/addBlackContact') }} {{ ui.tip('Ajouter ' ~ author.displayName ~ ' dans ma liste noire pour ne plus recevoir de messages de sa part.') }}><img alt="" src="img/icons/small_act_no.gif"/></a>
+        {% endif %}
+      {% else %}
+        <em>CaféJeux</em>
+      {% endif %}
+    </dd>
+    {% if author %}
+      <dt>Infos : </dt>
+      <dd>
+        <img alt="" src="img/icons/small_{{ author.isFemale ? 'female' : 'male' }}.gif"/>
+        {{ author.isFemale ? 'Féminin' : 'Masculin' }}
+        {%- if author.age is not null %} &#183; {{ author.age }} ans{% endif %}
+      </dd>
+    {% endif %}
+    <dt>Date :</dt>
+    <dd>{{ ui.date(message.sentAt) }}</dd>
+  </dl>
+  <div class="clear"></div>
+  <div class="content">{% set data = message.data %}{{ block(message.kind, 'message/content.html.twig') }}</div>
+  {% if author %}<a class="button b_mail" {{ ui.to('pvmsg/new?to=' ~ author.displayName|url_encode ~ ';re=' ~ message.id) }}>Répondre</a>{% endif %}
+  <a class="button b_bomb" {{ ui.does('pvmsg/' ~ message.id ~ '/delete?page=' ~ page) }}>Effacer</a>
+  {% if message.kind == 'text' and can_report %}
+    <a class="button b_report" {{ ui.doesAfter('Vous pouvez prévenir si ce message pose problème (insultes, etc.). Êtes-vous sûr de vouloir prévenir à propos de ce message ?', 'pvmsg/' ~ message.id ~ '/report?page=' ~ page) }} {{ ui.tip('Vous pouvez prévenir les modérateurs si ce message pose problème (insultes, etc.).') }}>Prévenir et Effacer</a>
+  {% endif %}
+{% endblock %}

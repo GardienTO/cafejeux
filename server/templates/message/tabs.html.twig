@@ -1,0 +1,7 @@
+{% import 'macros.html.twig' as ui %}
+<h1><strong>Mes</strong> messages</h1>
+<ul class="tabs">
+  {% for path, label in { 'pvmsg': 'Mes messages', 'pvmsg/new': 'Nouveau message', 'pvmsg/prefs': 'Préférences' } %}
+    <li{% if path == selected %} class="selected"{% endif %} {{ ui.opens(path) }}><a>{{ label }}</a></li>
+  {% endfor %}
+</ul>

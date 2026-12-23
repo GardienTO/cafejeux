@@ -1,0 +1,23 @@
+{# Cadre de l'administration : chaque page donne `tab` et remplit le bloc « panel ». #}
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>En</strong> cuisine</h1>
+  <div class="admin">
+    {% if is_administrator(staff) %}
+      <ul class="sections">
+        {% for path, label in {
+          'admin': 'Tableau de bord', 'admin/players': 'Joueurs', 'admin/gifts': 'Cadeaux', 'admin/duels': 'Parties',
+          'admin/tables': 'Tables', 'admin/moderation': 'Modération', 'admin/news': 'Nouveautés',
+          'admin/shop': 'Boutique', 'admin/settings': 'Réglages', 'admin/log': 'Journal',
+        } %}
+          <li{% if path == tab %} class="selected"{% endif %}><a {{ ui.to(path) }}>{{ label }}{% if path == 'admin/moderation' and waiting %} ({{ waiting }}){% endif %}</a></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if done %}<p class="ack">{{ done }}</p>{% endif %}
+    {% if error %}<p class="nack">{{ error }}</p>{% endif %}
+    {% block panel %}{% endblock %}
+  </div>
+{% endblock %}

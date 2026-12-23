@@ -1,0 +1,40 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}{% if part is not null %}<load>{{ part }}</load>{% endif %}{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="ranking">
+    <div class="menu">
+      <h2>Jeux</h2>
+      <div class="content">
+        <div class="gamePic" id="gamePic"><img alt="" src="img/games/unknown.gif"/></div>
+        <ul id="gameMenu">
+          {% for game in games %}
+            <li menuid="{{ game.id }}">
+              <a {{ ui.to('game/' ~ game.id ~ '/ranking') }}>
+                <span>{% if (scores[game.id] ?? null).rank ?? null %}{{ ui.rank(scores[game.id].rank) }}{% else %}<em>non classé</em>{% endif %}</span>
+                {{ ui.gameName(game) }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+    <div class="scores">
+      <div id="gameRanking">
+        <h2><strong>A propos</strong> des classements</h2>
+        <p>
+          Chaque partie jouée <a {{ ui.to('game') }}>au bar</a> vous permet d'être classé parmi les autres joueurs, sur
+          chaque jeu.
+        </p>
+        <p class="help">Choisissez un jeu à examiner dans la colonne de gauche.</p>
+        <p class="dyk">
+          Pour en savoir plus sur les classements, vous pouvez
+          <a {{ ui.to('help?section=ranking') }}>consulter l'aide</a> à tout moment.
+        </p>
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+{% endblock %}

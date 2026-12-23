@@ -1,0 +1,30 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}
+<fill id="gamePic"><img alt="" src="games/img/{{ game.slug }}.gif"/></fill>
+<menu id="gameMenu" selected="{{ game.id }}"></menu>
+<back>game/rankings?game={{ game.id }};page={{ page }}</back>
+{% endblock %}
+
+{% block target %}gameRanking{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2>{{ ui.gameName(game) }}</h2>
+  {% if scores %}
+    <table class="table">
+      <tr><th>&#160;</th><th>Joueur</th><th>XP</th><th>Score</th></tr>
+      {% for score in scores %}
+        <tr{% if score.playerId == player.id %} class="important"{% endif %}>
+          <td>{{ score.rank }}</td>
+          <td>{{ ui.user(players[score.playerId]) }}</td>
+          <td>{{ ui.experience(score.experience, 'xpSmall', 24) }}</td>
+          <td>{{ score.rating }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    {{ ui.pages('game/' ~ game.id ~ '/ranking?page=', page, pages) }}
+  {% else %}
+    <p>Aucun joueur dans ce classement pour le moment !</p>
+  {% endif %}
+{% endblock %}

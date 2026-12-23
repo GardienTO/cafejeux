@@ -1,0 +1,7 @@
+{% import 'macros.html.twig' as ui %}
+<strong>{{ ui.gameName(challenge.game) }}</strong>
+{% if challenge.table %}
+  <em>(match de la table « {{ challenge.table.name }} »)</em>
+{% else %}
+  <em>(match amical)</em>
+{% endif %}

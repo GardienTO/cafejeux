@@ -1,0 +1,3 @@
+<alert>Cet utilisateur a été {{ added ? 'ajouté à' : 'retiré de' }} votre liste {{ blocking ? 'noire' : 'de contacts' }}.</alert>
+{% if redirect == 'prefs' %}<load>pvmsg/prefs</load>{% elseif redirect %}<load>user/{{ player.number }}</load>{% endif %}
+<blacklist {{ blocked ? 'add' : 'remove' }}="{{ player.number }}"></blacklist>

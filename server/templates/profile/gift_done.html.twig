@@ -1,0 +1,4 @@
+{% import 'macros.html.twig' as ui %}
+<user money="{{ purse.boughtSugar }}" freeMoney="{{ purse.freeSugar }}"></user>
+<fill class="ack" id="formError"><![CDATA[Vous avez offert {{ ui.sugar(amount) }}. Quelle générosité !]]></fill>
+<input id="qty">1</input>

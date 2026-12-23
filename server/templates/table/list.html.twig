@@ -1,0 +1,13 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('table/tabs.html.twig', { tab: 'group/list' }) }}
+  {{ include('table/search_form.html.twig', { name: '' }) }}
+  {% if tables %}
+    {{ include('table/rows.html.twig', { from: 'group/list?page=' ~ page }) }}
+    {{ ui.pages('group/list?page=', page, pages) }}
+  {% else %}
+    <p><em>Il n'y a pas encore de table. Créez la première !</em></p>
+  {% endif %}
+{% endblock %}

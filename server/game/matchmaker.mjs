@@ -1,0 +1,104 @@
+// Réunit les joueurs : recherche au bar, file d'attente de ceux qui n'ont plus de sucre, et défis acceptés.
+import { randomInt } from 'node:crypto';
+import * as db from '../core/db.mjs';
+import { now } from '../core/clock.mjs';
+import { createDuel, findUnfinished, joinDuel } from './duels.mjs';
+import { optionsOfPlayers } from './games.mjs';
+import { lockPlayers } from './players.mjs';
+import { findPurse, payGame } from './purses.mjs';
+import { updateDuel } from './referee.mjs';
+
+/** Qui attend un adversaire demande des nouvelles chaque seconde ; dans la file, toutes les quelques secondes. */
+const MAX_SEARCH_SILENCE = 15_000, MAX_QUEUE_SILENCE = 30_000;
+/**
+ * Ensuite, un joueur seul joue avec quelqu'un de la file. Doit rester plus court que l'attente d'un robot (js/duel/index.js) : une
+ * personne passe d'abord.
+ */
+const MAX_WAIT = 4_000;
+
+export const joinQueue = playerId => db.run(
+	`INSERT INTO duel_queue (player_id, joined_at, seen_at) VALUES (:playerId, :now, :now)
+	 ON CONFLICT (player_id) DO UPDATE SET seen_at = excluded.seen_at`, { playerId, now: now() },
+);
+export const stayInQueue = playerId => db.run('UPDATE duel_queue SET seen_at = :now WHERE player_id = :playerId', { playerId, now: now() });
+export const leaveQueue = playerId => db.run('DELETE FROM duel_queue WHERE player_id = :playerId', { playerId });
+/** Ids, par ordre d'arrivée. */
+export const queuedPlayers = () => db.column(
+	'SELECT player_id FROM duel_queue WHERE seen_at >= :limit ORDER BY joined_at, player_id', { limit: now() - MAX_QUEUE_SILENCE },
+);
+
+export const cancelSearch = playerId => db.run('DELETE FROM duel_search WHERE player_id = :playerId', { playerId });
+/** Prend le joueur en attente, pour que personne d'autre ne le puisse. */
+const takeWaiting = (gameId, playerId) => db.value(
+	'DELETE FROM duel_search WHERE game_id = :gameId AND player_id <> :playerId AND seen_at >= :limit RETURNING player_id',
+	{ gameId, playerId, limit: now() - MAX_SEARCH_SILENCE },
+);
+/** Durée de l'attente. Sans effet si quelqu'un d'autre s'est mis à attendre entre-temps. */
+async function wait(gameId, playerId) {
+	const startedAt = await db.value(
+		`INSERT INTO duel_search (game_id, player_id, seen_at, started_at) VALUES (:gameId, :playerId, :now, :now)
+		 ON CONFLICT (game_id) DO UPDATE SET
+		   started_at = CASE WHEN duel_search.player_id = excluded.player_id AND duel_search.seen_at >= :limit
+		     THEN duel_search.started_at ELSE excluded.started_at END,
+		   player_id = excluded.player_id, seen_at = excluded.seen_at
+		 WHERE duel_search.player_id = excluded.player_id OR duel_search.seen_at < :limit RETURNING started_at`,
+		{ gameId, playerId, now: now(), limit: now() - MAX_SEARCH_SILENCE },
+	);
+	return now() - (startedAt ?? now());
+}
+
+async function unfinished(playerId) {
+	const duel = await findUnfinished(playerId);
+	return duel === null || (await updateDuel(duel)).outcome !== null ? null : duel;
+}
+export const isBusy = async playerId => await unfinished(playerId) !== null;
+/** Duel que le joueur n'a pas encore ouvert : il doit aller sur la page de son jeu. */
+export async function waitingDuel(playerId) {
+	const duel = await unfinished(playerId);
+	return duel !== null && duel.seenAt[duel.seatOf(playerId)] === null ? duel : null;
+}
+
+/** `payers` : ids de ceux qui paient un sucre. */
+async function create({ gameId, kind, tableId = null, ids, payers }) {
+	const order = randomInt(2) === 0 ? ids : ids.toReversed();
+	const players = { 1: order[0], 2: order[1] }, paid = { 1: null, 2: null };
+	for (const seat of [1, 2]) {
+		await cancelSearch(players[seat]);
+		await leaveQueue(players[seat]);
+		if (payers.includes(players[seat])) paid[seat] = await payGame(players[seat]);
+	}
+	return createDuel({ gameId, kind, tableId, players, paid, options: await optionsOfPlayers(gameId, ids) });
+}
+/** Entre deux joueurs d'accord, qui paient chacun un sucre. Null quand l'un d'eux ne peut pas jouer. */
+export const startDuel = ({ gameId, kind, tableId = null, ids }) => db.transaction(async () => {
+	await lockPlayers(ids);
+	for (const id of ids) if (await isBusy(id) || !(await findPurse(id)).hasSugar) return null;
+	return create({ gameId, kind, tableId, ids, payers: ids });
+});
+async function startWithQueue(gameId, playerId) {
+	for (const opponentId of await queuedPlayers()) {
+		if (opponentId === playerId) continue;
+		await lockPlayers([playerId, opponentId]);
+		if (!await isBusy(opponentId)) return create({ gameId, kind: 'bar', ids: [playerId, opponentId], payers: [playerId] });
+	}
+	return null;
+}
+
+/** Rend un duel, null tant que personne n'est venu, « busy » si le joueur a un duel ouvert ailleurs, ou « no-sugar ». */
+export async function search(playerId, gameId) {
+	const current = await unfinished(playerId);
+	const join = duel => joinDuel(duel.id, duel.seatOf(playerId));
+	// L'adversaire vient d'arriver, ou le joueur a déjà ouvert ce duel ailleurs.
+	if (current !== null) return current.gameId === gameId && await join(current) ? current : 'busy';
+	if (!(await findPurse(playerId)).hasSugar) {
+		await cancelSearch(playerId);
+		return 'no-sugar';
+	}
+	return db.transaction(async () => {
+		const opponentId = await takeWaiting(gameId, playerId);
+		let duel = opponentId === null ? null : await startDuel({ gameId, kind: 'bar', ids: [playerId, opponentId] });
+		if (duel === null && await wait(gameId, playerId) >= MAX_WAIT) duel = await startWithQueue(gameId, playerId);
+		if (duel !== null) await join(duel);
+		return duel;
+	});
+}

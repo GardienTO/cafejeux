@@ -1,0 +1,82 @@
+# Développement local : http://localhost:8080
+#   web : nginx, devant le serveur comme en ligne
+#   app : serveur Node ; après un changement dans server/ : docker compose restart app
+#   db : PostgreSQL
+#   eternaltwin : Eternaltwin de test, http://localhost:50320 (joueuse : alice, mot de passe : aaaaaaaaaa)
+# Les ports se changent dans .env : SITE_PORT et ETERNALTWIN_PORT.
+name: cafejeux-eternaltwin
+
+services:
+  web:
+    image: nginx:1.28-alpine
+    # Sans la deuxième ligne, Windows perd 200 ms à chaque connexion à « localhost ».
+    ports:
+      - "127.0.0.1:${SITE_PORT:-8080}:80"
+      - "[::1]:${SITE_PORT:-8080}:80"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      app:
+        condition: service_healthy
+
+  app:
+    image: node:22-bookworm-slim
+    working_dir: /app
+    # Les dépendances ne sont réinstallées que si elles changent.
+    command:
+      - sh
+      - -ec
+      - |
+        cmp -s package-lock.json node_modules/.lock || { npm ci --no-audit --no-fund; cp package-lock.json node_modules/.lock; }
+        node server/dbsync.mjs
+        exec node server/index.mjs
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      SELF_URL: http://localhost:${SITE_PORT:-8080}
+      DATABASE_URL: postgres://cafejeux:cafejeux@db:5432/cafejeux
+      ETERNALTWIN_URL: http://localhost:${ETERNALTWIN_PORT:-50320}
+      ETERNALTWIN_CLIENT_ID: cafejeux@clients
+      ETERNALTWIN_CLIENT_SECRET: dev_secret
+      CAFEJEUX_ETWIN_API: http://eternaltwin:50320
+      # Avec l'Eternaltwin de test, un nom suffit.
+      CAFEJEUX_ADMINISTRATORS: ${CAFEJEUX_ADMINISTRATORS:-Alice}
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      start_interval: 1s
+      start_period: 3m
+    depends_on:
+      db:
+        condition: service_healthy
+      eternaltwin:
+        condition: service_started
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: cafejeux
+      POSTGRES_USER: cafejeux
+      POSTGRES_PASSWORD: cafejeux
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cafejeux"]
+      start_interval: 1s
+      start_period: 1m
+
+  eternaltwin:
+    build:
+      context: .
+      dockerfile: docker/eternaltwin.Dockerfile
+    environment:
+      SITE_URL: http://localhost:${SITE_PORT:-8080}
+    ports:
+      - "127.0.0.1:${ETERNALTWIN_PORT:-50320}:50320"
+      - "[::1]:${ETERNALTWIN_PORT:-50320}:50320"
+
+volumes:
+  db:
+  node_modules:

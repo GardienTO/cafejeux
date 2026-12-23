@@ -1,0 +1,93 @@
+[
+	{
+		"id": 0,
+		"name": "Café «Intense»",
+		"image": "package_coffee.gif",
+		"css": "drink_coffee",
+		"description": "Le grand classique du Café Jeux. Son goût unique et ses arômes intenses en font la réputation sur tout le net."
+	},
+	{
+		"id": 1,
+		"name": "ChocoJeux chaud",
+		"image": "package_choco.gif",
+		"css": "drink_choco",
+		"description": "ChocoJeux, c'est un délicieux chocolat, faible en matières grasses et riche en vitamines, fer et calcium !"
+	},
+	{
+		"id": 2,
+		"name": "Thé classique",
+		"image": "package_tea.gif",
+		"css": "drink_tea",
+		"description": "Ce thé original au goût intact saura vous emporter dans un voyage spirituel aux origines mystiques d'une civilisation de légende."
+	},
+	{
+		"id": 3,
+		"name": "Cappuccino «Mystère»",
+		"image": "package_cappu.gif",
+		"css": "drink_cappu",
+		"description": "Savourez sa mousse onctueuse et généreuse pendant une partie sur CaféJeux."
+	},
+	{
+		"id": 4,
+		"name": "Thé «Mint Royale»",
+		"image": "package_mint.gif",
+		"css": "drink_mint",
+		"description": "Goûtez aux parfums enivrants de ce thé venu d'Orient et porteur de toute la sagesse des vieux chameaux du désert."
+	},
+	{
+		"id": 5,
+		"name": "Expresso corsé",
+		"image": "package_black.gif",
+		"css": "drink_black",
+		"description": "Un coup de fouet pour les réveils difficiles."
+	},
+	{
+		"id": 6,
+		"name": "Café Framboisino",
+		"image": "package_frutish.gif",
+		"css": "drink_frutish",
+		"description": "La rencontre surprenante d'un café de caractère et d'un fruit aux accents boisés."
+	},
+	{
+		"id": 7,
+		"name": "Fruithé rouge",
+		"image": "package_fruit.gif",
+		"css": "drink_fruit",
+		"description": "Délicatement parfumé aux fruits des bois, le Fruithé a su restituer les arômes subtils d'un soir d'automne."
+	},
+	{
+		"id": 8,
+		"name": "Grog",
+		"image": "package_grog.gif",
+		"css": "drink_grog",
+		"description": "La recette originale du grog vanillé du Scumm Bar, aux accents de rhum des îles (contient du kérosène, du propylène-glycol, de la graisse d'essieu, du pepperoni, entre autres...)."
+	},
+	{
+		"id": 9,
+		"name": "Café Marshmallow",
+		"image": "package_coffmarsh.gif",
+		"css": "drink_coffmarsh",
+		"description": "Un goût parfaitement équilibré et une merveilleuse puissance aromatique : vous serez séduit par son onctuosité si agréable au palais."
+	},
+	{
+		"id": 10,
+		"name": "ChocoJeux Marshmallow",
+		"image": "package_chocmarsh.gif",
+		"css": "drink_chocmarsh",
+		"description": "ChocoJeux Marshmallow vous apporte énergie et bonne humeur pour bien démarrer la journée."
+	},
+	{
+		"id": 11,
+		"name": "Ultra Orange",
+		"image": "package_orange.gif",
+		"css": "drink_orange",
+		"description": "Faites le plein d'énergie positive et rigolote avec un délicieux jus d'oranges pressées et laissez-vous bercer par les doux rayons de soleil du matin !"
+	},
+	{
+		"id": 12,
+		"name": "L'Anarchipel",
+		"image": "package_blue.gif",
+		"css": "drink_blue",
+		"description": "Partez à l'aventure avec ce coktail aux mystérieuses saveurs exotiques et aux surprenants accents tropicaux !"
+	}
+]

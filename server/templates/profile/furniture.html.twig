@@ -1,0 +1,25 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Les meubles</strong> de {{ player.displayName }}</h1>
+  <a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retour à la fiche</a>
+  <a class="button b_help" {{ ui.to('help?section=furns') }}>Lire l'aide sur les meubles</a>
+  {% if rows %}
+    <div class="tableHeader"></div>
+    <table class="table">
+      <tr><th>Meuble</th><th>Table</th><th>&#160;</th></tr>
+      {% for row in rows %}
+        {% set tip %}<div class="center"><img src="{{ row.item.picture }}" alt=""/></div>{% endset %}
+        <tr{% if row.table is not null %} class="loss"{% endif %}>
+          <td {{ ui.htmlTip(tip) }}>{{ row.item.name }}</td>
+          <td>{% if row.table is null %}<em>Disponible</em>{% else %}<a {{ ui.to('group/' ~ row.table.id) }}>{{ row.table.name }}</a>{% endif %}</td>
+          <td>{% if mine and row.table is not null %}<a {{ ui.doesAfter('Êtes-vous sûr de vouloir reprendre votre meuble ?', 'user/tkFurniture?id=' ~ row.id) }}>Reprendre</a>{% else %}&#160;{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>{{ mine ? "Vous n'avez pas encore de meuble." : "Ce joueur n'a pas encore de meuble." }}</p>
+    {% if mine %}<a class="button b_cap" {{ ui.to('shop?type=Furniture') }}>Acheter des meubles</a>{% endif %}
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% set variables = { url: 'user/avatar', avatarurl: 'avatar' } %}
+  {% if player.avatar is not null %}{% set variables = variables|merge({ gfx: player.avatar.gfx }) %}{% endif %}
+  <div class="register">
+    <h1><strong>Mon</strong> personnage</h1>
+    <p>Composez le personnage qui vous représentera au café. Vous pourrez le modifier depuis votre page.</p>
+    <div class="avatarEditor">
+      <stage-player animation="editor" variables="{{ variables|url_encode }}" data-unsaved=""></stage-player>
+    </div>
+  </div>
+{% endblock %}

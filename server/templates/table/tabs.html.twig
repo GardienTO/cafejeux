@@ -1,0 +1,13 @@
+{# `tab` : adresse de l'onglet courant. #}
+{% import 'macros.html.twig' as ui %}
+<h1><strong>Les tables</strong> du café</h1>
+<ul class="tabs">
+  {% for path, label in {
+    'group/my': 'Accueil',
+    'group': 'Rejoindre une table',
+    'group/create': 'Créer une table',
+    'group/list': 'Liste des tables',
+  } %}
+    <li{% if path == tab %} class="selected"{% endif %}><a {{ ui.to(path) }}>{{ label }}</a></li>
+  {% endfor %}
+</ul>

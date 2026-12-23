@@ -1,0 +1,15 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back>forum/thread/{{ thread.id }}/reply</back>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set forum = thread.forum %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to('forum/thread/' ~ thread.id) }}>Retour au sujet</a>
+    <h1>{{ include('forum/title.html.twig') }}</h1>
+    <h2><strong>Répondre à</strong> {{ thread.title }}</h2>
+    {{ include('forum/preview.html.twig') }}
+    <form name="forum" id="forum" {{ ui.posts('forum/thread/' ~ thread.id ~ '/reply') }}>{{ include('forum/form.html.twig') }}</form>
+  </div>
+{% endblock %}

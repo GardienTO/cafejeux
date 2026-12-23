@@ -1,0 +1,25 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Mes</strong> filleuls</h1>
+  <a class="button b_back" {{ ui.to('user/sponsor') }}>Retour au parrainage</a>
+  {% if sponsored %}
+    <table class="table">
+      <tr>
+        <th>Pseudo</th>
+        <th>Inscription</th>
+        <th {{ ui.tip("Il s'agit du nombre de sucres que vous avez gagnés grâce à chaque filleul.") }}>Sucres</th>
+      </tr>
+      {% for player in sponsored %}
+        <tr>
+          <td>{{ ui.user(player, true) }}</td>
+          <td>{{ ui.date(player.createdAt) }}</td>
+          <td>{{ ui.sugar(player.sponsorSugar) }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Vous n'avez pas encore de filleul.</p>
+  {% endif %}
+{% endblock %}

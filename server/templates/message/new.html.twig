@@ -1,0 +1,19 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('message/tabs.html.twig', { selected: 'pvmsg/new' }) }}
+  <div id="formError"></div>
+  <form class="mail" {{ ui.posts('pvmsg/send') }}>
+    <input type="hidden" name="re" value="{{ answer }}"/>
+    <div class="row">
+      <div class="label"><label for="to">A :</label></div>
+      {% set id = 'cl_' ~ unique_id() %}
+      <div class="input"><input class="field fieldContact" name="to" type="text" id="to" value="{{ to }}"/><a class="button contactButton" id="{{ id }}" {{ ui.to('user/tipContact?rid=' ~ id ~ ';field=to') }}> Amis</a></div>
+      <div class="clear"></div>
+    </div>
+    {{ ui.field('subject', 'Sujet', subject, 'text', 60) }}
+    {{ ui.editor('content', '', inks) }}
+    {{ ui.submit('Envoyer') }}
+  </form>
+{% endblock %}

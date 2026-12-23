@@ -1,0 +1,18 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back>forum/{{ forum.id }}/post</back>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to('forum/' ~ forum.id) }}>Annuler</a>
+    <h1>{{ include('forum/title.html.twig') }}</h1>
+    <h2><strong>Nouveau</strong> sujet</h2>
+    {{ include('forum/preview.html.twig') }}
+    <form name="forum" id="forum" {{ ui.posts('forum/' ~ forum.id ~ '/post') }}>
+      {% if titleError %}<div class="error">Votre titre est trop court.</div>{% endif %}
+      {{ ui.field('title', 'Titre', title, 'text', max_title) }}
+      {{ include('forum/form.html.twig') }}
+    </form>
+  </div>
+{% endblock %}

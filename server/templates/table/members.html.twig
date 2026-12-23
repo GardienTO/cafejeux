@@ -1,0 +1,59 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'members' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Les membres</strong> de la table</h2>
+  {% if is_owner %}
+    <p class="warning">
+      <strong>Note :</strong> Vous êtes le créateur de cette table. Vous pouvez déléguer des droits à chacun des membres
+      pour vous aider à la gestion ! Cliquez sur les icônes de droit pour les activer ou les éteindre.
+    </p>
+  {% endif %}
+  <table class="table tableClick members">
+    <tr><th>Membres</th>{% if is_member %}<th>Droits</th>{% endif %}</tr>
+    {% for member in members %}
+      {% set player = players[member.playerId] %}
+      {% set number = player.number %}
+      {% set leads = player.id == table.ownerId %}
+      <tr class="{{ player.isOnline ? 'online' : 'offline' }}" onmouseover="js.Utils.setClass('extra_{{ number }}','');" onmouseout="js.Utils.setClass('extra_{{ number }}','hidden');">
+        <td class="name" {{ ui.opens('user/' ~ number) }}>
+          <div class="hidden" id="extra_{{ number }}">{{ ui.avatar(player) }}</div>
+          <div class="lastLog">{% if player.seenAt %}{{ ui.date(player.seenAt) }}{% endif %}</div>
+          {% if can_eject and not leads %}
+            <a class="kick" {{ ui.doesAfter('Êtes-vous sûr de vouloir exclure ' ~ player.displayName ~ ' de la table ?', 'group/' ~ table.id ~ '/kick?id=' ~ number) }} {{ ui.htmlTip('<strong>Exclure</strong> ce membre de la table !') }}><img alt="Exclure" src="img/icons/small_act_kill.gif"/></a>
+          {% endif %}
+          <img alt="" src="img/icons/small_{{ player.isFemale ? 'female' : 'male' }}.gif"/>
+          {{ ui.status(player) }}
+          {% if leads %}<img class="micon" alt="" src="img/icons/small_admin.gif" {{ ui.tip(player.displayName ~ ' a créé cette table !') }}/>{% endif %}
+          {{ player.displayName }}
+          <div class="infos">
+            {% if player.age is not null %}{{ player.age }} ans{% endif %}
+            <span class="city">{{ player.city }}</span>
+          </div>
+        </td>
+        {% if is_member %}
+          <td class="auth">
+            {% if leads %}
+              <strong>(créateur)</strong>
+            {% else %}
+              {% for right in rights %}
+                {% set given = right.value in member.rights %}
+                {% if is_owner %}
+                  <span id="auth_{{ number }}_{{ right.value }}">{{ include('table/right_link.html.twig') }}</span>
+                {% elseif given %}
+                  <img alt="{{ right.label }}" src="img/icons/small_r_{{ right.value }}.gif" {{ ui.tip(right.label) }}/>
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </table>
+  {% if is_owner %}
+    <div class="actions">
+      <a class="button b_bomb" {{ ui.to('group/' ~ table.id ~ '/delete') }}>Dissoudre <strong>définitivement</strong> cette table</a>
+    </div>
+  {% endif %}
+{% endblock %}

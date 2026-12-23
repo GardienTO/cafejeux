@@ -1,0 +1,10 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/log' %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <p class="info">Tout ce que font les administrateurs et les modérateurs est noté ici.</p>
+  {{ form.journal(entries) }}
+  {{ ui.pages('admin/log?page=', page, pages) }}
+{% endblock %}

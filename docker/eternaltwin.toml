@@ -1,0 +1,15 @@
+# Eternaltwin local, pour le développement seulement.
+# Son profil « dev » a déjà des joueurs de test, comme alice / aaaaaaaaaa.
+
+[backend]
+# Pas de connexion par Discord ou GitLab en local.
+oauth_client = "Mock"
+# La file en mémoire disparaît après un moment : les nouveaux comptes ne pourraient plus être confirmés.
+mailer_store = "Sqlite"
+
+# SITE_URL est remplacé par eternaltwin.mjs.
+[seed.app.cafejeux]
+uri = "SITE_URL/"
+oauth_callback = "SITE_URL/oauth/callback"
+secret = "dev_secret"
+allowed_scopes = "base"

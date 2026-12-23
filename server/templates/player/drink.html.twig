@@ -1,0 +1,14 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>la carte</strong> du Café Jeux</h1>
+  <p>Vous avez reçu <strong>{{ ui.freeSugar(setting('white_sugars')) }} pour jouer aujourd'hui !</strong></p>
+  <p>Choisissez votre petit-déjeuner :</p>
+  <ul class="drinkList">
+    {% for drink in drinks %}
+      {% set tip %}<div class="title">{{ drink.name }}</div><p>{{ drink.description }}</p>{% endset %}
+      <li><a {{ ui.does('user/drink?id=' ~ drink.id) }}><img alt="{{ drink.name }}" src="img/drinks/{{ drink.image }}" {{ ui.htmlTip(tip) }}/></a></li>
+    {% endfor %}
+  </ul>
+{% endblock %}

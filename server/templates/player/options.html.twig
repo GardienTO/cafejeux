@@ -1,0 +1,27 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Mes options</strong> de jeux</h1>
+  <a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retour à ma fiche</a>
+  {% if owned %}
+    <form {{ ui.posts('user/options') }}>
+      <div class="tableHeader"></div>
+      <table class="table">
+        <tr><th>Jeu</th><th>Option</th><th>Activé</th></tr>
+        {% for game in games %}{% for option in game.options|filter(option => option.key in owned) %}
+          <tr>
+            <td><a {{ ui.to('game/' ~ game.id) }}>{{ ui.gameName(game) }}</a></td>
+            <td><label for="opt_{{ option.key }}">{{ option.name }}</label></td>
+            <td><input type="checkbox" id="opt_{{ option.key }}" name="opt_{{ option.key }}" value="1"{% if option.key not in player.disabledOptions %} checked="checked"{% endif %}/></td>
+          </tr>
+        {% endfor %}{% endfor %}
+      </table>
+      {{ ui.submit('Enregistrer') }}
+    </form>
+    <p class="help">Une option n'est utilisée que si votre adversaire la possède aussi, et l'a activée.</p>
+  {% else %}
+    <p>Vous n'avez pas encore d'option de jeu.</p>
+    <a class="button b_cap" {{ ui.to('shop?type=GameOption') }}>Voir les options de la boutique</a>
+  {% endif %}
+{% endblock %}

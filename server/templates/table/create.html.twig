@@ -1,0 +1,45 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set price = setting('table_price') %}
+  {{ include('table/tabs.html.twig', { tab: 'group/create' }) }}
+  {% if rich and place %}
+    <p>Vous êtes sur le point de créer votre table. La création coûte {{ ui.sugar(price) }}.</p>
+    <div id="formError"></div>
+    <form id="groupForm" {{ ui.posts('group/create') }}>
+      {{ ui.field('name', 'Nom', '', 'text', 40) }}
+      <div class="row">
+        <div class="label">Classement interne :</div>
+        <div class="input">{{ include('table/games.html.twig', { selected: games|column('id') }) }}</div>
+        <div class="clear"></div>
+      </div>
+      <div class="row">
+        <div class="inputCheck">
+          <input type="checkbox" name="autoAccept" id="autoAccept" value="1"/>
+          <label for="autoAccept">Accepter automatiquement tous les nouveaux membres</label>
+        </div>
+        <div class="clear"></div>
+      </div>
+      <p class="info">La présentation est destinée à présenter votre table à l'ensemble des utilisateurs.</p>
+      {{ ui.editor('description', '', inks) }}
+      {{ ui.submit('Créer ma table') }}
+    </form>
+  {% else %}
+    <p>
+      Une fois votre table créée, vous pourrez y inviter vos amis, les affronter autour des différents jeux, chatter et
+      animer le forum de la table.
+    </p>
+    <p class="help">
+      Vous serez le <strong>créateur</strong> de cette table : vous pourrez accepter ou refuser les nouveaux membres, et
+      confier une partie de la gestion à d'autres joueurs.
+    </p>
+    {% if place %}
+      <p class="nack">La création d'une table coûte {{ ui.sugar(price) }}.</p>
+      <a class="button b_token" {{ ui.to('bank') }}>Je veux obtenir des sucres !</a>
+    {% else %}
+      <p class="nack">Un joueur peut faire partie de 8 tables au maximum.</p>
+    {% endif %}
+    <a class="button b_back" {{ ui.to('group/my') }}>Annuler</a>
+  {% endif %}
+{% endblock %}

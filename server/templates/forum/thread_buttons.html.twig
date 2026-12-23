@@ -1,0 +1,13 @@
+{% import 'macros.html.twig' as ui %}
+{% set address = 'forum/thread/' ~ thread.id %}
+{% if thread.isLocked %}<div><em>thread fermé</em></div>{% endif %}
+{% if not thread.isLocked or is_moderator(player) %}<a class="button b_post" {{ ui.to(address ~ '/reply') }}>Répondre</a>{% endif %}
+{% if thread.isBookmarked %}
+  <a class="button b_bookmark" {{ ui.does(address ~ '/unbookmark') }}>Retirer des favoris</a>
+{% else %}
+  <a class="button b_bookmark" {{ ui.does(address ~ '/bookmark') }}>Ajouter aux favoris</a>
+{% endif %}
+{% if is_moderator(player) %}
+  <a class="button" {{ ui.does(address ~ (thread.isPinned ? '/unpin' : '/pin')) }}>{{ thread.isPinned ? 'Retirer des post-it' : 'Mettre en post-it' }}</a>
+  <a class="button b_lock" {{ ui.does(address ~ (thread.isLocked ? '/unlock' : '/lock')) }}>{{ thread.isLocked ? 'Rouvrir' : 'Verrouiller' }}</a>
+{% endif %}

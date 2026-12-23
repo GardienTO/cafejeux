@@ -1,0 +1,31 @@
+{% extends 'fragment.html.twig' %}
+
+{# Fait de cette page l'accueil du site. #}
+{% block back %}<back></back>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Jouer</strong> au bar</h1>
+  <p>Cliquez sur la boîte du jeu qui vous intéresse.</p>
+  <p class="help">Chaque partie jouée au bar compte pour le classement par jeu.</p>
+  {% for game in games %}
+    {% set tip %}<div class="title"><img src="games/icon/{{ game.slug }}.gif" alt=""/> {{ game.name }}</div>{{ game.tagline }}{% if is_closed(game) %} <em>Fermé pour le moment.</em>{% endif %}{% endset %}
+    <div class="gameBox{{ is_closed(game) ? ' closed' }}">
+      <a class="pic" {{ ui.to('game/' ~ game.id) }} {{ ui.htmlTip(tip) }}>
+        <img class="label" alt="" src="img/games/label_{{ game.difficulty }}.gif"/>
+        <img class="cover" alt="{{ game.name }}" src="games/img/{{ game.slug }}.gif"/>
+      </a>
+    </div>
+  {% endfor %}
+  <div class="clear"></div>
+  <a class="button b_histo" {{ ui.to('game/observe') }}>Voir les parties en cours</a>
+  <a class="button b_fight" {{ ui.to('defy/choosePlayer') }}>Jouer en match amical</a>
+  <div class="clear"></div>
+  <h2><strong>Prototypes</strong></h2>
+  <p>Ces jeux n'ont jamais été ouverts au public. Ils se jouent à deux sur le même écran, sans sucre.</p>
+  <ul>
+    {% for game in prototypes %}
+      <li><a {{ ui.to('game/' ~ game.id) }}>{{ game.name }}</a> : {{ game.tagline }}</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

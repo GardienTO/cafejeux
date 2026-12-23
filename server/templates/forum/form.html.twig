@@ -1,0 +1,9 @@
+{% import 'macros.html.twig' as ui %}
+{% if contentError %}<div class="error">Votre message est trop court.</div>{% endif %}
+{{ ui.editor('content', content, inks) }}
+<p class="becool">Merci de toujours rester courtois et élégant dans vos messages.</p>
+<div class="submit">
+  <input class="button" onclick="this.name = 'preview';" type="submit" value="Aperçu"/>
+  <input class="button" onclick="this.name = 'submit';" type="submit" value="J'ai relu, je valide !"/>
+  <div class="clear"></div>
+</div>

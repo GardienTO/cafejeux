@@ -1,0 +1,41 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="sponsor">
+    <h1><strong>Faites connaître</strong> le Café Jeux</h1>
+    <h2><strong>Et gagnez des</strong> parties supplémentaires !</h2>
+    <p>
+      Parrainez vos amis : à chaque fois qu'ils prennent leurs sucres du jour, <strong>vous recevez 15% des sucres en
+      bonus !</strong>
+    </p>
+    <a class="button b_histo" {{ ui.to('user/sponsorList') }}>Mes {{ sponsored|length }} filleul(s)</a>
+    <h2><strong>Comment</strong> parrainer ?</h2>
+    <table>
+      <tr>
+        <th><img alt="" src="img/icons/large_mail.gif"/> Par Mail</th>
+        <td>
+          <p>Si vos amis s'inscrivent au Café Jeux avec l'adresse de ce mail, <strong>ils seront automatiquement
+            parrainés par vous !</strong></p>
+          {% set body = "Salut !\n\nJe joue au Café Jeux, un café virtuel plein de petits jeux à deux. Rejoins-moi : " ~ address %}
+          <a class="button b_mail" href="mailto:?subject={{ 'Rejoins-moi au Café Jeux !'|url_encode }}&amp;body={{ body|url_encode }}">Envoyer un mail à vos amis !</a>
+        </td>
+      </tr>
+      <tr>
+        <th><img alt="" src="img/icons/large_link.gif"/> En diffusant l'adresse</th>
+        <td>
+          <p>Transmettez directement à tous vos amis cette adresse à copier-coller dans la barre d'adresse de leur
+            navigateur :</p>
+          <p class="ack">{{ address }}</p>
+        </td>
+      </tr>
+      <tr>
+        <th><img alt="" src="img/icons/large_love.gif"/> Sur votre site</th>
+        <td>
+          <p>Insérez facilement une jolie image sur votre site.</p>
+          <a class="button" {{ ui.to('user/sponsorWeb') }}>Page dédiée aux webmasters</a>
+        </td>
+      </tr>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'description' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/description') }}>Retour</a>
+  <h2><strong>Editer</strong> la présentation</h2>
+  <p class="warning">
+    La présentation et le logo de votre table doivent respecter la charte du site : ni insulte, ni contenu choquant, ni
+    publicité.
+  </p>
+  <form {{ ui.posts('group/' ~ table.id ~ '/editDescription') }}>
+    <p class="info">
+      Vous pouvez indiquer l'adresse (<em>https://...</em>) d'une image qui servira de logo pour votre table. Pour être
+      affichée correctement, l'image doit faire 200 x 135 pixels.
+    </p>
+    {{ ui.field('logo', 'Adresse du logo', table.logo, 'text', 255) }}
+    <p class="info">La présentation est destinée à présenter votre table à l'ensemble des utilisateurs.</p>
+    {{ ui.editor('description', table.description, inks) }}
+    {{ ui.submit('Enregistrer') }}
+  </form>
+{% endblock %}

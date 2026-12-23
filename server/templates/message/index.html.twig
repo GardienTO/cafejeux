@@ -1,0 +1,16 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}
+<back ignore="1"></back>
+<load>pvmsg/list?page={{ page }}</load>
+{% if id %}<load>pvmsg/{{ id }}?page={{ page }}</load>{% endif %}
+{% endblock %}
+
+{% block main %}
+  <div class="mailer">
+    {{ include('message/tabs.html.twig', { selected: 'pvmsg' }) }}
+    <div id="msgList"><div class="loading">Chargement de vos messages...</div></div>
+    <div id="msgView"><current-message></current-message></div>
+  </div>
+  <div class="clear"></div>
+{% endblock %}

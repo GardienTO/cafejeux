@@ -1,0 +1,53 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/settings' %}
+
+{% block back %}<back>admin/settings</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <h2><strong>Annonce</strong> en haut des pages</h2>
+  <form {{ ui.posts('admin/settings/notice') }}>
+    {{ form.area('text', 'Texte', notice) }}
+    {{ form.select('hours', 'Pendant', { 1: '1 heure', 6: '6 heures', 24: '1 jour', 72: '3 jours', 168: '7 jours', 720: '30 jours' }, 24) }}
+    <p class="help">Les joueurs la voient tout de suite, sans recharger la page. Videz le texte pour la retirer.</p>
+    {{ ui.submit("Afficher l'annonce") }}
+  </form>
+
+  <h2><strong>Fermer</strong> le café</h2>
+  {% if closure is null %}
+    <p class="info">
+      Pendant la fermeture, seuls les administrateurs peuvent entrer. Les parties en cours sont annulées, et les sucres
+      rendus.
+    </p>
+    <form {{ form.postsAfter('Fermer le café et annuler les parties en cours ?', 'admin/settings/closure') }}>
+      {{ form.area('reason', 'Raison, montrée aux joueurs', 'Le café est en travaux. Revenez un peu plus tard !') }}
+      {{ ui.submit('Fermer le café') }}
+    </form>
+  {% else %}
+    <p class="nack">Le café est fermé : {{ closure }}</p>
+    {{ form.action('admin/settings/closure', 'Ouvrir le café', null, 'reason', '') }}
+  {% endif %}
+
+  <h2><strong>Prix</strong> et cadeaux</h2>
+  <form {{ ui.posts('admin/settings/amounts') }}>
+    <table class="table wide">
+      <tr><th>Réglage</th><th>Valeur</th><th>Au départ</th></tr>
+      {% for row in settings %}
+        <tr>
+          <td><label for="{{ row.name }}">{{ row.label }}</label></td>
+          <td><input class="field number" type="number" min="0" max="{{ row.max }}" name="{{ row.name }}" id="{{ row.name }}" value="{{ row.value }}"/></td>
+          <td>{{ row.initial }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    {{ ui.submit('Enregistrer') }}
+  </form>
+
+  <h2><strong>Jeux</strong> ouverts</h2>
+  <form {{ ui.posts('admin/settings/games') }}>
+    {% for game in games %}{{ form.checkbox('open_' ~ game.id, game.name, not is_closed(game)) }}{% endfor %}
+    <p class="help">Personne ne peut commencer une partie d'un jeu fermé, au bar comme en amical.</p>
+    {{ ui.submit('Enregistrer') }}
+  </form>
+{% endblock %}

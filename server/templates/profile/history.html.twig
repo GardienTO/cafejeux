@@ -1,0 +1,28 @@
+{% extends 'fragment.html.twig' %}
+
+{# `mode` est null pour les parties d'un autre joueur. #}
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% if mode is null %}
+    <h1><strong>Historique de</strong> {{ player.displayName }}</h1>
+    <a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retour à la fiche</a>
+  {% else %}
+    <h1><strong>Historique de</strong> mes parties</h1>
+    <ul class="tabs">
+      {% for name, label in { default: 'Au bar', friendly: 'Amicaux', group: 'Sur table' } %}
+        <li{% if name == mode %} class="selected"{% endif %}><a {{ ui.to('party/history?mode=' ~ name) }}>{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+    <a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retour à ma page</a>
+  {% endif %}
+  <div class="container">
+    {% if rows %}
+      {{ include('profile/games.html.twig') }}
+    {% else %}
+      <p>Pas de partie enregistrée dans cet historique.</p>
+    {% endif %}
+  </div>
+  {% if mode is not null %}
+    <p class="info">Experts : <a href="party/historyCsv" target="_blank">Historique CSV</a> (1000 dernières parties)</p>
+  {% endif %}
+{% endblock %}

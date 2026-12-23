@@ -1,0 +1,19 @@
+{
+  "details": {"width":48,"height":70,"rate":32,"background":[255,255,255,255],"exports":{"mc_wait":3,"mc_unknown":6,"mc_bg":9}},
+  "frames": [{"changes":[{"run":0}]}],
+  "images": {
+    "1": {"width":16,"height":16,"place":[0,107]},
+    "4": {"width":50,"height":70,"place":[0,0]},
+    "7": {"width":74,"height":37,"place":[0,70]}
+  },
+  "fonts": {
+  },
+  "symbols": {
+    "2": {"type":"shape","bounds":[-160,160,-160,160],"layers":[{"fill":{"image":1,"matrix":[20,0,0,20,-160,-160],"isRepeated":false,"isSmooth":false},"path":"M-160 -160L160 -160L160 160L-160 160L-160 -160Z"}]},
+    "3": {"type":"sprite","frames":[{"changes":[{"at":1,"show":2,"matrix":[1,0,0,1,0,0]}]},{}]},
+    "5": {"type":"shape","bounds":[0,1000,0,1400],"layers":[{"fill":{"image":4,"matrix":[20,0,0,20,0,0],"isRepeated":false,"isSmooth":false},"path":"M0 0L1000 0L1000 1400L0 1400L0 0Z"}]},
+    "6": {"type":"sprite","frames":[{"changes":[{"at":1,"show":5,"matrix":[1,0,0,1,0,0]}]}]},
+    "8": {"type":"shape","bounds":[0,4360,0,2900],"layers":[{"fill":{"image":7,"matrix":[20,0,0,20,720,360],"isRepeated":false,"isSmooth":false},"path":"M2200 1100L720 1100L720 360L2200 360L2200 1100Z"},{"fill":{"image":7,"matrix":[20,0,0,20,1440,0],"isRepeated":false,"isSmooth":false},"path":"M2920 740L1440 740L1440 0L2920 0L2920 740Z"},{"fill":{"image":7,"matrix":[20,0,0,20,1440,720],"isRepeated":false,"isSmooth":false},"path":"M2920 1460L1440 1460L1440 720L2920 720L2920 1460Z"},{"fill":{"image":7,"matrix":[20,0,0,20,2160,360],"isRepeated":false,"isSmooth":false},"path":"M3640 1100L2160 1100L2160 360L3640 360L3640 1100Z"},{"fill":{"image":7,"matrix":[20,0,0,20,0,723],"isRepeated":false,"isSmooth":false},"path":"M1480 1463L0 1463L0 723L1480 723L1480 1463Z"},{"fill":{"image":7,"matrix":[20,0,0,20,0,1443],"isRepeated":false,"isSmooth":false},"path":"M1480 1443L1480 2183L0 2183L0 1443L1480 1443Z"},{"fill":{"image":7,"matrix":[20,0,0,20,720,1083],"isRepeated":false,"isSmooth":false},"path":"M2200 1823L720 1823L720 1083L2200 1083L2200 1823Z"},{"fill":{"image":7,"matrix":[20,0,0,20,2160,1080],"isRepeated":false,"isSmooth":false},"path":"M3640 1820L2160 1820L2160 1080L3640 1080L3640 1820Z"},{"fill":{"image":7,"matrix":[20,0,0,20,2880,720],"isRepeated":false,"isSmooth":false},"path":"M4360 1460L2880 1460L2880 720L4360 720L4360 1460Z"},{"fill":{"image":7,"matrix":[20,0,0,20,2880,1440],"isRepeated":false,"isSmooth":false},"path":"M4360 2180L2880 2180L2880 1440L4360 1440L4360 2180Z"},{"fill":{"image":7,"matrix":[20,0,0,20,720,1800],"isRepeated":false,"isSmooth":false},"path":"M2200 2540L720 2540L720 1800L2200 1800L2200 2540Z"},{"fill":{"image":7,"matrix":[20,0,0,20,1440,1440],"isRepeated":false,"isSmooth":false},"path":"M2920 2180L1440 2180L1440 1440L2920 1440L2920 2180Z"},{"fill":{"image":7,"matrix":[20,0,0,20,1440,2160],"isRepeated":false,"isSmooth":false},"path":"M1440 2160L2920 2160L2920 2900L1440 2900L1440 2160Z"},{"fill":{"image":7,"matrix":[20,0,0,20,2160,1800],"isRepeated":false,"isSmooth":false},"path":"M3640 2540L2160 2540L2160 1800L3640 1800L3640 2540Z"}]},
+    "9": {"type":"sprite","frames":[{"changes":[{"at":14,"show":8,"matrix":[1,0,0,1,0,0]}]}]}
+  }
+}

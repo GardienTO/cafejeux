@@ -1,0 +1,38 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back ignore="1"></back><load>help/{{ section }}</load>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set menu = {
+    'Découvrir le site': {
+      firstSteps: 'Comment bien débuter ?', group: 'Les tables de jeu', tokens: 'Les sucres', prizeTokens: 'Les caps',
+      ranking: 'Les classements', xp: "L'expérience", furns: 'Les meubles', faq: 'Foire aux Questions',
+      forum: 'Commandes du forum/chat',
+    },
+    'Les jeux': {},
+    "L'histoire du Café Jeux": { history: 'Les origines' },
+    'Support technique': { connection: 'Problèmes de connexion', contact: "Obtenir de l'aide" },
+  } %}
+  <div class="guide">
+    <h1><strong>aide</strong> caféjeux</h1>
+    <div class="menu">
+      <h2>Sommaire</h2>
+      <ul id="helpMenu">
+        {% for title, sections in menu %}
+          <li>
+            <span>{{ title }} :</span>
+            <ul>
+              {% for name, label in sections %}
+                <li menuid="{{ name }}"><a {{ ui.to('help/' ~ name) }}>{{ label }}</a></li>
+              {% else %}
+                {% for game in games %}<li menuid="game/{{ game.id }}"><a {{ ui.to('help/game/' ~ game.id) }}>{{ ui.gameName(game) }}</a></li>{% endfor %}
+              {% endfor %}
+            </ul>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div id="help"><div class="loading">Chargement...</div></div>
+  </div>
+{% endblock %}

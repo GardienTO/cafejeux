@@ -1,0 +1,18 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Offrir du sucre à</strong> {{ player.displayName }}</h1>
+  <p>Il faut toujours aider son voisin de table dans le besoin !</p>
+  <p class="warning">
+    ATTENTION : Vous n'obtiendrez RIEN contre votre don : il ne s'agit pas d'un système d'échange géré par CaféJeux.
+    Seuls les sucres <strong>roux</strong> peuvent être donnés.
+  </p>
+  <p>Vous possédez {{ ui.sugar(purse.boughtSugar) }}.</p>
+  <form {{ ui.posts('user/' ~ player.number ~ '/giveMoney') }}>
+    <div id="formError"></div>
+    {{ ui.field('qty', 'Sucres roux', 1) }}
+    {{ ui.submit('Offrir à ' ~ player.displayName) }}
+  </form>
+  <div class="actions"><a class="button b_back" {{ ui.to('user/' ~ player.number) }}>Retourner à sa fiche</a></div>
+{% endblock %}

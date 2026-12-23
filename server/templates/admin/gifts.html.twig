@@ -1,0 +1,29 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/gifts' %}
+
+{% block back %}<back>admin/gifts</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <p class="info">Pour donner quelque chose à un seul joueur, passez par <a {{ ui.to('admin/players') }}>sa fiche</a>.</p>
+
+  <h2><strong>Offrir</strong> à plusieurs joueurs</h2>
+  <form {{ form.postsAfter('Offrir ce cadeau à tous ces joueurs ?', 'admin/gifts') }}>
+    {{ form.select('audience', 'À qui', audiences) }}
+    {{ ui.field('amount', 'Quantité pour chacun', 5, 'number') }}
+    {{ form.select('currency', 'De quoi', currencies) }}
+    {{ ui.field('reason', 'Motif', '', 'text', 255) }}
+    {{ form.checkbox('letter', 'Envoyer une lettre du café à chacun, avec le motif', true) }}
+    <p class="help">Les sucres blancs ne vont qu'aux joueurs qui ont déjà choisi leur boisson du jour.</p>
+    {{ ui.submit('Offrir') }}
+  </form>
+
+  <h2><strong>Écrire</strong> à plusieurs joueurs</h2>
+  <form {{ form.postsAfter('Envoyer cette lettre à tous ces joueurs ?', 'admin/letters') }}>
+    {{ form.select('audience', 'À qui', audiences) }}
+    {{ ui.field('subject', 'Sujet', 'Des nouvelles du café', 'text', 60) }}
+    {{ form.area('text', 'Lettre') }}
+    {{ ui.submit('Envoyer') }}
+  </form>
+{% endblock %}

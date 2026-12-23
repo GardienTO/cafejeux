@@ -1,0 +1,6 @@
+<back>group/{{ table.id }}?go={{ tab }}</back>
+<menu id="groupMenu" selected="{{ tab }}"></menu>
+{% block before %}{% endblock %}
+<fill id="groupMain"{% block attributes %}{% endblock %}><![CDATA[
+{% block part %}{% endblock %}
+]]></fill>

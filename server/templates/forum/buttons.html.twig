@@ -1,0 +1,7 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}<back ignore="1"></back>{% endblock %}
+
+{% block target %}threadButtons{% endblock %}
+
+{% block part %}{{ include('forum/thread_buttons.html.twig') }}{% endblock %}

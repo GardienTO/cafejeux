@@ -1,0 +1,109 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set local %}
+    <a class="button b_friend" href="/local/{{ game.id }}" target="_blank">Jouer à deux sur le même écran</a>
+  {% endset %}
+  {% if game.released %}
+    {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas.' %}
+    {% if setting('robot_caps') and setting('victory_caps') %}
+      {% set robot = 'Il vient après 5 secondes, si personne ne se présente. Cette partie ne coûte pas de sucre et ne compte pas dans les classements. Vous pouvez y gagner ' ~ setting('robot_caps') ~ ' caps par jour.' %}
+    {% endif %}
+    <h1><strong>Bar :</strong> {{ game.name }}</h1>
+    {# js/duel/ remplit cette page pendant une partie. Les ids et les classes sont ceux d'origine. #}
+    <duel-table class="game" data-game="{{ game.id }}" data-file="{{ game.slug }}" data-options="{{ options|json_encode }}"{% if game.hint %} data-hint="{{ game.hint }}"{% endif %}{% if expected %} data-expected="1"{% endif %}>
+      {{ ui.sizes() }}
+      <div id="backButton"><a class="button b_back" {{ ui.to('game') }}>Choisir un autre jeu</a></div>
+      <table>
+        <tr>
+          <td class="chat">
+            <div class="av2"><div class="avatar"></div></div>
+            <div class="av1">{{ ui.avatar(player) }}</div>
+            <div id="infosContainer">
+              {% if is_closed(game) %}
+              <div id="infos">
+                <p class="nack">Ce jeu est fermé pour le moment.</p>
+              {% else %}
+              <div class="start" id="infos" data-action="search">
+                <a href="#">Cliquez ici pour jouer !</a>
+              {% endif %}
+                <p class="help">Chaque partie nécessite {{ ui.freeSugar(1, 'Vous pouvez utiliser vos sucres blancs ou roux. Les blancs seront utilisés en priorité.') }}</p>
+              </div>
+            </div>
+            <div class="clear"></div>
+            {% if not is_closed(game) %}
+            <div class="robotChoice" title="{{ robot }}">
+              <label><input type="checkbox"/> Jouer contre un robot</label>
+              <select aria-label="Niveau du robot">
+                <option value="0">facile</option>
+                <option value="1" selected="selected">moyen</option>
+                <option value="2">difficile</option>
+              </select>
+            </div>
+            {% endif %}
+            <div class="users">
+              <div class="field1"><div id="p1color"></div><span class="name">{{ player.displayName }}</span>{{ ui.experience(experience, '', 100) }}</div>
+              <div class="field2"><div id="p2color"></div><span class="name"><em>pas d'adversaire</em></span><div data-name="experience"></div></div>
+            </div>
+            <div class="clear"></div>
+            <div class="chrono">
+              <div class="field1"><em>--</em></div>
+              <div class="field2"><em>--</em></div>
+            </div>
+            <div class="clear"></div>
+            <div id="historyContainer"><div class="fakeHistory"><div class="bg"></div></div></div>
+          </td>
+          <td id="gameZone">
+            <div class="gameHelp">
+              <div class="gameHelpFooter">
+                <div class="gameHelpHeader">
+                  <div class="title">{{ game.name }}</div>
+                  <div class="icon"><img alt="" src="games/screen/{{ game.slug }}.gif"/></div>
+                  {{ include('help/' ~ game.slug ~ '.html.twig') }}
+                </div>
+              </div>
+            </div>
+            {{ local|raw }}
+          </td>
+        </tr>
+      </table>
+
+      <template data-name="search">
+        <div id="infos">
+          <div class="bar"><div class="title">Recherche d'un adversaire...</div><div class="fill"></div></div>
+          <p class="help">Vous pouvez changer d'onglet : un son vous préviendra.</p>
+        </div>
+      </template>
+      <template data-name="no-sugar">
+        <div id="infos">
+          <p class="nack">Vous n'avez plus de sucre !</p>
+          <a class="button b_token" {{ ui.to('bank') }}>Je veux des sucres roux !</a>
+          <a class="button b_freePlay" {{ ui.to('game/queue') }}>Jouer sans sucre</a>
+        </div>
+      </template>
+      <template data-name="cancel"><a class="button b_delete" href="#" data-action="cancel">Annuler</a></template>
+      <template data-name="abandon">
+        <a class="button b_abandon" href="#" data-action="abandon">Abandonner la partie !</a>
+      </template>
+      <template data-name="infos"><div id="infos"></div></template>
+      <template data-name="history">
+        <a class="button b_help" href="#" data-action="rules">Voir les règles</a>
+        <div id="history"></div>
+        {{ include('chat/input.html.twig') }}
+        <div id="rules" hidden="hidden"></div>
+      </template>
+      <template data-name="client"><div class="gameClient"></div></template>
+      <template data-name="over">
+        <a class="button b_back" {{ ui.to('game') }}>Retour au bar</a>
+        <a class="button b_play" {{ ui.to('game/' ~ game.id) }}>Trouver un autre adversaire</a>
+      </template>
+    </duel-table>
+  {% else %}
+    <h1><strong>Jeu :</strong> {{ game.name }}</h1>
+    <a class="button b_back" {{ ui.to('game') }}>Choisir un autre jeu</a>
+    {{ local|raw }}
+    <div class="clear"></div>
+    <div class="gameRules"><p>{{ game.tagline }}</p></div>
+  {% endif %}
+{% endblock %}

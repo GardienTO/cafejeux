@@ -1,0 +1,51 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}{% if not waiting %}<style id="queue" class="hidden"></style>{% endif %}{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="queue">
+    <h1><strong>Jouer </strong> sans sucre</h1>
+    <div id="queueBack">{% if not waiting %}<a class="button b_back" {{ ui.to('game') }}>Annuler</a>{% endif %}</div>
+    <div class="status">
+      <div id="queueInfos">
+        {% if waiting %}
+          {{ include('game/queue_infos.html.twig') }}
+        {% else %}
+          <img alt="" src="img/design/loading_off.gif"/>
+          <a {{ ui.does('game/queue?queue=1') }}>Cliquez ici pour vous inscrire dans la liste d'attente.</a>
+          <em>Cette option ne nécessite aucun sucre.</em>
+        {% endif %}
+      </div>
+    </div>
+    <div class="infos">
+      <div class="dyk">
+        Cette page vous permet de continuer à jouer sans sucre. Toutefois, vous ne choisissez pas votre jeu et vous devez
+        attendre qu'un joueur qui possède des sucres au bar ne trouve personne et soit redirigé ici.
+      </div>
+      <table>
+        <tr><th>Avantages</th><th>Inconvénients</th></tr>
+        <tr>
+          <td class="pro"><ul><li>Vous pouvez continuer à jouer sans sucre.</li></ul></td>
+          <td class="cons">
+            <ul>
+              <li>Vous ne choisissez pas votre jeu.</li>
+              <li>Temps d'attente longs.</li>
+              <li>Aucune garantie de trouver un joueur.</li>
+              <li>
+                Vous ne gagnez pas de
+                <img alt="caps" src="img/icons/small_cap.gif" {{ ui.tip('Vous pouvez utiliser vos caps dans la boutique.') }}/>
+                en cas de victoire.
+              </li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+      <div class="dyk">
+        <strong>Le plus simple reste d'utiliser vos sucres !</strong>
+        Vous pouvez en obtenir grâce à la Banque, c'est simple et rapide !
+      </div>
+      <a class="button b_token" {{ ui.to('bank') }}>Je veux des sucres roux !</a>
+    </div>
+  </div>
+{% endblock %}

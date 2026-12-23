@@ -1,0 +1,43 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Défier</strong> {{ opponent.displayName }}</h1>
+  <div class="challenge">
+    {% if problem %}
+      <p class="nack">{{ problem }}</p>
+      <a class="button b_back" {{ ui.to('user/' ~ opponent.number) }}>Retour</a>
+    {% else %}
+      <p>
+        Choisissez un jeu : {{ opponent.displayName }} recevra votre proposition, et la partie commencera dès sa réponse.
+      </p>
+      <p class="help">Chaque partie nécessite {{ ui.freeSugar(1, 'Vous pouvez utiliser vos sucres blancs ou roux. Les blancs seront utilisés en priorité.') }} pour chacun des deux joueurs.</p>
+      <div id="formError"></div>
+      <form {{ ui.posts('defy/new') }}>
+        <input type="hidden" name="to" value="{{ opponent.number }}"/>
+        <div class="row">
+          <div class="label"><label for="game">Jeu :</label></div>
+          <div class="input">
+            <select class="field" name="game" id="game">
+              {% for game in games|filter(game => not is_closed(game)) %}<option value="{{ game.id }}">{{ game.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="clear"></div>
+        </div>
+        {% if tables %}
+          <div class="row">
+            <div class="label"><label for="table">Type de match :</label></div>
+            <div class="input">
+              <select class="field" name="table" id="table">
+                <option value="0">Match amical</option>
+                {% for table in tables %}<option value="{{ table.id }}"{% if table.id == wanted_table %} selected="selected"{% endif %}>Table « {{ table.name }} »</option>{% endfor %}
+              </select>
+            </div>
+            <div class="clear"></div>
+          </div>
+        {% endif %}
+        {{ ui.submit('Lancer le défi !') }}
+      </form>
+    {% endif %}
+  </div>
+{% endblock %}

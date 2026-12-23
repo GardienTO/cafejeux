@@ -1,0 +1,43 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'ranking' %}
+
+{% block before %}<load>group/{{ table.id }}/partyHistory</load>{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="scores">
+    <h2><strong>Classement</strong> interne</h2>
+    <div class="gameList">
+      <p><strong>Jeux choisis :</strong></p>
+      {% for game in games %}<img alt="{{ game.name }}" src="games/icon/{{ game.slug }}.gif" {{ ui.tip(game.name) }}/> {% endfor %}
+      <p><strong>Dernière remise à zéro :</strong></p>
+      <p class="help">{{ ui.date(table.rankingSince) }}</p>
+      {% if is_owner %}<a class="button" {{ ui.to('group/' ~ table.id ~ '/changeGame') }}>Changer le classement</a>{% endif %}
+    </div>
+    <div class="scorePane">
+      {% if tallies %}
+        <table class="table tableClick">
+          <tr><th>&#160;</th><th>Joueur</th><th>Score</th><th>Défis gagnés</th></tr>
+          {% for tally in tallies %}
+            {% set player = players[tally.playerId] %}
+            <tr {{ ui.opens('user/' ~ player.number) }}>
+              <td>{{ ui.rank(loop.index) }}</td>
+              <td>{{ ui.user(player, true) }}</td>
+              <td><strong>{{ tally.points }}</strong></td>
+              <td><span class="playStats" onmouseover="mt.js.Tip.show(this,js.App.applyTpl('global@groupStats',js.App.splitValues('{{ tally.victories }};{{ tally.draws }};{{ tally.defeats }}')),null)" onmouseout="mt.js.Tip.hide()">{{ tally.rate }} %</span></td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p><em>Aucun joueur classé pour le moment.</em></p>
+        <p class="help">
+          Pour participer à ce classement, vous devez défier d'autres joueurs sur la table. Pour cela, rendez-vous sur la
+          fiche des joueurs que vous souhaitez affronter.
+        </p>
+      {% endif %}
+    </div>
+    <div class="clear"></div>
+    <h2><strong>Historique</strong> des parties</h2>
+    <div id="partyHistory"><div class="loading">Chargement...</div></div>
+  </div>
+{% endblock %}

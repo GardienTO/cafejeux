@@ -1,0 +1,165 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/players' %}
+{% set path = 'admin/players/' ~ player.number %}
+
+{% block back %}<back>{{ path }}</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <a class="button b_back" {{ ui.to('admin/players') }}>Tous les joueurs</a>
+  <h2><strong>{{ player.displayName }}</strong> n° {{ player.number }}</h2>
+  {{ ui.avatar(player) }}
+  <dl class="sheet">
+    <dt>Rôle</dt>
+    <dd>{{ is_administrator(player) ? 'Administrateur' : is_moderator(player) ? 'Modérateur' : 'Joueur' }}</dd>
+    <dt>État</dt>
+    <dd>
+      {{ ui.status(player) }} {{ player.isOnline ? 'en ligne' : 'hors ligne' }}
+      {%- if player.isBanned %}, <strong class="warning">suspendu {{ player.isBannedForever ? 'sans limite' : "jusqu'à cette date : " ~ player.bannedUntil|short_date }}</strong>{% if player.banReason %} ({{ player.banReason }}){% endif %}{% endif %}
+      {%- if player.isMuted %}, <strong class="warning">privé de parole jusqu'à cette date : {{ player.mutedUntil|short_date }}</strong>{% endif %}
+    </dd>
+    <dt>Réserve</dt>
+    <dd>{{ ui.freeSugar(purse.freeSugar) }} {{ ui.sugar(purse.boughtSugar) }} {{ ui.caps(purse.caps) }}</dd>
+    <dt>Inscription</dt>
+    <dd>{{ player.createdAt|full_date }}{% if sponsor %}, parrainage de {{ form.player(sponsor) }}{% endif %}</dd>
+    <dt>Dernière visite</dt>
+    <dd>{% if player.seenAt %}{{ player.seenAt|full_date }}{% else %}inconnue{% endif %}</dd>
+    <dt>Eternaltwin</dt>
+    <dd>{{ player.id }}</dd>
+    {% if player.city %}<dt>Ville</dt><dd>{{ player.city }} {{ form.action(path ~ '/city', 'Effacer') }}</dd>{% endif %}
+  </dl>
+  <div class="clear"></div>
+  <a class="button" {{ ui.to('user/' ~ player.number) }}>Voir sa fiche publique</a>
+
+  <h2><strong>Sucres</strong> et caps</h2>
+  <form {{ ui.posts(path ~ '/purse') }}>
+    {{ form.select('way', 'Action', { give: 'Donner', take: 'Retirer' }) }}
+    {{ ui.field('amount', 'Quantité', 10, 'number') }}
+    {{ form.select('currency', 'De quoi', currencies) }}
+    {{ ui.field('reason', 'Motif', '', 'text', 255) }}
+    {{ form.checkbox('letter', "Prévenir le joueur par une lettre du café, avec le motif (cadeau seulement)") }}
+    {{ ui.submit('Valider') }}
+  </form>
+  {% if had_round %}{{ form.action(path ~ '/round', 'Lui rendre la tournée du jour') }}{% endif %}
+
+  <h2><strong>Articles</strong> et meubles</h2>
+  <form {{ ui.posts(path ~ '/item') }}>
+    <div class="row">
+      <div class="label"><label for="item">Donner :</label></div>
+      <div class="input">
+        <select name="item" id="item">
+          {% for shelf in shelves %}
+            <optgroup label="{{ shelf.name }}">
+              {% for item in shelf.items %}<option value="{{ item.id }}">{{ item.name }}</option>{% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="clear"></div>
+    </div>
+    {{ ui.submit('Donner cet article') }}
+  </form>
+  {% if items|length or furniture|length %}
+    <table class="table wide">
+      <tr><th>Ce que possède ce joueur</th><th>&#160;</th></tr>
+      {% for item in items %}
+        <tr>
+          <td>{{ item.name }} <em>({{ item.typeLabel }})</em></td>
+          <td>{{ form.action(path ~ '/item/' ~ item.id ~ '/remove', 'Retirer', 'Retirer « ' ~ item.name ~ ' » à ce joueur ?') }}</td>
+        </tr>
+      {% endfor %}
+      {% for piece in furniture %}
+        <tr>
+          <td>{{ piece.item ? piece.item.name : 'Meuble inconnu' }} <em>(Meubles{{ piece.placed ? ', posé sur une table' }})</em></td>
+          <td>{{ form.action(path ~ '/furniture/' ~ piece.id ~ '/remove', 'Retirer', 'Retirer ce meuble à ce joueur ?') }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <h2><strong>Scores</strong></h2>
+  {% if scores %}
+    <table class="table wide">
+      <tr><th>Jeu</th><th>Expérience</th><th>Classement</th></tr>
+      {% for row in scores %}
+        {% set score = row.score %}
+        <tr>
+          <td>{{ ui.gameName(row.game) }}</td>
+          <td>{{ score.experience.points }} XP, niveau {{ score.experience.level }}</td>
+          <td>{% if score.rating is null %}<em>non classé</em>{% else %}{{ score.rating }} points{% if score.rank %}, {{ ui.rank(score.rank) }}{% endif %}{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+  <form {{ form.postsAfter('Remplacer le score de ce joueur à ce jeu ?', path ~ '/score') }}>
+    {{ form.select('game', 'Jeu', game_names) }}
+    {{ ui.field('experience', "Points d'expérience", 0, 'number') }}
+    {{ ui.field('rating', 'Points au classement', '', 'number') }}
+    <p class="help">Sans points au classement, le joueur sort du classement de ce jeu.</p>
+    {{ ui.submit('Changer le score') }}
+  </form>
+
+  <h2><strong>Écrire</strong> au nom du café</h2>
+  <form {{ ui.posts(path ~ '/letter') }}>
+    {{ ui.field('subject', 'Sujet', 'Des nouvelles du café', 'text', 60) }}
+    {{ form.area('text', 'Lettre') }}
+    {{ ui.submit('Envoyer') }}
+  </form>
+
+  <h2><strong>Sanctions</strong> et rôle</h2>
+  {% if is_administrator(player) %}
+    <p class="info">Les administrateurs sont nommés dans la configuration du site : ils ne peuvent pas être sanctionnés ici.</p>
+  {% else %}
+    {% if player.isBanned %}
+      {{ form.action(path ~ '/unban', 'Lever la suspension') }}
+    {% else %}
+      <form {{ form.postsAfter('Suspendre le compte de ' ~ player.displayName ~ ' ?', path ~ '/ban') }}>
+        {{ form.select('days', 'Suspendre', { 1: '1 jour', 3: '3 jours', 7: '7 jours', 30: '30 jours', 365: '1 an', 0: 'Sans limite' }, 1) }}
+        {{ ui.field('reason', 'Motif, montré au joueur', '', 'text', 255) }}
+        {{ ui.submit('Suspendre') }}
+      </form>
+    {% endif %}
+    {% if player.isMuted %}
+      {{ form.action(path ~ '/mute', 'Rendre la parole', null, 'hours', 0) }}
+    {% else %}
+      <form {{ ui.posts(path ~ '/mute') }}>
+        {{ form.select('hours', 'Priver de parole', { 1: '1 heure', 24: '1 jour', 72: '3 jours', 168: '7 jours', 720: '30 jours' }, 24) }}
+        <p class="help">Le joueur peut encore lire et jouer, mais plus écrire : forums, chats, messages et annonces.</p>
+        {{ ui.submit('Priver de parole') }}
+      </form>
+    {% endif %}
+    {{ form.action(path ~ '/moderator', player.isModerator ? 'Retirer le rôle de modérateur' : 'Nommer modérateur', player.isModerator ? 'Retirer le rôle de modérateur ?' : 'Nommer ' ~ player.displayName ~ ' modérateur ?') }}
+  {% endif %}
+
+  <h2><strong>Note</strong> des administrateurs</h2>
+  <form {{ ui.posts(path ~ '/note') }}>
+    {{ form.area('note', 'Jamais montrée au joueur', player.staffNote) }}
+    {{ ui.submit('Enregistrer la note') }}
+  </form>
+
+  {% if tables %}
+    <h2><strong>Ses</strong> tables</h2>
+    <ul>{% for table in tables %}<li><a {{ ui.to('admin/tables/' ~ table.id) }}>{{ table.name }}</a>{% if table.ownerId == player.id %} (créateur){% endif %}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% if duels %}
+    <h2><strong>Ses</strong> dernières parties</h2>
+    {{ include('admin/duel_rows.html.twig', { players: opponents }) }}
+  {% endif %}
+
+  <h2><strong>Journal</strong> de ce joueur</h2>
+  {{ form.journal(entries) }}
+
+  {% if not is_administrator(player) %}
+    <h2><strong>Supprimer</strong> le compte</h2>
+    <p class="nack">
+      Tout ce que ce joueur a créé disparaît pour toujours : ses tables, ses messages, les sujets qu'il a ouverts avec
+      leurs réponses, et ses parties, même chez ses adversaires.
+    </p>
+    <form {{ form.postsAfter('Supprimer définitivement le compte de ' ~ player.displayName ~ ' ?', path ~ '/delete') }}>
+      {{ ui.field('name', 'Recopiez son nom', '', 'text', 64) }}
+      {{ ui.submit('Supprimer pour toujours') }}
+    </form>
+  {% endif %}
+{% endblock %}

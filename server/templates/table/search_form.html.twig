@@ -1,0 +1,6 @@
+{% import 'macros.html.twig' as ui %}
+<h2><strong>Chercher</strong> une table</h2>
+<form {{ ui.posts('group/search') }}>
+  {{ ui.field('name', 'Nom', name, 'text', 40) }}
+  {{ ui.submit('Chercher') }}
+</form>

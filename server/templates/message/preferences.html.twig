@@ -1,0 +1,39 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('message/tabs.html.twig', { selected: 'pvmsg/prefs' }) }}
+  <h2><strong>Mode de</strong> filtrage</h2>
+  <form {{ ui.posts('pvmsg/prefs') }}>
+    {% for value, label in {
+      0: 'Accepter les messages de tous les joueurs, sauf ceux dans ma liste noire.',
+      1: "Accepter les messages des joueurs dans ma liste d'amis uniquement.",
+    } %}
+      <div class="row">
+        <div class="input inputCheck">
+          <input name="msgFromContact" type="radio" id="msgFromContact_{{ value }}" value="{{ value }}"{% if player.contactsOnly == (value == 1) %} checked="checked"{% endif %}/>
+          <label for="msgFromContact_{{ value }}">{{ label }}</label>
+        </div>
+        <div class="clear"></div>
+      </div>
+    {% endfor %}
+    {{ ui.submit('Mettre à jour') }}
+  </form>
+  <h2><strong>Ma</strong> liste noire</h2>
+  <div class="dyk">
+    Les joueurs qui sont dans votre liste noire ne peuvent pas vous envoyer de message privé, d'invitation à rejoindre
+    une table ni vous proposer un défi ou un match amical. Vous ne voyez pas non plus leurs messages sur les chats.
+  </div>
+  {% if blocked %}
+    <table class="table">
+      {% for player in blocked %}
+        <tr>
+          <td>{{ ui.user(player, true) }}</td>
+          <td><a class="button b_delete" {{ ui.does('user/' ~ player.number ~ '/remBlackContact?redir=prefs') }}>Débloquer</a></td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Votre liste noire est vide.</p>
+  {% endif %}
+{% endblock %}

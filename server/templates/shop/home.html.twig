@@ -1,0 +1,34 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}{% if part is not null %}<load>{{ part }}</load>{% endif %}{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {% set sections = {
+    Home: 'Accueil', Sugar: 'Sucres', Color: 'Encres', Drink: 'Boissons', GameOption: 'Options de jeu', Goodies: 'Cadeaux',
+    Furniture: 'Meubles',
+  } %}
+  <h1><strong>Bonus</strong> CaféJeux</h1>
+  <ul class="tabs" id="shopMenu">
+    {% for type, name in sections %}
+      <li{% if type == 'Home' %} class="selected"{% endif %} menuid="{{ type }}" {{ ui.opens(type == 'Home' ? 'shop' : 'shop/type/' ~ type) }}><a>{{ name }}</a></li>
+    {% endfor %}
+  </ul>
+  <div class="shop">
+    <div id="shopMain">
+      <img class="art" alt="" src="img/artworks/caps.gif"/>
+      <p>
+        Bienvenue dans la boutique <strong>Bonus CaféJeux</strong>. Vous pouvez utiliser vos caps pour acheter ce qui
+        vous plaît !
+      </p>
+      <p class="help">Les caps sont principalement gagnées en jouant au bar.</p>
+      <p>Vous possédez {{ ui.caps(purse.caps) }} !</p>
+      <div class="clear"></div>
+      <a class="button b_superCap" {{ ui.to('shop/type/Goodies') }}>Cadeaux exclusifs du Café !</a>
+      <a class="button b_cap" {{ ui.to('shop/type/Furniture') }}>Déco pour les tables</a>
+      <div class="actions">
+        <a class="button b_help" {{ ui.to('help?section=prizeTokens') }}>En savoir plus sur les caps</a>
+      </div>
+    </div>
+  </div>
+{% endblock %}

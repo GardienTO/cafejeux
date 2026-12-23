@@ -1,0 +1,5 @@
+{% import 'macros.html.twig' as ui %}
+{% if table.logo %}
+  {% set tip %}<div class="groupLogo"><img src="{{ table.logo }}" alt=""/></div>{% endset %}
+  <div {{ ui.htmlTip(tip) }}><img alt="[logo]" src="{{ table.logo }}"/></div>
+{% endif %}

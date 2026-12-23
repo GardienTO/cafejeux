@@ -1,0 +1,66 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'recruit' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  {% set path = 'group/' ~ table.id %}
+  {% if can_confirm %}
+    {% if candidates %}
+      <h2><strong>Candidatures</strong> en attente</h2>
+      <table class="table members">
+        {% for candidate in candidates %}
+          {% set other = players[candidate.playerId] %}
+          <tr>
+            <td>{{ ui.user(other, true) }}</td>
+            <td>{{ ui.date(candidate.joinedAt) }}</td>
+            <td>
+              <a class="button b_yes" {{ ui.does(path ~ '/accept?id=' ~ other.number) }}>Accepter</a>
+              <a class="button b_no" {{ ui.doesAfter('Refuser cette candidature ?', path ~ '/refuse?id=' ~ other.number) }}>Refuser</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% endif %}
+    <h2><strong>Méthode de recrutement</strong> des membres</h2>
+    {% if table.acceptsEverybody %}
+      <p>
+        <img alt="" src="img/icons/small_act_yes.gif"/>
+        <strong>Actuellement :</strong> Les joueurs qui souhaitent rejoindre votre table sont tous acceptés.
+      </p>
+      <a class="button" {{ ui.does(path ~ '/autoAccept?v=false') }}>Non, je préfère les valider</a>
+    {% else %}
+      <p>
+        <img alt="" src="img/icons/small_act_no.gif"/>
+        <strong>Actuellement :</strong> Vous validez ou refusez les joueurs qui veulent rejoindre votre table.
+      </p>
+      <a class="button" {{ ui.does(path ~ '/autoAccept?v=true') }}>Tout accepter automatiquement</a>
+    {% endif %}
+  {% endif %}
+
+  <h2><strong>Inviter</strong> un joueur du Café</h2>
+  <div id="formError"></div>
+  <form class="invite" {{ ui.posts(path ~ '/invite') }}>
+    <div class="row">
+      <div class="label"><label for="name">Joueur :</label></div>
+      {% set id = 'cl_' ~ unique_id() %}
+      <div class="input"><input class="field fieldContact" type="text" name="name" id="name"/><a class="button contactButton" id="{{ id }}" {{ ui.to('user/tipContact?rid=' ~ id ~ ';field=name') }}> Amis</a></div>
+      <div class="clear"></div>
+    </div>
+    {{ ui.submit("Lancer l'invitation") }}
+  </form>
+  <p class="help">
+    Votre ami n'est pas encore inscrit ? <a {{ ui.to('user/sponsor') }}>Parrainez-le</a> !
+  </p>
+
+  <h2><strong>Campagnes</strong> promotionnelles</h2>
+  {% if table.advert %}
+    <p>Votre dernière annonce, postée le {{ ui.date(table.advertAt) }} :</p>
+    <div class="groupAd"><div class="title">{{ table.name }}</div><div class="content">{{ table.advert }}</div></div>
+    <div class="clear"></div>
+  {% endif %}
+  {% if can_advertise %}
+    <a class="button b_ad" {{ ui.to(path ~ '/ad') }}>Ecrire une annonce promotionnelle</a>
+  {% else %}
+    <p class="help">Le créateur de la table ne vous a pas autorisé à poster des annonces.</p>
+  {% endif %}
+{% endblock %}

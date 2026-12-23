@@ -1,0 +1,68 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/duels' %}
+
+{% block back %}<back>admin/duels</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <h2><strong>Parties</strong> en cours</h2>
+  {% if unfinished %}
+    <table class="table wide">
+      <tr><th>Jeu</th><th>Joueurs</th><th>Type</th><th>Début</th><th>&#160;</th></tr>
+      {% for duel in unfinished %}
+        <tr>
+          <td>{{ games[duel.gameId] is defined ? ui.gameName(games[duel.gameId]) }}</td>
+          <td>{{ form.player(players[duel.players[1]] ?? null) }} <img alt="contre" src="img/icons/small_fight.gif"/> {{ form.player(players[duel.players[2]] ?? null) }}</td>
+          <td>{{ { bar: 'Bar', friendly: 'Amical', table: 'Table' }[duel.kind] }}</td>
+          <td>{{ duel.createdAt|hour }}</td>
+          <td><a {{ ui.to('party/' ~ duel.id ~ '/watch') }}>Regarder</a> {{ form.action('admin/duels/' ~ duel.id ~ '/cancel', 'Annuler', 'Annuler cette partie, et rendre leur sucre aux joueurs ?') }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Personne ne joue en ce moment.</p>
+  {% endif %}
+
+  <h2><strong>Parties</strong> suspectes depuis {{ days }} jours</h2>
+  <p class="info">
+    L'arbitre refuse déjà les coups interdits, sauf à Miniwar. Quand il n'a pas pu suivre une partie, le site compare
+    seulement ce que disent les deux navigateurs. Ces listes ne sont pas des preuves : regardez les parties avant de
+    sanctionner quelqu'un.
+  </p>
+  <h3>Joueurs qui ne sont pas d'accord sur la fin</h3>
+  {% if contradictions %}
+    <p class="help">L'un des deux joueurs a menti. Celui qui triche revient souvent dans cette liste.</p>
+    <table class="table">
+      <tr><th>Joueur</th><th>Parties</th></tr>
+      {% for row in contradictions %}
+        <tr><td>{{ form.player(players[row.playerId] ?? null) }}</td><td>{{ row.total }}</td></tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Aucune.</p>
+  {% endif %}
+  <h3>Toujours le même gagnant au bar</h3>
+  {% if pairs %}
+    <p class="help">Un joueur peut monter au classement en battant son second compte.</p>
+    <table class="table">
+      <tr><th>Gagnant</th><th>Perdant</th><th>Victoires</th></tr>
+      {% for pair in pairs %}
+        <tr>
+          <td>{{ form.player(players[pair.winner] ?? null) }}</td>
+          <td>{{ form.player(players[pair.loser] ?? null) }}</td>
+          <td>{{ pair.won }} sur {{ pair.games }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% else %}
+    <p>Aucun.</p>
+  {% endif %}
+
+  <h2><strong>Dernières</strong> parties</h2>
+  {% if latest %}
+    {{ include('admin/duel_rows.html.twig', { duels: latest }) }}
+  {% else %}
+    <p>Aucune partie n'a encore été jouée.</p>
+  {% endif %}
+{% endblock %}

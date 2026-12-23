@@ -1,0 +1,924 @@
+/* Styles de ce projet. legacy.css est la feuille d'origine, inchangée à part le chemin des images. Les corrections
+   des pages d'origine viennent de l'archive de Toad06. */
+
+/* Première page */
+.restoring #main {
+	visibility: hidden;
+}
+
+home-animation canvas {
+	display: block;
+	width: 230px;
+	height: 200px;
+}
+
+/* Animations d'origine : avatar et éditeur d'avatar */
+stage-player {
+	display: block;
+	width: 48px;
+	height: 70px;
+}
+
+stage-player canvas,
+game-client canvas {
+	display: block;
+	outline: none;
+	touch-action: manipulation;
+}
+
+.avatarEditor stage-player {
+	width: 500px;
+	height: 290px;
+	background: #403b42;
+}
+
+/* Menu du clic droit sur une animation */
+.stageMenu {
+	position: absolute;
+	z-index: 1000;
+	padding: 3px 0;
+	border: 1px solid #40150e;
+	background: #fff8ec;
+	box-shadow: 2px 2px 4px rgb(0 0 0 / 40%);
+}
+
+.stageMenu button {
+	display: block;
+	width: 100%;
+	padding: 4px 14px;
+	border: 0;
+	background: none;
+	color: #40150e;
+	font:
+		12px 'Trebuchet MS',
+		sans-serif;
+	text-align: left;
+	cursor: pointer;
+}
+
+.stageMenu button:hover,
+.stageMenu button:focus {
+	outline: none;
+	background: #f0d9b5;
+}
+
+/* Page d'un jeu : voir js/duel/ */
+duel-table,
+duel-recording {
+	display: block;
+}
+
+.game .chat .robotChoice {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	margin: 10px 0;
+	font-size: 9pt;
+	color: #ccc;
+}
+
+.robotChoice label {
+	cursor: pointer;
+}
+
+.robotChoice input {
+	margin: 0 3px 0 0;
+	vertical-align: middle;
+}
+
+.robotChoice select {
+	width: auto;
+	font-size: 9pt;
+}
+
+/* Sans robot, son niveau ne sert à rien. Il garde sa place, pour que la page ne bouge pas. */
+.robotChoice:has(input:not(:checked)) select {
+	opacity: 0.5;
+}
+
+/* Un spectateur ne peut pas jouer, quoi qu'en pense le jeu. */
+duel-recording .gameClient {
+	pointer-events: none;
+}
+
+/* Certains jeux se jouent en glissant. */
+.gameClient canvas {
+	background: #000;
+	touch-action: none;
+}
+
+/* Les chronos étaient coupés en bas, et le niveau touchait la couleur du joueur. */
+.game .chat .chrono :is(.field1, .field2) {
+	line-height: 18px;
+}
+
+.game .chat :is(#p1color, #p2color) {
+	margin-top: 1px;
+}
+
+.game .chat .xpBar {
+	background:
+		url('../img/design/xpBar.gif') 2px 1px no-repeat,
+		linear-gradient(#56505a, #56505a) 1px 0 / 115px 8px no-repeat;
+}
+
+/* Boutons de taille d'un jeu : voir js/duel/wide.js et js/duel/full-screen.js */
+.game .sizes {
+	float: right;
+}
+
+.game .sizes a.button {
+	float: left;
+	width: auto;
+}
+
+.game .sizes a.wider {
+	background-image: url('../img/icons/small_act_view.gif');
+}
+
+.game > table {
+	clear: both;
+}
+
+.sizes .leave,
+.wide .wider .enter,
+.largeGame .wider,
+.largeGame .fullScreen .enter {
+	display: none;
+}
+
+.wide .wider .leave,
+.largeGame .fullScreen .leave {
+	display: inline;
+}
+
+/* Commun aux deux grandes tailles : les parties de la page sont placées une par une. */
+:is(.game.wide, .largeGame .game) {
+	display: grid;
+}
+
+:is(.game.wide, .largeGame .game) :is(table, tbody, tr, .chat) {
+	display: contents;
+}
+
+:is(.game.wide, .largeGame .game) .chat > .clear {
+	display: none;
+}
+
+:is(.game.wide, .largeGame .game) :is(#backButton, .sizes) {
+	grid-area: buttons;
+}
+
+:is(.game.wide, .largeGame .game) #backButton {
+	justify-self: start;
+}
+
+:is(.game.wide, .largeGame .game) .sizes {
+	justify-self: end;
+}
+
+:is(.game.wide, .largeGame .game) #backButton a.button {
+	width: auto;
+}
+
+:is(.game.wide, .largeGame .game) .av1 {
+	grid-area: player;
+}
+
+:is(.game.wide, .largeGame .game) .av2 {
+	grid-area: opponent;
+}
+
+:is(.game.wide, .largeGame .game) #infosContainer {
+	grid-area: infos;
+}
+
+:is(.game.wide, .largeGame .game) .robotChoice {
+	grid-area: choice;
+}
+
+:is(.game.wide, .largeGame .game) .users {
+	grid-area: names;
+}
+
+:is(.game.wide, .largeGame .game) .chrono {
+	grid-area: clocks;
+}
+
+:is(.game.wide, .largeGame .game) #historyContainer {
+	grid-area: messages;
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	min-height: 0;
+}
+
+:is(.game.wide, .largeGame .game) .chat :is(#history, .fakeHistory, #rules) {
+	flex: 1 1 0;
+	min-height: 0;
+	overflow: hidden auto;
+}
+
+:is(.game.wide, .largeGame .game) .chat .fakeHistory {
+	display: grid;
+}
+
+:is(.game.wide, .largeGame .game) .chat .fakeHistory .bg {
+	height: auto;
+}
+
+:is(.game.wide, .largeGame .game) #gameZone {
+	grid-area: game;
+	justify-self: center;
+}
+
+:is(.game.wide, .largeGame .game) .chat #infos {
+	width: auto;
+	height: auto;
+	min-height: 73px;
+	margin: 0 4px 2px;
+}
+
+/* Les deux scores sur la même ligne : 115 pixels chacun ne tiennent plus entre les avatars. */
+:is(.game.wide, .largeGame .game) .chat #infos :is(.score0, .score1) {
+	width: 50%;
+	font-size: 11pt;
+}
+
+:is(.game.wide, .largeGame .game) #rules .gameHelp {
+	zoom: 0.9;
+}
+
+:is(.game.wide, .largeGame .game) .chat input.field {
+	box-sizing: border-box;
+	width: calc(100% - 96px);
+}
+
+:is(.game.wide, .largeGame .game) .gameClient .swf {
+	box-sizing: border-box;
+	width: var(--game);
+	height: var(--game);
+}
+
+/* Le jeu garde sa place, un peu plus grand. À côté, les noms et les chronos gardent les 286 pixels dont ils ont
+   besoin, sur les 684 de la page. */
+:root:not(.largeGame) .game.wide {
+	--game: 390px;
+	grid-template:
+		'buttons buttons buttons buttons' auto
+		'player infos opponent game' auto
+		'choice choice choice game' auto
+		'names names names game' auto
+		'clocks clocks clocks game' auto
+		'messages messages messages game' minmax(0, 1fr) / auto minmax(0, 1fr) auto calc(var(--game) + 4px);
+	padding-left: 4px;
+}
+
+:root:not(.largeGame) .game.wide #gameZone {
+	justify-self: end;
+	width: var(--game);
+	min-height: var(--game);
+	padding: 0;
+	scroll-margin: 5px;
+}
+
+/* La hauteur vient du jeu : un long chat ne la change pas. */
+:root:not(.largeGame) .game.wide #historyContainer {
+	contain: size;
+}
+
+/* Avant la partie, la présentation prend la même largeur : elle est faite pour 310 pixels. */
+:root:not(.largeGame) .game.wide #gameZone > .gameHelp {
+	zoom: 1.25;
+}
+
+/* Plein écran : sous le logo, trois fenêtres de même hauteur (joueurs, jeu, messages) à 20 pixels l'une de l'autre,
+   avec le cadre du site. */
+.largeGame {
+	overflow: hidden;
+}
+
+.largeGame .game {
+	--zoom: 1;
+	--logo: 88px;
+	--side: min(356px * var(--zoom), (100vw - 600px) / 2);
+	/* Côté de la fenêtre du jeu, un carré. Il fatiguerait s'il remplissait un grand écran. */
+	--window: min(max(520px, 62dvh), 100dvh - var(--logo) - 20px, 100vw - 2 * var(--side) - 80px);
+	--game: calc(var(--window) - 20px);
+	--margin: max(10px, (100dvh - var(--logo) - var(--window)) / 2);
+	--edge: calc((100vw - var(--window) - 2 * var(--side) - 40px) / 2);
+	position: fixed;
+	inset: 0;
+	/* Au-dessus de la page, sous ses avis et ses infobulles. */
+	z-index: 7;
+	grid-template:
+		'buttons buttons buttons game messages' auto
+		'player infos opponent game messages' auto
+		'choice choice choice game messages' auto
+		'names names names game messages' auto
+		'clocks clocks clocks game messages' auto
+		'. . . game messages' minmax(0, 1fr) / auto minmax(0, 1fr) auto calc(var(--window) + 40px) var(--side);
+	box-sizing: border-box;
+	padding: calc(var(--logo) + var(--margin)) var(--edge) var(--margin);
+	overflow: hidden;
+	background:
+		url('../img/design/site_header.gif') repeat-x,
+		#382f3f url('../img/design/site_bg.gif');
+}
+
+/* Logo de content_header.jpg, sans l'image derrière. */
+.largeGame .game::before {
+	content: '';
+	position: absolute;
+	top: calc((var(--logo) + var(--margin) - 72px) / 2);
+	left: calc(50% - 137px);
+	width: 274px;
+	height: 72px;
+	background: url('../img/design/logo.png');
+}
+
+.largeGame .game::after {
+	content: '';
+	grid-area: 1 / 1 / -1 / 4;
+	z-index: -1;
+}
+
+/* Sous les joueurs, les lignes que le site dessine où il n'y a pas de message. */
+.largeGame .game .chat::after {
+	content: '';
+	grid-area: 6 / 1 / 7 / 4;
+	margin: 0 calc(10px * var(--zoom)) calc(10px * var(--zoom));
+	background: url('../img/design/stripes.gif') content-box;
+	border: 1px solid #56505a;
+	padding: 2px;
+}
+
+.largeGame .game::after,
+.largeGame .game #gameZone,
+.largeGame .game #historyContainer {
+	background-color: #403b42;
+	border: 1px solid #d49367;
+	border-radius: 10px;
+}
+
+.largeGame .game .chat > * {
+	zoom: var(--zoom);
+}
+
+.largeGame .game #backButton {
+	margin: 10px 0 5px 10px;
+}
+
+.largeGame .game .sizes {
+	margin: 10px 10px 5px 0;
+}
+
+.largeGame .game :is(#backButton, .sizes) a.button {
+	margin: 0;
+}
+
+.largeGame .game .av1 {
+	margin-left: 10px;
+}
+
+.largeGame .game .av2 {
+	margin-right: 10px;
+}
+
+.largeGame .game .chat .robotChoice {
+	margin: 10px;
+}
+
+.largeGame .game .users {
+	margin: 2px 10px 0;
+}
+
+.largeGame .game .chrono {
+	margin: 0 10px 5px;
+}
+
+.largeGame .game #historyContainer {
+	padding: 10px;
+}
+
+.largeGame .game .chat #historyContainer > a.button {
+	margin: 0 0 7px;
+}
+
+.largeGame .game #gameZone {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: var(--window);
+	height: var(--window);
+	margin: 0;
+	padding: 9px;
+	overflow: auto;
+}
+
+.largeGame #gameZone > .gameHelp {
+	zoom: var(--zoom);
+}
+
+@media (min-width: 1500px) and (min-height: 850px) {
+	.largeGame .game {
+		--zoom: 1.2;
+	}
+}
+
+@media (min-width: 2200px) and (min-height: 1200px) {
+	.largeGame .game {
+		--zoom: 1.5;
+	}
+}
+
+/* Trop étroit pour trois fenêtres : les messages passent sous les noms. */
+@media (max-width: 1219px) {
+	.largeGame .game {
+		--window: min(max(520px, 62dvh), 100dvh - var(--logo) - 20px, (100vw - 40px) / 2);
+		--edge: calc((100vw - 2 * var(--window) - 20px) / 2);
+		grid-template:
+			'buttons buttons buttons game' auto
+			'player infos opponent game' auto
+			'choice choice choice game' auto
+			'names names names game' auto
+			'clocks clocks clocks game' auto
+			'messages messages messages game' minmax(0, 1fr) / auto minmax(0, 1fr) auto calc(var(--window) + 20px);
+	}
+
+	.largeGame .game .chat::after {
+		display: none;
+	}
+
+	.largeGame .game #gameZone {
+		justify-self: end;
+	}
+
+	.largeGame .game #historyContainer {
+		padding-top: 2px;
+		background: none;
+		border-color: transparent;
+	}
+}
+
+/* Les petites fenêtres ont besoin de la place du logo. */
+@media (max-height: 640px), (max-aspect-ratio: 1/1) {
+	.largeGame .game {
+		--logo: 0px;
+	}
+
+	.largeGame .game::before {
+		display: none;
+	}
+}
+
+/* Fenêtre plus haute que large : le jeu passe au-dessus du reste. */
+@media (max-aspect-ratio: 1/1) {
+	.largeGame .game {
+		--zoom: 1;
+		--window: min(100vw - 20px, 55dvh, 620px);
+		grid-template:
+			'game game game' auto
+			'buttons buttons buttons' auto
+			'player infos opponent' auto
+			'choice choice choice' auto
+			'names names names' auto
+			'clocks clocks clocks' auto
+			'messages messages messages' 240px / auto minmax(0, 1fr) auto;
+		align-content: start;
+		padding: 10px calc((100vw - min(100vw - 20px, 620px)) / 2);
+		overflow: auto;
+	}
+
+	.largeGame .game::after,
+	.largeGame .game .chat::after {
+		display: none;
+	}
+
+	.largeGame .game #gameZone {
+		justify-self: center;
+	}
+}
+
+/* Personne encore, ou un robot : le cadre seul faisait un petit rond. */
+.game .avatar:empty {
+	display: none;
+}
+
+.game .bar .fill {
+	animation: search 5s linear infinite;
+}
+
+@keyframes search {
+	to {
+		width: 200px;
+	}
+}
+
+/* Sans connexion, un bouton passe au-dessus de l'ornement de l'en-tête : il est redessiné 12 px plus bas, avec la
+   ligne à sa droite. Les cadres de l'accueil suivent ; leur image contient aussi le bord de la tasse, qui ne doit
+   pas bouger. */
+.offline #contentHeader::before,
+.offline #contentHeader::after {
+	content: '';
+	position: absolute;
+	pointer-events: none;
+}
+
+.offline #contentHeader::before {
+	top: 195px;
+	left: 244px;
+	width: 180px;
+	height: 30px;
+	background: url('../img/design/content_header.jpg') -244px -183px;
+}
+
+.offline #contentHeader::after {
+	top: 200px;
+	left: 424px;
+	width: 477px;
+	height: 15px;
+	background:
+		linear-gradient(#974746, #974746) 0 13px / 100% 2px no-repeat,
+		linear-gradient(#443c47, #443c47) 0 0 / 100% 4px no-repeat;
+}
+
+.offline .teaser .screen {
+	top: 203px;
+	clip-path: polygon(16px 0, 100% 0, 100% 100%, 0 100%, 0 50px, 16px 50px);
+}
+
+.offline .teaser ul.desc {
+	margin-top: 320px;
+}
+
+/* Les sommaires de l'aide et des classements débordaient du bas de la page quand le texte à côté était court. */
+.guide,
+.ranking,
+.guide #help {
+	display: flow-root;
+}
+
+.guide .menu,
+.ranking .menu {
+	position: relative;
+	float: left;
+}
+
+.guide #help {
+	padding-left: 10px;
+}
+
+.bank ul.options {
+	margin-top: 15px;
+}
+
+/* Bouton de connexion, au milieu de la bande sombre (158 à 201 px). Le haut vide de l'image de l'accueil passe
+   dessus : rester au-dessus. */
+#login {
+	display: flex;
+	gap: 6px;
+	top: 167px;
+	z-index: 1;
+}
+
+#login input.button {
+	height: 26px;
+	padding: 0 14px 2px 30px;
+	border: 1px solid #e0a066;
+	border-radius: 8px;
+	color: white;
+	background-color: #8a4a35;
+	background-image: url('../img/icons/small_login.gif'), linear-gradient(#b8703f, #753d3a);
+	background-repeat: no-repeat;
+	background-position:
+		8px center,
+		0 0;
+	font-size: 11pt;
+	text-shadow: 0 1px 1px #40201c;
+}
+
+#login input.button:hover,
+#login input.button:focus-visible {
+	border-color: white;
+	background-image: url('../img/icons/small_login.gif'), linear-gradient(#d4874c, #94524e);
+}
+
+/* Corrections : icônes et textes mal alignés dans les navigateurs actuels */
+a.button {
+	background-position: 3px 50%;
+}
+
+.teaser ul.desc li,
+#siteSound a {
+	background-position: 2px 50%;
+}
+
+#menu a.logout {
+	background-position: 15px 50%;
+	text-wrap: nowrap;
+}
+
+.ack,
+.nack {
+	background-position: 3px 2px;
+}
+
+/* Même image que small_ad.gif, dont les bloqueurs de publicité peuvent refuser le nom. */
+a.b_ad {
+	background-image: url('../img/icons/small_screen.gif');
+}
+
+/* L'encre « Grand standing » était noire ici alors qu'elle écrit en beige : brun de sa bouteille en boutique. */
+.color_7 .col,
+.iconColors a.color_7 {
+	background-color: #b0966c;
+}
+
+/* Ces textes remontent jusqu'au titre, mais certains suivent un bouton. */
+form + p.help {
+	margin-top: 0;
+}
+
+/* Le fond de la liste fait 81 px de haut : une liste plus courte le couperait. */
+#menu ul.topLevel {
+	min-height: 85px;
+}
+
+.userSheet a.edit {
+	position: relative;
+	display: block;
+	height: 0;
+	margin-bottom: 5px;
+	margin-left: 0;
+	overflow: visible;
+}
+
+/* Nouveaux éléments */
+.gameRules img {
+	float: right;
+	margin: 0 0 10px 10px;
+}
+
+body.message {
+	max-width: 480px;
+	margin: 80px auto;
+	font-family: sans-serif;
+	text-align: center;
+}
+
+.gtable stage-player {
+	width: 420px;
+	height: 350px;
+}
+
+/* Aide de l'éditeur de salle : une carte par action, avec les boutons de l'animation */
+.groupChat .roomGuide {
+	margin: 0 10px 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.groupChat .roomGuide li {
+	margin: 0 0 7px;
+	padding: 6px 10px 8px;
+	background: #57423f;
+	border-left: 4px solid #ea9b62;
+	border-radius: 5px;
+}
+
+.groupChat .roomGuide h4 {
+	margin: 0 0 2px;
+	font-size: 12pt;
+	line-height: 14pt;
+	font-variant: small-caps;
+	color: #ea9b62;
+}
+
+.groupChat table td.content .roomGuide p {
+	margin: 0;
+	font-size: 10pt;
+	line-height: 13.5pt;
+	color: #f1e6da;
+}
+
+.groupChat table td.content .roomGuide p + p {
+	margin-top: 4px;
+}
+
+.groupChat table td.content .roomGuide .more {
+	font-size: 9pt;
+	line-height: 12pt;
+	color: #cbb8a9;
+}
+
+.roomGuide b,
+.roomGuide kbd {
+	display: inline-block;
+	padding: 0 6px;
+	font-family: inherit;
+	font-size: 8.5pt;
+	font-weight: bold;
+	line-height: 11.5pt;
+	color: #ea9b62;
+	background-color: #49434e;
+	border: 1px solid #2b2430;
+	border-radius: 9px;
+}
+
+.roomGuide kbd {
+	color: #4a2a17;
+	background-color: #efd9bd;
+	border-color: #b98d62;
+	border-radius: 3px;
+}
+
+.groupCard stage-player {
+	width: 200px;
+	height: 135px;
+}
+
+/* Annonce des administrateurs */
+#notice {
+	margin-bottom: 15px;
+	padding: 6px 10px;
+	font-weight: bold;
+	color: white;
+	background-color: #753d3a;
+	border: 1px solid #ea9b62;
+	border-radius: 7px;
+}
+
+#notice.hidden {
+	display: none;
+}
+
+.gameBox.closed .pic {
+	opacity: 0.35;
+}
+
+/* Administration */
+.admin .sections {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin: 0 0 15px;
+	padding: 0;
+	list-style: none;
+}
+
+.admin .sections a {
+	display: block;
+	padding: 3px 9px;
+	font-size: 10pt;
+	font-weight: bold;
+	text-decoration: none;
+	background-color: #56505a;
+	border-radius: 5px;
+}
+
+.admin .sections a:hover,
+.admin .sections .selected a {
+	color: white;
+	background-color: #753d3a;
+}
+
+.admin table.wide {
+	width: 100%;
+}
+
+.admin .action {
+	display: inline-block;
+	margin: 2px 4px 2px 0;
+}
+
+.admin .action input[type='submit'] {
+	padding: 2px 8px;
+	font:
+		bold 9pt 'Trebuchet MS',
+		Arial,
+		sans-serif;
+	color: #ea9b62;
+	background-color: #403b42;
+	border: 1px solid #868187;
+	border-radius: 5px;
+	cursor: pointer;
+}
+
+.admin .action input[type='submit']:hover {
+	color: white;
+	background-color: #753d3a;
+}
+
+.admin .tiles {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 8px;
+	margin: 10px 0 20px;
+	padding: 0;
+	list-style: none;
+}
+
+.admin .tiles li {
+	padding: 6px 10px;
+	font-size: 10pt;
+	background-color: #56505a;
+	border: 1px solid #6a6370;
+	border-radius: 8px;
+	cursor: pointer;
+}
+
+.admin .tiles li:hover {
+	background-color: #753d3a;
+}
+
+.admin .tiles strong,
+.admin .tiles em {
+	display: block;
+}
+
+.admin .tiles strong {
+	font-size: 17pt;
+	line-height: 19pt;
+	color: white;
+}
+
+.admin .tiles em {
+	font-size: 8pt;
+	font-style: normal;
+	color: #bbb;
+}
+
+.admin .activity {
+	width: 100%;
+}
+
+.admin .activity .bar {
+	position: static;
+	display: inline-block;
+	height: 10px;
+	background-color: #ea9b62;
+	border-radius: 2px;
+}
+
+.admin .avatar {
+	float: left;
+	margin-right: 15px;
+}
+
+.admin .sheet {
+	display: grid;
+	grid-template-columns: 110px 1fr;
+	gap: 2px 10px;
+	margin: 0 0 10px;
+	font-size: 10pt;
+}
+
+.admin .sheet dt,
+.admin .sheet dd {
+	float: none;
+	width: auto;
+	margin: 0;
+	padding: 0;
+	background: none;
+}
+
+.admin .sheet dt {
+	color: #aaa;
+}
+
+.admin .message {
+	margin-bottom: 8px;
+	padding: 6px 10px;
+	font-size: 10pt;
+	background-color: #48434b;
+	border: 1px solid #56505a;
+	border-radius: 7px;
+	overflow-wrap: anywhere;
+}
+
+.admin .message .head {
+	color: #bbb;
+}
+
+.admin .message p {
+	margin: 5px 0;
+}
+
+.admin .journal {
+	padding-left: 18px;
+	font-size: 10pt;
+	overflow-wrap: anywhere;
+}
+
+.admin .thumbnail {
+	max-width: 40px;
+	max-height: 30px;
+}
+
+.admin .ack,
+.admin .nack {
+	width: auto;
+	margin-left: 0;
+}

@@ -1,0 +1,37 @@
+{# Cadre d'une table ; le client charge ensuite un onglet dans #groupMain. #}
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back ignore="1"></back><load>group/{{ table.id }}/{{ tab }}</load>{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Table</strong> {{ table.name }}</h1>
+  <div class="group">
+    {% if not member %}<a class="button b_back" {{ ui.to(from) }}>Retour</a>{% endif %}
+    {% if table.logo %}<div class="tableLogo"><img alt="" src="{{ table.logo }}"/></div>{% endif %}
+    <ul class="tabs" id="groupMenu">
+      {% if member %}
+        {% set tabs = {
+          description: 'Accueil',
+          chat: 'Chat',
+          forum: 'Forum',
+          ranking: 'Classement',
+          members: 'Membres',
+          recruit: 'Recrutement',
+        } %}
+      {% else %}
+        {% set tabs = { description: 'Accueil', members: 'Membres', join: 'rejoindre !' } %}
+      {% endif %}
+      {% for name, label in tabs %}
+        <li menuid="{{ name }}"{% if name == 'forum' %} id="groupForumTab"{% endif %} {{ ui.opens('group/' ~ table.id ~ '/' ~ name) }}>
+          <a href="#group/{{ table.id }}?go={{ name }}" onclick="return false;">
+            {{- label -}}
+            {%- if name == 'members' %} <em>({{ table.memberCount }})</em>{% endif -%}
+            {%- if name == 'forum' and unread %} <span {{ ui.tip(unread ~ ' message(s) non lu(s)') }}>({{ unread }}<img alt="" src="img/icons/anim_small_post.gif"/>)</span>{% endif -%}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    <div class="container" id="groupMain"><div class="loading">Chargement de la table...</div></div>
+  </div>
+{% endblock %}

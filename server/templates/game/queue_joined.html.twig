@@ -1,0 +1,9 @@
+{# La place dans la file est au-dessus de chaque page : js/live/ la tient à jour. #}
+{% import 'macros.html.twig' as ui %}
+<fill class="" id="queue"><![CDATA[
+  <div id="queuePos" onclick="js.XmlHttp.act('game/queue?queue=0',this);" {{ ui.tip("Vous êtes actuellement en file d'attente. Cliquez ici pour quitter la file d'attente.") }}>-/-</div>
+]]></fill>
+<fill id="queueBack"></fill>
+<fill id="queueInfos"><![CDATA[
+  {{ include('game/queue_infos.html.twig') }}
+]]></fill>

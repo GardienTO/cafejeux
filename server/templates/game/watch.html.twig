@@ -1,0 +1,43 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Bar :</strong> {{ game.name }}</h1>
+  {# js/duel/watch.js remplit cette page. La partie est vue par le second joueur, à gauche. #}
+  <duel-recording class="game observer" data-recording="{{ recording|json_encode }}">
+    {{ ui.sizes() }}
+    <div id="backButton">
+      <a class="button b_back" {{ ui.to('game/observe') }}>Matchs en cours</a>
+      <a class="button b_play" href="#" data-action="skip" {{ ui.tip("Affiche le prochain coup sans attendre. Laissez d'abord les animations se terminer !") }}>Coup suivant</a>
+    </div>
+    <table>
+      <tr>
+        <td class="chat">
+          <div class="av2">{{ ui.avatar(players[1], 1) }}</div>
+          <div class="av1">{{ ui.avatar(players[2]) }}</div>
+          <div id="infosContainer"><div id="infos"><p class="help">Chargement de la partie...</p></div></div>
+          <div class="clear"></div>
+          <div class="users">
+            <div class="field1"><div id="p1color"></div><span class="name">{{ ui.user(players[2]) }}</span>{{ ui.experience(experiences[2]) }}</div>
+            <div class="field2"><div id="p2color"></div><span class="name">{{ ui.user(players[1]) }}</span>{{ ui.experience(experiences[1]) }}</div>
+          </div>
+          <div class="clear"></div>
+          <div class="chrono">
+            <div class="field1"><em>--</em></div>
+            <div class="field2"><em>--</em></div>
+          </div>
+          <div class="clear"></div>
+          <div id="historyContainer"><div id="history"></div></div>
+        </td>
+        <td id="gameZone"></td>
+      </tr>
+    </table>
+
+    <template data-name="infos"><div id="infos"></div></template>
+    <template data-name="client"><div class="gameClient"></div></template>
+    <template data-name="over">
+      <a class="button b_back" {{ ui.to('game/observe') }}>Matchs en cours</a>
+      <a class="button b_play" {{ ui.to('party/' ~ duel.id ~ '/watch') }}>Revoir la partie</a>
+    </template>
+  </duel-recording>
+{% endblock %}

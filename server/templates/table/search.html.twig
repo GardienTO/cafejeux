@@ -1,0 +1,13 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}<back ignore="1"></back>{% endblock %}
+
+{% block main %}
+  {{ include('table/tabs.html.twig', { tab: 'group' }) }}
+  {{ include('table/search_form.html.twig') }}
+  {% if tables %}
+    {{ include('table/rows.html.twig', { from: 'group' }) }}
+  {% elseif name %}
+    <p class="nack">Aucune table ne porte ce nom.</p>
+  {% endif %}
+{% endblock %}

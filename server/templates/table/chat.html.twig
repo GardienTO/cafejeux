@@ -1,0 +1,43 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'chat' %}
+
+{# js/live/ remplit les messages et la salle. #}
+{% block attributes %} chat="{{ table.chatRoom }}"{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Bavardages autour</strong> d'un café</h2>
+  <div class="groupChat">
+    <table>
+      <tr>
+        <td class="content">
+          <div id="history"></div>
+          {{ include('chat/input.html.twig') }}
+        </td>
+        <td class="users">
+          <div class="gtable" id="chat_rooms">
+            {% set variables = {
+              gid: table.id,
+              me: player.number,
+              raw: table.room,
+              date: server_time(),
+              chat: table.chatRoom,
+              avatarurl: 'avatar',
+              maxusers: table.memberCount,
+              seed: table.seed,
+            } %}
+            <stage-player name="rooms" animation="rooms" variables="{{ variables|url_encode }}"></stage-player>
+          </div>
+          {% if is_owner %}<a class="button b_group" {{ ui.to('group/' ~ table.id ~ '/editRoom') }}>Déplacer les meubles</a>{% endif %}
+        </td>
+      </tr>
+    </table>
+    <div class="row">
+      <div class="inputCheck">
+        <input type="checkbox" id="chat_watch" onchange="js.XmlHttp.act('group/{{ table.id }}/watchChat?v='+this.checked,this);"{% if member.watchesChat %} checked="checked"{% endif %}/>
+        <label for="chat_watch">Me prévenir en cas de nouveaux messages sur ce chat</label>
+      </div>
+    </div>
+    <div class="clear"></div>
+  </div>
+{% endblock %}

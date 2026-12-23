@@ -1,0 +1,150 @@
+{# Infobulle ; `text` est du texte simple. #}
+{% macro tip(text) %}
+onmouseover="mt.js.Tip.show(this,'{{ text|e('html')|e('js') }}',null)" onmouseout="mt.js.Tip.hide()"
+{%- endmacro %}
+
+{# Infobulle en HTML. #}
+{% macro htmlTip(html, class = null) %}
+onmouseover="mt.js.Tip.show(this,'{{ html|e('js') }}',{{ class is null ? 'null' : "'" ~ class ~ "'" }})" onmouseout="mt.js.Tip.hide()"
+{%- endmacro %}
+
+{# Lien vers un autre fragment. #}
+{% macro to(path) %}
+href="#{{ path }}" onclick="js.XmlHttp.get('{{ path|e('js') }}',this); return false;"
+{%- endmacro %}
+
+{# Lien qui change quelque chose. Un lien vers un fragment ne le doit pas : n'importe quel site pourrait l'ouvrir. #}
+{% macro does(path) %}
+href="#" onclick="js.XmlHttp.act('{{ path|e('js') }}',this); return false;"
+{%- endmacro %}
+
+{# Le même après une question. #}
+{% macro doesAfter(question, path) %}
+href="#" onclick="if( confirm('{{ question|e('js') }}') ) js.XmlHttp.act('{{ path|e('js') }}',this); event.stopPropagation(); return false;"
+{%- endmacro %}
+
+{# Élément, comme une ligne de tableau, qui mène à un autre fragment. #}
+{% macro opens(path) %}
+onclick="js.XmlHttp.get('{{ path|e('js') }}',this);"
+{%- endmacro %}
+
+{% macro posts(path) %}
+onsubmit="js.XmlHttp.post('{{ path|e('js') }}',this); return false;"
+{%- endmacro %}
+
+{# Connexion avec Eternaltwin : le formulaire est dans layout.html.twig. #}
+{% macro signsIn() %}
+href="#" onclick="document.getElementById('signIn').submit(); return false;"
+{%- endmacro %}
+
+{% macro entrance() %}
+<a class="largeButton bl_register" {{ _self.signsIn() }}>Se connecter<em>avec votre compte Eternaltwin</em></a>
+{% endmacro %}
+
+{% macro avatar(player, direction = 0) %}
+<div class="avatar">
+  {% if player.avatar is not null %}
+    {% set variables = { gfx: player.avatar.gfx, avatarurl: 'avatar', dir: direction } %}
+    <stage-player animation="viewer" variables="{{ variables|url_encode }}"></stage-player>
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro user(player, status = false) %}
+<span class="user" id="u_{{ unique_id() }}" onmouseover="js.XmlHttp.userTip(this,'{{ player.number }}','')" onmouseout="js.XmlHttp.hideUserTip(this)">
+  {%- if status %}{{ _self.status(player) }} {% endif -%}
+  <a {{ _self.to('user/' ~ player.number) }}>{{ player.displayName }}</a></span>
+{%- endmacro %}
+
+{% macro status(player) %}
+<img alt="" src="img/icons/small_{{ player.isOnline ? 'online' : 'offline' }}.gif"/>
+{%- endmacro %}
+
+{% macro date(time) %}
+<span title="{{ time|full_date }}">{{ time|short_date }}</span>
+{%- endmacro %}
+
+{% macro caps(amount) %}
+<span class="tokens" {{ _self.tip('Vous pouvez utiliser vos caps dans la boutique.') }}>{{ amount }}<img alt="caps" src="img/icons/small_cap.gif"/></span>
+{%- endmacro %}
+
+{% macro freeSugar(amount, text = 'Les sucres blancs sont reçus gratuitement chaque jour.') %}
+<span class="tokens" {{ _self.tip(text) }}>{{ amount }}<img alt="sucre(s)" src="img/icons/small_free.gif"/></span>
+{%- endmacro %}
+
+{% macro sugar(amount) %}
+<span class="tokens" {{ _self.tip("Les sucres roux sont conservés jusqu'à leur utilisation.") }}>{{ amount }}<img alt="sucre(s)" src="img/icons/small_bought.gif"/></span>
+{%- endmacro %}
+
+{# `width` : largeur de la barre pleine, en pixels. #}
+{% macro experience(experience, class = '', width = 100) %}
+<div class="xpBar{{ class ? ' ' ~ class }}" {{ _self.htmlTip("Niveau d'expérience : " ~ experience.level ~ " <p><em>Cette valeur révèle le niveau d'expertise sur ce jeu.</em></p>") }}><div>{{ experience.level }}</div><img alt="" src="img/design/xpBar_fill.gif" style="width : {{ (experience.progress * width)|round }}px"/></div>
+{%- endmacro %}
+
+{% macro gameName(game) %}
+<img class="gameIcon" alt="" src="games/icon/{{ game.slug }}.gif"/>&nbsp;{{ game.name }}
+{%- endmacro %}
+
+{% macro rank(rank) %}{{ rank }}<sup>{{ rank == 1 ? 'er' : 'ème' }}</sup>{% endmacro %}
+
+{# `path` : adresse sans le numéro de page. #}
+{% macro pages(path, page, count) %}
+{% if count > 1 %}
+  <div class="pagination">
+    <div class="prev">{% if page > 1 %}<a {{ _self.to(path ~ (page - 1)) }}>Précédent</a>{% else %}<div></div>{% endif %}</div>
+    <div class="next">{% if page < count %}<a {{ _self.to(path ~ (page + 1)) }}>Suivant</a>{% else %}<div></div>{% endif %}</div>
+    <div class="count">Page {{ page }} / {{ count }}</div>
+  </div>
+{% endif %}
+{% endmacro %}
+
+{% macro field(name, label, value = '', type = 'text', length = null) %}
+<div class="row">
+  <div class="label"><label for="{{ name }}">{{ label }} :</label></div>
+  <div class="input"><input class="field" type="{{ type }}" name="{{ name }}" id="{{ name }}" value="{{ value }}"{% if length %} maxlength="{{ length }}"{% endif %}/></div>
+  <div class="clear"></div>
+</div>
+{% endmacro %}
+
+{% macro submit(label) %}
+<div class="row">
+  <input class="button" name="submit" type="submit" value="{{ label }}"/>
+  <div class="clear"></div>
+</div>
+{% endmacro %}
+
+{# Boutons de js/duel/wide.js et js/duel/full-screen.js. La feuille de style cache l'un des textes de chacun. #}
+{% macro sizes() %}
+<div class="sizes">
+  <a class="button wider" href="#" data-action="wide" {{ _self.tip('Le jeu est un peu plus grand et les messages prennent moins de place. Les prochaines parties garderont cette taille.') }}><span class="enter">Agrandir</span><span class="leave">Taille normale</span></a>
+  <a class="button b_ad fullScreen" href="#" data-action="fullScreen" {{ _self.tip("Le jeu prend tout l'écran. La touche Échap lui rend sa taille.") }}><span class="enter">Plein écran</span><span class="leave">Réduire</span></a>
+</div>
+{% endmacro %}
+
+{# Zone de texte avec les boutons des codes de core/text.mjs ; `inks` : encres du joueur. #}
+{% macro editor(name, value = '', inks = null) %}
+<div class="formatButtons">
+  <a class="button fb_bold" onclick="js.App.forumInsert('{{ name }}','*','*');" {{ _self.htmlTip('Mettre en <b>gras</b> le texte sélectionné') }}>G</a>
+  <a class="button fb_italic" onclick="js.App.forumInsert('{{ name }}','//','//');" {{ _self.htmlTip('Mettre en <i>italique</i> le texte sélectionné') }}>I</a>
+  <a class="button" onclick="js.App.forumInsert('{{ name }}','[cite]','[/cite]');" {{ _self.tip('Insérer une citation') }}>Cite</a>
+  <a class="button" onclick="js.App.forumUrl('{{ name }}','Entrez l\'adresse de la page.','Entrez le texte de votre lien.');" {{ _self.tip('Insérer un lien') }}>Lien</a>
+  <div class="clear"></div>
+</div>
+{% if inks is not null %}
+  <div class="smileyList">
+    <div class="iconColors">
+      {% for ink in inks %}
+        <a href="#" class="color_{{ ink }}" onclick="js.App.forumInsert('{{ name }}','#{{ ink }}#','##'); return false;" {{ _self.tip('Appliquer cette encre au texte sélectionné') }}>{{ ink }}</a>
+      {% endfor %}
+      <div class="clear"></div>
+    </div>
+    {% for code, picture in smileys() %}
+      <a href="#" onclick="js.App.forumInsert('{{ name }}','{{ code|e('js') }}',''); return false;" {{ _self.tip('Insérer : ' ~ code) }}><img alt="{{ code }}" src="img/smiley/icon_{{ picture }}.gif"/></a>
+    {% endfor %}
+  </div>
+{% endif %}
+<div class="row rowFlex">
+  <div class="input"><textarea class="big" name="{{ name }}" id="{{ name }}">{{ value }}</textarea></div>
+  <div class="clear"></div>
+</div>
+{% endmacro %}

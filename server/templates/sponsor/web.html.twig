@@ -1,0 +1,21 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="sponsor">
+    <h1><strong>faites connaître</strong> caféjeux</h1>
+    <a class="button b_back" {{ ui.to('user/sponsor') }}>Retour au parrainage</a>
+    <h2><strong>La zone</strong> des webmasters</h2>
+    <p>
+      Insérez le code <em>HTML</em> ci-dessous dans les pages de votre site internet, là où vous souhaitez afficher
+      l'image.
+    </p>
+    <p>
+      Les personnes qui cliqueront sur cette image puis s'inscriront à CaféJeux seront automatiquement parrainées par
+      vous.
+    </p>
+    {% set code %}<a href="{{ address }}"><img src="{{ site }}/img/artworks/cafejeux80.gif" alt="CaféJeux"></a>{% endset %}
+    <pre>{{ code|e }}</pre>
+    <p><img alt="CaféJeux" src="img/artworks/cafejeux80.gif"/></p>
+  </div>
+{% endblock %}

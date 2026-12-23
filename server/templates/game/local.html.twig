@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  {{ include('colors.html.twig') }}
+  <meta name="viewport" content="width=device-width">
+  <title>{{ game.name }} - CaféJeux</title>
+  <link rel="icon" href="/img/favicon.ico">
+  <link rel="stylesheet" href="/css/local.css">
+</head>
+<body>
+  <h1>{{ game.name }}</h1>
+  <div id="colors"><span id="player_1" class="turn"></span> <span id="player_2"></span></div>
+  <div id="game"><p id="loading">Chargement du jeu…</p></div>
+  <div id="infos"></div>
+  <div id="tools">
+    <button type="button" id="toggleSize">Agrandir</button>
+    <button type="button" id="fullScreen"><span class="enter">Plein écran</span><span class="leave">Réduire</span></button>
+    <button type="button" id="toggleSound"></button>
+    <button type="button" id="restart">Nouvelle partie</button>
+  </div>
+  <div id="messages" aria-live="polite"></div>
+  <script type="application/json" id="config">{{ config|raw }}</script>
+  <script type="module" src="/js/play/local-game.js"></script>
+</body>
+</html>

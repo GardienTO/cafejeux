@@ -1,0 +1,25 @@
+{% import 'macros.html.twig' as ui %}
+<h2><strong>Les</strong> sucres</h2>
+<h3>Sucres blancs</h3>
+<img class="art" alt="" src="img/icons/large_freeToken.gif"/>
+<p>
+  Chaque jour, vous recevez <strong>{{ setting('white_sugars') }} sucre(s) BLANC(S)</strong> gratuitement&nbsp;!
+  Les sucres blancs vous permettent de jouer à tous les jeux du Café.
+  Toutefois, si vous ne les utilisez pas, ils seront perdus dès le lendemain.
+</p>
+<h3>Sucres roux</h3>
+<img class="art" alt="" src="img/icons/large_token.gif"/>
+<p>
+  Vous pouvez obtenir des <strong>sucres ROUX</strong> supplémentaires depuis la section
+  <a {{ ui.to('bank') }}>+ de Sucres</a>. Ces sucres vous permettent de :
+</p>
+<ul>
+  <li>jouer à tous les jeux du Café.</li>
+  <li>créer votre propre table de jeu.</li>
+  <li>passer des annonces pour vos tables.</li>
+  <li>offrir des sucres à d'autres joueurs.</li>
+  <li>
+    <strong>Important :</strong> Les sucres roux peuvent être utilisés quand vous le désirez, ils
+    ne seront pas perdus le lendemain !
+  </li>
+</ul>

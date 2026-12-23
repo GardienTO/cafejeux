@@ -1,0 +1,81 @@
+body {
+	margin: 0 auto;
+	padding: 16px;
+	color: #fff;
+	background-color: #2b2230;
+	font-family: sans-serif;
+	text-align: center;
+}
+
+#game {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+	margin: 20px 0;
+}
+
+game-client {
+	display: block;
+	width: 300px;
+	height: 300px;
+	background-color: #000;
+}
+
+.large game-client {
+	width: 600px;
+	height: 600px;
+}
+
+/* Voir /js/duel/full-screen.js */
+#fullScreen .leave,
+.largeGame #fullScreen .enter,
+.largeGame :is(h1, #toggleSize) {
+	display: none;
+}
+
+.largeGame #fullScreen .leave {
+	display: inline;
+}
+
+.largeGame #game {
+	margin: 12px 0;
+}
+
+.largeGame #game game-client {
+	width: min(50vw - 28px, 100dvh - 180px, max(500px, 62dvh - 20px));
+	height: min(50vw - 28px, 100dvh - 180px, max(500px, 62dvh - 20px));
+}
+
+@media (max-aspect-ratio: 1/1) {
+	.largeGame #game game-client {
+		width: min(100vw - 32px, 50dvh - 90px);
+		height: min(100vw - 32px, 50dvh - 90px);
+	}
+}
+
+game-client canvas {
+	display: block;
+	outline: none;
+	touch-action: none;
+}
+
+#player_1,
+#player_2,
+.score0,
+.score1 {
+	display: inline-block;
+	min-width: 120px;
+}
+
+#player_1,
+#player_2 {
+	padding: 4px;
+	border: 1px solid transparent;
+	font-weight: bold;
+}
+
+#player_1.turn,
+#player_2.turn {
+	border-color: #fff;
+}

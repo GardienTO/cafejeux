@@ -1,0 +1,24 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}
+<back>help?section={{ section }}</back>
+<menu id="helpMenu" selected="{{ section }}"></menu>
+<scrolltop></scrolltop>
+{% endblock %}
+
+{% block target %}help{% endblock %}
+
+{% block part %}
+  {% if game is null %}
+    {{ include("help/section/#{section}.html.twig") }}
+  {% else %}
+    <h2>{{ game.name }}</h2>
+    <div class="gamePic"><img alt="" src="games/img/{{ game.slug }}.gif"/></div>
+    <p>
+      <strong>Niveau du jeu :</strong>
+      {{ { easy: 'Facile', medium: 'Moyen', hard: 'Difficile' }[game.difficulty] }}
+    </p>
+    {{ include("help/#{game.slug}.html.twig") }}
+    <div class="clear"></div>
+  {% endif %}
+{% endblock %}

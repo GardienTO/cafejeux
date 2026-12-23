@@ -1,0 +1,39 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/players' %}
+{% set path = 'admin/players?q=' ~ text|url_encode ~ ';filter=' ~ filter ~ ';sort=' ~ sort ~ ';page=' %}
+
+{% block back %}<back>{{ path ~ page }}</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  <form {{ ui.posts('admin/players') }}>
+    {{ ui.field('q', 'Nom, numéro ou identifiant', text, 'text', 64) }}
+    {{ form.select('filter', 'Montrer', filters, filter) }}
+    {{ form.select('sort', 'Trier par', sorts, sort) }}
+    {{ ui.submit('Chercher') }}
+  </form>
+  <p class="help">{{ count }} joueur(s)</p>
+  {% if players %}
+    <table class="table tableClick wide">
+      <tr><th>N°</th><th>Nom</th><th>Sucres roux</th><th>Caps</th><th>Inscription</th><th>Dernière visite</th></tr>
+      {% for player in players %}
+        <tr {{ ui.opens('admin/players/' ~ player.number) }}{% if player.isBanned %} class="loss"{% endif %}>
+          <td>{{ player.number }}</td>
+          <td>
+            {{ ui.status(player) }} {{ player.displayName }}
+            {%- if is_moderator(player) %} <img alt="modérateur" src="img/icons/small_admin.gif"/>{% endif %}
+            {%- if player.isMuted %} <img alt="privé de parole" src="img/icons/small_lock.gif"/>{% endif %}
+          </td>
+          <td>{{ player.boughtSugar }}</td>
+          <td>{{ player.caps }}</td>
+          <td>{{ player.createdAt|short_date }}</td>
+          <td>{% if player.seenAt %}{{ ui.date(player.seenAt) }}{% else %}&#160;{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </table>
+    {{ ui.pages(path, page, pages) }}
+  {% else %}
+    <p>Aucun joueur ne correspond.</p>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% import 'macros.html.twig' as ui %}
+<tip class="contacts" id="{{ reference }}" placeRef="1"><![CDATA[
+  {% if field %}<div class="title">Mes amis</div>{% endif %}
+  <ul>
+    {% for friend in friends %}
+      {% if field %}
+        <li onclick="document.getElementById('{{ field|e('js') }}').value = '{{ friend.displayName|e('js') }}'; mt.js.Tip.hide();">{{ ui.status(friend) }} {{ friend.displayName }}</li>
+      {% else %}
+        <li id="contacts_u_{{ friend.number }}" onclick="js.XmlHttp.get('user/{{ friend.number }}',this) ; mt.js.Tip.hide();">
+          <a class="delete" onclick="js.XmlHttp.act('user/{{ friend.number }}/remContact',this) ; document.getElementById('contacts_u_{{ friend.number }}').style.display='none'; event.stopPropagation();"><img alt="" src="img/icons/small_act_delete2.gif" title="Retirer de mes amis"/></a>
+          <a onclick="js.XmlHttp.get('pvmsg/new?to={{ friend.displayName|url_encode }}',this) ; mt.js.Tip.hide(); event.stopPropagation();"><img alt="" src="img/icons/small_act_send.gif" title="Envoyer un message privé à {{ friend.displayName }}"/></a>
+          {{ ui.status(friend) }} {{ friend.displayName }}
+        </li>
+      {% endif %}
+    {% else %}
+      <li><em>Votre liste d'amis est vide.</em></li>
+    {% endfor %}
+    {% if not field %}<li class="action" onclick="js.XmlHttp.get('user/search',this) ; mt.js.Tip.hide();">Rechercher</li>{% endif %}
+    <li class="action" onclick="mt.js.Tip.hide()">{{ field ? 'Annuler' : 'Fermer' }}</li>
+  </ul>
+]]></tip>

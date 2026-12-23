@@ -1,0 +1,39 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}<back>pvmsg?page={{ page }}</back>{% endblock %}
+
+{% block target %}msgList{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  {% if messages %}
+    <form id="msgListForm">
+      <table class="table tableClick" id="msgMenu">
+        <tr><th colspan="2">De</th><th>Sujet</th><th>Date</th><th>&#160;</th></tr>
+        {% for message in messages %}
+          {% set open = ui.opens('pvmsg/' ~ message.id ~ '?page=' ~ page) %}
+          <tr menuid="msg.{{ message.id }}">
+            <td class="icon" id="msg.{{ message.id }}.icon" {{ open }}>
+              <img alt="" src="img/icons/small_{{ message.isRead ? 'button_gray' : 'mail' }}.gif"/>
+            </td>
+            <td class="from" {{ open }}>{% if message.authorId is null %}<em>CaféJeux</em>{% else %}{{ authors[message.authorId].displayName }}{% endif %}</td>
+            <td class="subject" {{ open }}>{{ message.subject }}</td>
+            <td class="date" {{ open }}>{{ ui.date(message.sentAt) }}</td>
+            <td class="actions">
+              {% if message.authorId is null %}
+                <img alt="" src="img/icons/small_nomail.gif" {{ ui.tip('Vous ne pouvez pas répondre à ce message.') }}/>
+              {% elseif message.isAnswered %}
+                <img alt="" src="img/icons/small_act_yes.gif" {{ ui.tip('Vous avez répondu à ce message.') }}/>
+              {% endif %}
+              <input name="msgid" type="checkbox" id="msgcheck_{{ message.id }}" value="{{ message.id }}"/>
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    </form>
+    <a class="button b_delete" href="#" onclick="js.App.pvmsgDelete('Êtes-vous sûr de vouloir supprimer les messages cochés ?','pvmsg/mDelete?page={{ page }}'); return false;" {{ ui.tip('Cliquez ici pour supprimer tous les messages cochés.') }}>Suppr.</a>
+    {{ ui.pages('pvmsg/list?page=', page, pages) }}
+  {% else %}
+    <p>Vous n'avez aucun message.</p>
+  {% endif %}
+{% endblock %}

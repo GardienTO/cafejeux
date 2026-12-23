@@ -1,0 +1,44 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Nouveautés</strong> du café</h1>
+  <div class="tableHeader"></div>
+  {% for article in articles %}
+    <div class="news recentNews">
+      <div class="icon"><img alt="" src="img/news/{{ article.picture }}.gif"/></div>
+      <div class="box">
+        <div class="title">{{ article.title }}</div>
+        <div class="content">
+          {{ article.content|formatted }}
+          <p><em>{{ article.publishedAt|short_date }}</em></p>
+        </div>
+      </div>
+    </div>
+    <div class="clear"></div>
+  {% endfor %}
+  <div class="news{{ articles|length ? '' : ' recentNews' }}">
+    <div class="icon"><img alt="" src="img/news/bonus.gif"/></div>
+    <div class="box">
+      <div class="title">Le Café Jeux rouvre ses portes !</div>
+      <div class="content">
+        <p>
+          Les travaux sont terminés : le comptoir est lustré, les tables sont dressées et la machine à café fume de
+          nouveau. Tout ce qui faisait le Café est de retour.
+        </p>
+        <ul>
+          <li><a {{ ui.to('game') }}>Le bar</a>, avec ses dix jeux à deux et ses <a {{ ui.to('game/rankings') }}>classements</a> ;</li>
+          <li><a {{ ui.to('group/my') }}>les tables</a>, leur chat, leur forum et leurs meubles à placer ;</li>
+          <li><a {{ ui.to('defy/choosePlayer') }}>les matchs amicaux</a> entre amis ;</li>
+          <li><a {{ ui.to('shop') }}>la boutique</a>, où dépenser les caps de vos victoires ;</li>
+          <li><a {{ ui.to('forum') }}>les forums</a> et <a {{ ui.to('pvmsg') }}>la messagerie</a>.</li>
+        </ul>
+        <p>
+          Nouveauté : tout est gratuit. Le patron offre <a {{ ui.to('bank') }}>sa tournée de sucres roux</a> chaque jour.
+        </p>
+        <p><em>Bonnes parties à toutes et à tous !</em></p>
+      </div>
+    </div>
+  </div>
+  <div class="clear"></div>
+{% endblock %}

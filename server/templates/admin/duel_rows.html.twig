@@ -1,0 +1,19 @@
+{% import 'macros.html.twig' as ui %}
+{% import 'admin/macros.html.twig' as form %}
+<table class="table wide">
+  <tr><th>Jeu</th><th>Joueurs</th><th>Fin</th><th>Date</th><th>&#160;</th></tr>
+  {% for duel in duels %}
+    <tr>
+      <td>{% for game in games|filter(game => game.id == duel.gameId) %}{{ ui.gameName(game) }}{% endfor %}</td>
+      <td>
+        {% for seat in 1..2 %}
+          {{ form.player(players[duel.players[seat]] ?? null) }}{% if duel.outcome.winner == seat %} <img alt="gagne" src="img/icons/small_win.gif"/>{% endif %}
+          {%- if seat == 1 %} <img alt="contre" src="img/icons/small_fight.gif"/> {% endif %}
+        {% endfor %}
+      </td>
+      <td>{{ { finished: 'Normale', left: 'Abandon', timeout: 'Temps écoulé', cancelled: 'Annulée', disputed: 'Contestée' }[duel.outcome.reason] }}</td>
+      <td>{{ ui.date(duel.endedAt) }}</td>
+      <td><a {{ ui.to('party/' ~ duel.id ~ '/watch') }}>Revoir</a></td>
+    </tr>
+  {% endfor %}
+</table>

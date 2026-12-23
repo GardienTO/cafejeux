@@ -1,0 +1,75 @@
+{# Barre du haut et menu. La première page rend les mêmes blocs : voir layout.html.twig. #}
+<back clear="1"></back>
+{% if player is not null %}
+<user money="{{ purse.boughtSugar }}" freeMoney="{{ purse.freeSugar }}" prizeToken="{{ purse.caps }}"></user>
+<blacklist set="{{ blocked|join(';') }}"></blacklist>
+{% endif %}
+<fill id="headBar"><![CDATA[{% block headBar %}
+  {% if player is not null %}Bonjour <strong>{{ player.displayName }}</strong> !{% endif %}
+{% endblock %}]]></fill>
+<fill id="siteSound"><![CDATA[{% block siteSound %}
+  {% import 'macros.html.twig' as ui %}
+  {% if player is not null %}
+    {% set state = player.soundEnabled ? 'on' : 'off' %}
+    {% set tip %}<p>{{ player.soundEnabled ? 'Le son est activé' : 'Le son est désactivé' }}.</p> <em>CaféJeux n'utilise que quelques sons pour vous signaler un événement important sur le site (à votre tour de jouer, défi, etc.).</em>{% endset %}
+    <a class="{{ state }}" {{ ui.does('user/sound?v=' ~ (player.soundEnabled ? 0 : 1)) }} {{ ui.htmlTip(tip) }}>{{ state }}</a>
+  {% endif %}
+{% endblock %}]]></fill>
+<fill id="drinkContainer"><![CDATA[{% block drinkContainer %}
+  {% import 'macros.html.twig' as ui %}
+  {% if drink is not null %}
+    {% if drink.isCold %}<div class="coldCup"></div>{% endif %}
+    {% set tip %}<img src="img/drinks/{{ drink.image }}"/> {{ drink.description }}{% endset %}
+    <div class="drink {{ drink.css }}" id="drink" {{ ui.htmlTip(tip, 'normalTip drinkTip') }}></div>
+  {% endif %}
+{% endblock %}]]></fill>
+<fill id="defyContainer"><![CDATA[{% block defyContainer %}
+  {% import 'macros.html.twig' as ui %}
+  {% if player is not null %}
+    <div id="defy">
+      <a {{ ui.to('defy') }} {{ ui.tip('Personne ne vous propose de match amical pour le moment...') }}><img alt="" src="img/design/pixel.gif"/></a>
+    </div>
+  {% endif %}
+{% endblock %}]]></fill>
+<fill id="menu"><![CDATA[{% block menu %}
+  {% import 'macros.html.twig' as ui %}
+  {% if player is null %}
+    <div class="buttonPack">
+      <a class="iconButton ib_try" {{ ui.to('static/present') }}>Découvrir</a>
+      <a class="iconButton ib_subscribe" {{ ui.signsIn() }}>Connexion</a>
+    </div>
+  {% else %}
+    <div id="menuBtnBar"><a class="iconButton ib_play" {{ ui.to('game') }}>Jouer au Bar</a></div>
+    <div class="hidden" id="menuBtnPlaying"></div>
+    <div class="buttonPack">
+      <a class="iconButton ib_ranking" {{ ui.to('game/rankings') }}>Classement</a>
+      <a class="iconButton ib_mail" id="menu_pvmsg" {{ ui.to('pvmsg') }}>
+        {%- if unread %}<img alt="" src="img/icons/anim_mail_loop.gif"/> <span class="count">{{ unread }}</span> {% endif %}Messages</a>
+      <a class="iconButton ib_shop" {{ ui.to('shop') }}>Boutique</a>
+      <a class="iconButton ib_bank" {{ ui.to('bank') }}>+ de Sucres</a>
+    </div>
+    <div class="clear separator"></div>
+    <ul class="topLevel">
+      <li><a {{ ui.to('group/my') }}>Tables de jeu</a>
+        {% if tables %}
+          <ul class="groups">
+            {% for table in tables %}
+              <li>
+                <a class="chat" {{ ui.to('group/' ~ table.id ~ '?go=chat') }} onmouseover="js.App.chatTip(this,'{{ table.chatRoom }}');" onmouseout="mt.js.Tip.hide();"><img alt="" src="img/icons/small_say.gif"/></a>
+                <a {{ ui.to('group/' ~ table.id) }}>{{ table.name }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </li>
+      <li><a {{ ui.to('news') }}>Nouveautés</a></li>
+      <li><a {{ ui.to('forum') }}>Forums</a></li>
+      <li><a {{ ui.to('user/' ~ player.number) }}>Ma page</a></li>
+      <li><a {{ ui.to('user/sponsor') }}>Parrainage</a></li>
+      {% if is_staff %}<li><a class="admin" {{ ui.to('admin') }}>Administration{% if reports %} ({{ reports }}){% endif %}</a></li>{% endif %}
+      <li class="separator"></li>
+      <li><a {{ ui.to('help') }}><img alt="" src="img/icons/small_help.gif"/> Aide</a></li>
+      <li><a class="logout" {{ ui.does('user/logout') }}>Se déconnecter</a></li>
+    </ul>
+  {% endif %}
+{% endblock %}]]></fill>

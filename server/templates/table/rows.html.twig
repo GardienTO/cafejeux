@@ -1,0 +1,18 @@
+{# `from` : adresse de retour. #}
+{% import 'macros.html.twig' as ui %}
+<div class="tableHeader"></div>
+<table class="table tableClick groupList">
+  <tr><th>&#160;</th><th>Table</th><th>Créateur</th><th>Membres</th><th>Création</th><th>&#160;</th></tr>
+  {% for table in tables %}
+    <tr {{ ui.opens('group/' ~ table.id ~ '?from=' ~ from|url_encode) }}>
+      <td class="logo">{{ include('table/logo.html.twig') }}</td>
+      <td class="name">{{ table.name }}</td>
+      <td>{{ ui.user(owners[table.ownerId]) }}</td>
+      <td>{{ table.memberCount }}</td>
+      <td class="date">{{ ui.date(table.createdAt) }}</td>
+      <td class="autoAccept">
+        {% if table.acceptsEverybody %}<img alt="" src="img/icons/small_r_ConfirmMember.gif" {{ ui.htmlTip('Cette table <strong>accepte tous les nouveaux membres</strong> automatiquement.') }}/>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+</table>

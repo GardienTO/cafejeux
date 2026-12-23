@@ -1,0 +1,24 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  {{ include('table/tabs.html.twig', { tab: 'group' }) }}
+  {{ include('table/search_form.html.twig', { name: '' }) }}
+  <h2><strong>Ces tables</strong> recrutent</h2>
+  {% for table in tables %}
+    <div class="groupAd{{ table.logo ? ' groupAdLogo' }}" {{ ui.opens('group/' ~ table.id ~ '?from=group') }}>
+      {% if table.logo %}<div class="logo"><img alt="" src="{{ table.logo }}"/></div>{% endif %}
+      <div class="title">{{ table.name }}</div>
+      <div class="content">{{ table.advert }}</div>
+      <div class="members">
+        {{ table.memberCount }} membre{{ table.memberCount > 1 ? 's' }}
+        {% if table.isFull %}<img alt="" src="img/icons/small_table_full.gif" {{ ui.tip("Cette table n'a plus de place disponible pour l'instant !") }}/>{% endif %}
+      </div>
+      <div class="clear"></div>
+    </div>
+  {% else %}
+    <p><em>Aucune table n'a posté d'annonce ces derniers jours.</em></p>
+  {% endfor %}
+  <div class="clear"></div>
+  <a class="button b_group" {{ ui.to('group/list') }}>Toutes les tables</a>
+{% endblock %}

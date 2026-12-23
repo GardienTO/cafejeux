@@ -1,0 +1,26 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <h1><strong>Les forums</strong> CaféJeux</h1>
+    <div class="dyk">
+      Les forums sont un espace de discussion publique. Merci de respecter les règles d'usage :
+      <ul>
+        <li>restez poli et courtois.</li>
+        <li>exprimez-vous clairement (respectez cette bonne vieille orthographe <img alt=":'(" src="img/smiley/icon_cry.gif"/>).</li>
+      </ul>
+    </div>
+    <div class="themes">
+      {% for forum in forums %}
+        <dl class="readed_{{ forum.id in unread ? 'false' : 'true' }}" {{ ui.opens('forum/' ~ forum.id) }}>
+          <dt><img alt="" src="img/icons/{{ forum.icon }}"/></dt>
+          <dd><div class="title">{{ forum.title }}</div>{{ forum.description }}</dd>
+        </dl>
+      {% endfor %}
+    </div>
+    <a class="button b_search" {{ ui.to('forum/search') }}>Rechercher</a>
+    <a class="button b_bookmark" {{ ui.to('forum/bookmarks') }}>Favoris</a>
+    <a class="button b_view" {{ ui.does('forum/readAll') }}>Marquer tout comme lu</a>
+  </div>
+{% endblock %}

@@ -1,0 +1,89 @@
+/** Ce que la connexion en direct lit et change dans la page. Les tests le remplacent. */
+import { playSound } from '../sound.js';
+import { Refresh } from './refresh.js';
+
+const byId = id => document.getElementById(id);
+
+export function createPage(js) {
+	let quietIcon = '';
+	const refresh = new Refresh({ document, storage: sessionStorage, reload: () => location.reload() });
+
+	return {
+		playSound,
+		isHidden: () => document.hidden,
+		isLoading: () => js.XmlHttp.lock !== null,
+		reload: () => js.App.reboot(),
+		refresh: version => refresh.update(version),
+
+		currentGame: () => document.querySelector('duel-table')?.currentGame ?? null,
+
+		addLine(html, isOld = false) {
+			const history = byId('history');
+			if (history === null) {
+				return;
+			}
+			let target = history;
+			if (isOld) {
+				target = history.querySelector('.oldHistory');
+				if (target === null) {
+					target = document.createElement('div');
+					target.className = 'oldHistory';
+					history.prepend(target);
+				}
+			}
+			target.insertAdjacentHTML('beforeend', html);
+			history.scrollTop = history.scrollHeight;
+		},
+
+		showInk(ink) {
+			const color = byId('currentColor');
+			if (color !== null) {
+				color.className = `color_${ink}`;
+			}
+		},
+
+		showSmileys(link, input, room) {
+			const path = `smileyTip?id=${link.id};input=${input};room=${room}`;
+			js.XmlHttp.tipCache(path, `smileytip_${input}_${room}`, link);
+		},
+
+		forgetSmileys: room => js.XmlHttp.rmTipCache(`smileytip_chatInput_${room}`),
+
+		showChallengeIcon(isShown) {
+			const icon = byId('defy');
+			if (icon === null || isShown === icon.hasAttribute('data-received')) {
+				return;
+			}
+			icon.toggleAttribute('data-received', isShown);
+			if (isShown) {
+				quietIcon = icon.innerHTML;
+				js.App.c.fill('defy', 'defy@icon', {});
+			} else {
+				icon.innerHTML = quietIcon;
+			}
+		},
+
+		showNotice(html) {
+			const notice = byId('notice');
+			notice.className = html === null ? 'hidden' : '';
+			notice.innerHTML = html ?? '';
+		},
+
+		showFragment: fragment => js.XmlHttp.onData(fragment),
+
+		/** La place dans la file d'attente est au-dessus de chaque page, même après un rechargement. */
+		showQueue() {
+			const queue = byId('queue');
+			if (byId('queuePos') === null) {
+				queue.className = '';
+				queue.innerHTML = '<div id="queuePos"></div>';
+			}
+		},
+
+		hideQueue() {
+			const queue = byId('queue');
+			queue.className = 'hidden';
+			queue.innerHTML = '';
+		},
+	};
+}

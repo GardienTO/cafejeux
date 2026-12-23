@@ -1,0 +1,79 @@
+{% extends 'part.html.twig' %}
+
+{% block before %}
+<back>shop?type={{ type }}</back>
+<menu id="shopMenu" selected="{{ type }}"></menu>
+{% endblock %}
+
+{% block target %}shopMain{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="desc">
+    {% if type == 'Sugar' %}
+      <p>
+        Miam, du sucre roux <img alt="" src="img/icons/small_bought.gif" {{ ui.htmlTip('Votre réserve de <strong>sucres roux</strong> est affichée en haut du site.') }}/> !
+        <a class="button b_help" {{ ui.to('help?section=tokens') }}>En savoir plus sur le sucre</a>
+      </p>
+    {% elseif type == 'Color' %}
+      <p>
+        Les encres vous permettent de changer la couleur de votre plume. Vous pourrez ainsi écrire en couleur dans les
+        chats de discussion.
+      </p>
+      <p class="help">
+        Pour choisir une encre après l'avoir achetée, cliquez sur <img alt="" src="img/icons/small_smiley.gif"/> sur le
+        chat d'une table ou d'une partie.
+      </p>
+    {% elseif type == 'Drink' %}
+      <p>
+        La carte du Café vous propose un large choix de boissons chaudes ou froides pour tous les goûts et toutes les
+        humeurs ! La boisson du jour est visible dans votre tasse en haut du site mais aussi et surtout dans le chat des
+        tables où vous êtes inscrit !
+      </p>
+      <p>
+        <em>Note : Si vous achetez une boisson, elle s'affichera immédiatement dans votre tasse. De plus, elle sera
+        également rendue disponible tous les matins.</em>
+      </p>
+    {% elseif type == 'GameOption' %}
+      <p>Certains jeux possèdent des options uniquement déblocables ici.</p>
+    {% elseif type == 'Goodies' %}
+      <img class="art" alt="" src="img/artworks/goodies.gif"/>
+      <p>La boutique d'origine envoyait ces cadeaux exclusifs CaféJeux directement <strong>chez vous</strong> !</p>
+      <p class="help">Ils sont exposés en souvenir : ils ne sont plus fabriqués, et ne peuvent plus être commandés.</p>
+      <div class="clear"></div>
+    {% else %}
+      <img class="art" alt="" src="img/artworks/roomItems.gif"/>
+      <p>
+        Aménagez comme bon vous semble votre table avec des équipements de loisir modernes et des éléments de décoration
+        exclusifs !
+      </p>
+      <p class="help">Plantes, tableaux, accessoires...</p>
+      <div class="clear"></div>
+    {% endif %}
+  </div>
+  {% if type == 'Furniture' %}
+    <div class="warning">
+      NOTE : Tout le monde peut acheter des meubles pour n'importe quelle table de jeu mais seul le
+      <strong>créateur</strong> peut les placer (il a accès à tous les meubles achetés par les membres).
+      Contactez-le pour qu'il pose les vôtres ! <img alt=":)" src="img/smiley/icon_smile.gif"/>
+    </div>
+    <a class="button b_help" {{ ui.to('help?section=furns') }}>Lire l'aide sur les meubles</a>
+  {% endif %}
+  {% for item in items %}
+    <div class="shopItem{{ item.id in owned ? ' bought' }}" {{ ui.opens('shop/' ~ item.id) }}>
+      <img class="pic" alt="" src="{{ item.picture }}"/>
+      {% if item.id not in owned %}<div class="price">{{ ui.caps(item.price) }}</div>{% endif %}
+      <div class="name">{{ item.name }}</div>
+    </div>
+  {% endfor %}
+  {% if type == 'Goodies' %}
+    {% for size in ['S', 'M', 'L', 'XL'] %}
+      <div class="shopItem">
+        <img class="pic" alt="" src="img/artworks/tshirt0.jpg"/>
+        <div class="price">{{ ui.caps(575) }}</div>
+        <div class="name">T-Shirt CaféJeux ({{ size }})</div>
+      </div>
+    {% endfor %}
+  {% endif %}
+  <div class="clear"></div>
+{% endblock %}

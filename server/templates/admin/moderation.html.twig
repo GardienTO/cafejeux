@@ -1,0 +1,75 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin/moderation' %}
+
+{% block back %}<back>admin/moderation</back>{% endblock %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  {% import _self as here %}
+  <h2><strong>Signalements</strong> à traiter</h2>
+  {% for report in reports %}
+    {% set author = players[report.authorId] ?? null %}
+    <div class="message">
+      <div class="head">
+        <strong>{{ here.name(author, staff) }}</strong> ({{ report.context }}), signalé par
+        {{ here.name(players[report.reporterId] ?? null, staff) }}, {{ ui.date(report.sentAt) }}
+      </div>
+      <p>{{ report.content|nl2br }}</p>
+      {{ form.action('admin/moderation/report/' ~ report.id ~ '/close', 'Classer') }}
+      {{ here.mute(author) }}
+    </div>
+  {% else %}
+    <p>Aucun signalement : tout est calme.</p>
+  {% endfor %}
+
+  {% if muted %}
+    <h2><strong>Joueurs</strong> privés de parole</h2>
+    <ul>
+      {% for player in muted %}
+        <li>
+          {{ here.name(player, staff) }}, jusqu'à cette date : {{ player.mutedUntil|short_date }}
+          {{ form.action('admin/moderation/mute/' ~ player.number, 'Rendre la parole', null, 'hours', 0) }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <h2><strong>Derniers</strong> messages des forums</h2>
+  {% for post in posts %}
+    <div class="message">
+      <div class="head"><strong>{{ here.name(players[post.authorId] ?? null, staff) }}</strong>, {{ ui.date(post.postedAt) }}, <a {{ ui.to('forum/thread/' ~ post.threadId) }}>voir le sujet</a></div>
+      <div>{{ post.content|formatted }}</div>
+      {{ form.action('admin/moderation/post/' ~ post.id ~ '/delete', 'Supprimer', 'Supprimer ce message ? Tout le sujet disparaît si c’est le premier.') }}
+      {{ here.mute(players[post.authorId] ?? null) }}
+    </div>
+  {% else %}
+    <p>Personne n'a encore écrit.</p>
+  {% endfor %}
+
+  {% if is_administrator(staff) %}
+    <h2><strong>Derniers</strong> messages des chats</h2>
+    <p class="help">Les chats des tables et des parties ne sont visibles ici que pour les administrateurs.</p>
+    {% for message in messages %}
+      <div class="message">
+        <div class="head"><strong>{{ here.name(players[message.playerId] ?? null, staff) }}</strong>, {{ ui.date(message.sentAt) }}</div>
+        <p>{{ message.content }}</p>
+        {{ form.action('admin/moderation/chat/' ~ message.id ~ '/delete', 'Supprimer') }}
+        {{ here.mute(players[message.playerId] ?? null) }}
+      </div>
+    {% else %}
+      <p>Personne n'a encore écrit.</p>
+    {% endfor %}
+  {% endif %}
+{% endblock %}
+
+{% macro name(player, staff) %}
+{% import 'macros.html.twig' as ui %}
+{% import 'admin/macros.html.twig' as form %}
+{% if player is not null and not is_administrator(staff) %}{{ ui.user(player) }}{% else %}{{ form.player(player) }}{% endif %}
+{% endmacro %}
+
+{% macro mute(player) %}
+{% import 'admin/macros.html.twig' as form %}
+{% if player is not null and not is_moderator(player) %}{{ form.action('admin/moderation/mute/' ~ player.number, 'Priver ' ~ player.displayName ~ ' de parole 24 h', null, 'hours', 24) }}{% endif %}
+{% endmacro %}

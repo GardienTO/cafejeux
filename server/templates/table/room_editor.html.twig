@@ -1,0 +1,53 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'chat' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Déplacer</strong> les meubles</h2>
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/chat') }}>Retour</a>
+  <a class="button b_help" {{ ui.to('help?section=furns') }}>Lire l'aide sur les meubles</a>
+  <div class="groupChat">
+    <table>
+      <tr>
+        <td class="content">
+          <ul class="roomGuide">
+            <li>
+              <h4>Ajouter un meuble</h4>
+              <p>Cliquez sur <b>STOCKS</b>, choisissez le meuble, puis cliquez là où vous voulez le poser.</p>
+              <p class="more">Ceux qui sont déjà posés sur une autre table n'y sont pas.</p>
+            </li>
+            <li>
+              <h4>Déplacer</h4>
+              <p>Cliquez sur un meuble, puis là où vous voulez le poser. <kbd>Espace</kbd> le fait tourner.</p>
+              <p>
+                <strong>Plusieurs à la fois :</strong> partez du sol et tracez un rectangle autour d'eux, puis cliquez
+                sur l'un d'eux. <kbd>Ctrl</kbd> en ajoute ou en enlève, <kbd>Échap</kbd> annule.
+              </p>
+            </li>
+            <li>
+              <h4>Retirer un meuble</h4>
+              <p>Cliquez sur <b>RANGER</b>, puis sur le meuble : son propriétaire pourra le poser ailleurs.</p>
+              <p class="more">Les meubles gratuits de départ restent à cette table.</p>
+            </li>
+            <li>
+              <h4>Terminer</h4>
+              <p>Cliquez sur <b>SAUVER</b> pour valider votre nouvelle déco !</p>
+            </li>
+          </ul>
+        </td>
+        <td class="users">
+          <div class="gtable">
+            {% set variables = {
+              gid: table.id,
+              raw: table.room,
+              date: server_time(),
+              seed: table.seed,
+              inv: stock,
+            } %}
+            <stage-player animation="rooms" variables="{{ variables|url_encode }}" data-unsaved=""></stage-player>
+          </div>
+        </td>
+      </tr>
+    </table>
+  </div>
+{% endblock %}

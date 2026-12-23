@@ -1,0 +1,28 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Match amical</strong> contre un ami</h1>
+  <div class="defyPlayer">
+    {% if friends %}
+      <table class="table tableClick">
+        {% for friend in friends %}
+          {% set player = friend.player %}
+          {% if friend.available %}
+            <tr {{ ui.opens('defy/new?to=' ~ player.number) }}>
+              <td>{{ ui.status(player) }} <strong>{{ player.displayName }}</strong></td>
+            </tr>
+          {% else %}
+            <tr>
+              <td class="off" {{ ui.tip("Ce joueur n'est pas disponible pour un match amical (seuls les joueurs connectés et non occupés peuvent être défiés).") }}>{{ ui.status(player) }} {{ player.displayName }}</td>
+            </tr>
+          {% endif %}
+        {% endfor %}
+      </table>
+    {% else %}
+      <p><em>Votre liste d'amis est vide.</em></p>
+    {% endif %}
+    <a class="button b_histo" {{ ui.to('user/search?online=1') }}>Trouver un joueur par son nom</a>
+    <a class="button b_fight" {{ ui.to('game') }}>Jouer au bar</a>
+  </div>
+{% endblock %}

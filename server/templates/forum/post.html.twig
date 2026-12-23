@@ -1,0 +1,26 @@
+{# `thread` est null pour un aperçu. #}
+{% import 'macros.html.twig' as ui %}
+{% set moderator = is_moderator(author) ? ' thread_mode' : '' %}
+<tr class="head{{ moderator }} readed_{{ isUnread ? 'false' : 'true' }}">
+  <td class="avatarContainer" rowspan="2">{{ ui.avatar(author) }}</td>
+  <td class="header">
+    <span class="user">
+      {{ ui.user(author) }}
+      {% if moderator %}<em {{ ui.tip('Ce message a été posté par un modérateur du forum.') }}><img alt="*" src="img/icons/small_admin.gif"/> Modérateur</em>{% endif %}
+    </span>
+    <span class="date">{{ ui.date(post.postedAt) }}</span>
+  </td>
+</tr>
+<tr class="{{ moderator }}">
+  <td class="content">
+    {{ post.content|formatted }}
+    {% if thread %}
+      {% if is_moderator(player) %}
+        <a class="button b_delete" {{ ui.doesAfter('Voulez-vous vraiment effacer ce message ?', 'forum/post/' ~ post.id ~ '/delete') }}>Supprimer</a>
+      {% elseif can_report and author.id != player.id %}
+        <a class="button b_report" {{ ui.doesAfter('Êtes-vous sûr de vouloir prévenir les modérateurs à propos de ce message ?', 'forum/post/' ~ post.id ~ '/report') }}>Prévenir</a>
+      {% endif %}
+    {% endif %}
+  </td>
+</tr>
+<tr class="separator"><td colspan="2"></td></tr>

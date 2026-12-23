@@ -1,0 +1,7 @@
+<div class="forum">
+  {% if preview %}
+    <table class="thread">
+      {{ include('forum/post.html.twig', { post: preview, author: player, isUnread: false, thread: null }) }}
+    </table>
+  {% endif %}
+</div>

@@ -1,0 +1,170 @@
+[
+	{
+		"id": 1,
+		"slug": "expanz",
+		"name": "eXpanz",
+		"tagline": "Guidez vos expanziens pour conquérir la plus grande surface de jeu possible avant votre adversaire !",
+		"hint": null,
+		"difficulty": "easy",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 9,
+		"slug": "trifus",
+		"name": "Trigolo",
+		"tagline": "Convertissez toutes les cartes élémentaires !",
+		"hint": null,
+		"difficulty": "medium",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 11,
+		"slug": "hordes",
+		"name": "Hordes Insurrection !",
+		"tagline": "La guerre civile fait rage sur Hordes : les bannis ont décidé de renverser les citoyens ! Qui prendra le pouvoir ? Résisterez-vous aux zombies ?",
+		"hint": null,
+		"difficulty": "medium",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 7,
+		"slug": "marbil",
+		"name": "Marbils",
+		"tagline": "Envoyez la bille blanche sur les autres billes pour les passer à votre couleur. Touchez les billes de votre couleur pour marquer !",
+		"hint": "Visez avec la souris, puis cliquez pour tirer : plus elle est loin de la bille, plus c'est fort.",
+		"difficulty": "easy",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 5,
+		"slug": "quat",
+		"name": "Quat'Cinelle",
+		"tagline": "Alignez 4 de vos quat'cinelles pour gagner !",
+		"hint": "Choisissez avec la souris d'où part votre quat'cinelle, puis cliquez.",
+		"difficulty": "easy",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 8,
+		"slug": "ferme",
+		"name": "Ferme-la !",
+		"tagline": "Fermez les enclos et récoltez le plus de points possible !",
+		"hint": null,
+		"difficulty": "easy",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 6,
+		"slug": "miniwar",
+		"name": "Anticorp's",
+		"tagline": "Massacrez les cosmos ennemis grâce à un arsenal d'armes surpuissantes.",
+		"hint": "Rapprochez la souris de votre cosmo pour choisir une arme ou vous déplacer.",
+		"difficulty": "medium",
+		"released": true,
+		"options": [
+			{
+				"key": "6_0",
+				"name": "Zone 1 : Scissure de Sylvius"
+			},
+			{
+				"key": "6_1",
+				"name": "Zone 2 : La caverne du Larynx"
+			},
+			{
+				"key": "6_2",
+				"name": "Zone 3 : Le poudingue alvéolé"
+			},
+			{
+				"key": "6_3",
+				"name": "Zone 4 : Fistule pancréatique"
+			},
+			{
+				"key": "6_4",
+				"name": "Zone 5 : L'invasion des Tympans"
+			},
+			{
+				"key": "6_5",
+				"name": "Zone 6 : Prospection stomacale"
+			}
+		]
+	},
+	{
+		"id": 3,
+		"slug": "crumble",
+		"name": "Crumble",
+		"tagline": "Poussez les friandises ennemies hors du terrain et soyez le seul à rester sur le gâteau !",
+		"hint": "Jouez l'une de vos cartes si vous voulez, puis cliquez sur une direction.",
+		"difficulty": "medium",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 4,
+		"slug": "magmax",
+		"name": "Magmax Battle",
+		"tagline": "Détruisez les blobs adverses en jouant vos cartes action !",
+		"hint": "Cliquez sur l'un de vos blobs, puis sur la carte à jouer.",
+		"difficulty": "hard",
+		"released": true,
+		"options": [
+			{
+				"key": "4_0",
+				"name": "Lunettes tri-phaz"
+			},
+			{
+				"key": "4_1",
+				"name": "Glissade"
+			},
+			{
+				"key": "4_2",
+				"name": "Rayon lumineux"
+			}
+		]
+	},
+	{
+		"id": 2,
+		"slug": "amonite",
+		"name": "Amonite",
+		"tagline": "Regroupez l'ensemble de vos pions avant votre adversaire pour gagner.",
+		"hint": "Cliquez sur l'un de vos pions, puis sur la case où l'envoyer.",
+		"difficulty": "hard",
+		"released": true,
+		"options": []
+	},
+	{
+		"id": 12,
+		"slug": "paturage",
+		"name": "Starsheep Brouteurs",
+		"tagline": "Jeu inédit, jamais sorti sur le site.",
+		"hint": null,
+		"difficulty": null,
+		"released": false,
+		"options": []
+	},
+	{
+		"id": 14,
+		"slug": "boum",
+		"name": "Boum",
+		"tagline": "Prototype d'Anticorp's, au clavier. Une partie ne se termine pas.",
+		"hint": null,
+		"difficulty": null,
+		"released": false,
+		"options": []
+	},
+	{
+		"id": 15,
+		"slug": "utopiz",
+		"name": "Utopiz",
+		"tagline": "Jeu inachevé, sans objectif ni fin de partie.",
+		"hint": null,
+		"difficulty": null,
+		"released": false,
+		"options": []
+	}
+]

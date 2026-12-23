@@ -1,0 +1,10 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'recruit' %}
+
+{% block before %}<user money="{{ purse.boughtSugar }}" freeMoney="{{ purse.freeSugar }}"></user>{% endblock %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <p class="ack">Votre annonce a été postée, elle est maintenant visible sur la page <em>Rejoindre une table</em>.</p>
+  <a class="button b_back" {{ ui.to('group/' ~ table.id ~ '/recruit') }}>Continuer</a>
+{% endblock %}

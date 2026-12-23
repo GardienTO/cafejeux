@@ -1,0 +1,48 @@
+{% extends 'table/part.html.twig' %}
+{% set tab = 'description' %}
+
+{% block part %}
+  {% import 'macros.html.twig' as ui %}
+  <h2><strong>Présentation de</strong> la table</h2>
+  <div class="groupCard">
+    <div class="view">
+      {% set variables = {
+        raw: table.room,
+        date: server_time(),
+        gfx: avatars|join(':'),
+        avatarurl: 'avatar',
+        maxusers: avatars|length,
+        seed: table.seed,
+      } %}
+      <stage-player animation="rooms" variables="{{ variables|url_encode }}"></stage-player>
+    </div>
+    <div class="infos">
+      <ul>
+        <li>Table créée par {{ ui.user(owner) }} <em>({{ ui.date(table.createdAt) }})</em></li>
+        <li>
+          {{ table.memberCount }} membre{{ table.memberCount > 1 ? 's' }}
+          <em>(<img alt="Filles" src="img/icons/small_female.gif"/>{{ women }}%, <img alt="Garçons" src="img/icons/small_male.gif"/>{{ 100 - women }}%)</em>
+        </li>
+      </ul>
+      <div class="games">
+        <div class="title">Jeux du classement</div>
+        {% for game in games %}
+          {% set tip %}<div class="title">{{ game.name }}</div><img class="pic" src="games/img/{{ game.slug }}.gif"/>{% endset %}
+          <a {{ ui.to('game/' ~ game.id) }}><img alt="{{ game.name }}" src="games/icon/{{ game.slug }}.gif" {{ ui.htmlTip(tip) }}/></a>
+        {% endfor %}
+      </div>
+      {% if can_edit %}
+        <a class="button b_edit" {{ ui.to('group/' ~ table.id ~ '/description?edit=1') }}>Editer la présentation et le logo</a>
+      {% endif %}
+      {% if member and owner.id != player.id %}
+        <a class="button b_delete" {{ ui.doesAfter('Êtes-vous sûr de vouloir quitter cette table ?', 'group/' ~ table.id ~ '/part') }}>Quitter la table</a>
+      {% endif %}
+    </div>
+    <div class="clear"></div>
+  </div>
+  {% if table.description %}
+    <div class="groupDescription">{{ table.description|formatted }}</div>
+  {% else %}
+    <p class="info">Cette table n'a pas encore édité sa présentation.</p>
+  {% endif %}
+{% endblock %}

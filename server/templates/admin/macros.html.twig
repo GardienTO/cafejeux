@@ -1,0 +1,64 @@
+{% macro postsAfter(question, path) %}
+onsubmit="if( confirm('{{ question|e('js') }}') ) js.XmlHttp.post('{{ path|e('js') }}',this); return false;"
+{%- endmacro %}
+
+{% macro action(path, label, question = null, name = null, value = null) %}
+{% import 'macros.html.twig' as ui %}
+<form class="action" {{ question is null ? ui.posts(path) : _self.postsAfter(question, path) }}>
+  {% if name is not null %}<input type="hidden" name="{{ name }}" value="{{ value }}"/>{% endif %}
+  <input type="submit" value="{{ label }}"/>
+</form>
+{% endmacro %}
+
+{% macro select(name, label, options, selected = null) %}
+<div class="row">
+  <div class="label"><label for="{{ name }}">{{ label }} :</label></div>
+  <div class="input">
+    <select name="{{ name }}" id="{{ name }}">
+      {% for value, text in options %}
+        <option value="{{ value }}"{% if value == selected %} selected="selected"{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="clear"></div>
+</div>
+{% endmacro %}
+
+{% macro checkbox(name, label, checked = false) %}
+<div class="row">
+  <div class="inputCheck">
+    <input type="checkbox" name="{{ name }}" id="{{ name }}" value="1"{% if checked %} checked="checked"{% endif %}/>
+    <label for="{{ name }}">{{ label }}</label>
+  </div>
+  <div class="clear"></div>
+</div>
+{% endmacro %}
+
+{% macro area(name, label, value = '') %}
+<div class="row rowFlex">
+  <div class="label"><label for="{{ name }}">{{ label }} :</label></div>
+  <div class="input"><textarea name="{{ name }}" id="{{ name }}">{{ value }}</textarea></div>
+  <div class="clear"></div>
+</div>
+{% endmacro %}
+
+{# `player` est null s'il a été supprimé. #}
+{% macro player(player) %}
+{% import 'macros.html.twig' as ui %}
+{% if player is null %}<em>supprimé</em>{% else %}<a {{ ui.to('admin/players/' ~ player.number) }}>{{ player.displayName }}</a>{% endif %}
+{%- endmacro %}
+
+{# `entries` vient de game/staff.mjs. #}
+{% macro journal(entries) %}
+{% import 'macros.html.twig' as ui %}
+<ul class="journal">
+  {% for entry in entries %}
+    <li>
+      <em>{{ ui.date(entry.doneAt) }}</em> <strong>{{ entry.author }}</strong> {{ entry.summary }}
+      {%- if entry.playerName is not null %} <em>(joueur : {{ entry.playerName }})</em>{% endif %}
+    </li>
+  {% else %}
+    <li>Rien pour l'instant.</li>
+  {% endfor %}
+</ul>
+{% endmacro %}

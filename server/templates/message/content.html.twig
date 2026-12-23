@@ -1,0 +1,111 @@
+{# Contenu d'un message privé : un bloc pour chaque sorte de Message\MessageKind. #}
+{% block text %}{{ message.content|formatted }}{% endblock %}
+{% block notice %}{{ data.text|formatted }}{% endblock %}
+
+{% block gift %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_token.gif"/></div>
+  <p><strong>{{ author ? author.displayName : 'Un joueur' }}</strong> vous a offert {{ ui.sugar(data.amount) }}. Quelle générosité !</p>
+  <p class="help">Ces sucres ont bien été crédités sur votre compte. Bon jeu !</p>
+{% endblock %}
+
+{% block invitation %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_table.gif"/></div>
+  <p>
+    <strong>{{ author ? author.displayName : 'Un joueur' }}</strong> vous invite à rejoindre la table
+    <strong>{{ data.name }}</strong> !
+  </p>
+  <p class="help">Vous pouvez rejoindre jusqu'à 8 tables, chaque inscription est totalement gratuite.</p>
+  <a class="groupButton" {{ ui.to('group/' ~ data.table) }}>Visiter : «{{ data.name }}»</a>
+{% endblock %}
+
+{% block application %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_table.gif"/></div>
+  <p>
+    <strong>{{ author ? author.displayName : 'Un joueur' }}</strong> pose sa candidature pour votre table
+    <strong>{{ data.name }}</strong>.
+  </p>
+  <a class="groupButton" {{ ui.to('group/' ~ data.table ~ '?go=members') }}>Voir les membres de «{{ data.name }}»</a>
+{% endblock %}
+
+{% block accepted %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_table.gif"/></div>
+  <p>Votre candidature a été acceptée : vous faites maintenant partie de la table <strong>{{ data.name }}</strong> !</p>
+  <a class="groupButton" {{ ui.to('group/' ~ data.table) }}>Visiter : «{{ data.name }}»</a>
+{% endblock %}
+
+{% block sponsored %}
+  {% import 'macros.html.twig' as ui %}
+  {% if author %}
+    <p>{{ ui.user(author, true) }} vient de s'inscrire sur CaféJeux !</p>
+    <p class="help">Vous gagnerez un bonus de 15% des sucres reçus à la banque par vos filleuls.</p>
+    <a class="button b_friend" {{ ui.does('user/' ~ author.number ~ '/addContact') }}>L'ajouter à mes amis !</a>
+    <a class="button b_mail" {{ ui.to('pvmsg/new?to=' ~ author.displayName|url_encode) }}>Lui écrire un petit message</a>
+    <a class="button" {{ ui.to('user/' ~ author.number) }}>Voir sa fiche</a>
+  {% endif %}
+{% endblock %}
+
+{% block loyalty %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_cap.gif"/></div>
+  <p>
+    Cela fait déjà trois jours que nous avons le plaisir de vous compter parmi nous. Nous vous avons offert
+    {{ ui.caps(5) }} pour vous remercier, vous pouvez les utiliser dans la <a {{ ui.to('shop') }}>boutique</a>.
+  </p>
+{% endblock %}
+
+{% block first_victory %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_cap.gif"/></div>
+  <p>
+    Toute l'équipe du Café Jeux vous félicite pour cette première victoire. Nous espérons que ce n'est que le début d'une
+    longue liste !
+  </p>
+  <p>
+    Nous vous avons offert {{ ui.caps(5) }}. Vous pouvez les utiliser dans la <a {{ ui.to('shop') }}>boutique</a>.
+  </p>
+  <p class="help">Vous gagnerez également {{ ui.caps(setting('victory_caps')) }} à chacune de vos victoires dorénavant !</p>
+{% endblock %}
+
+{% block ten_games %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_cap.gif"/></div>
+  <p>
+    En remerciement de votre fidélité, l'équipe du Café est très heureuse de vous offrir ces {{ ui.caps(5) }} ! Vous pouvez
+    les utiliser dans la <a {{ ui.to('shop') }}>boutique</a>.
+  </p>
+{% endblock %}
+
+{% block level %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_cap.gif"/></div>
+  <p>Vous venez de passer au niveau 2 pour la première fois, bravo !</p>
+  <p>
+    Vous avez une barre d'expérience par jeu, qui se remplit à chaque partie jouée. Lorsque la barre est pleine, vous
+    passez au niveau supérieur.
+  </p>
+  <p>
+    A chaque fois que vous passez un niveau sur un jeu, vous gagnez {{ ui.caps(5) }} (nombre qui passe à
+    {{ ui.caps(10) }} à partir du niveau 10).
+  </p>
+{% endblock %}
+
+{% block report %}
+  {% import 'macros.html.twig' as ui %}
+  <p>
+    Signalement de {{ author ? author.displayName : 'un joueur' }} à propos de
+    <a {{ ui.to('user/' ~ data.number) }}>{{ data.author }}</a> ({{ data.context }}) :
+  </p>
+  <p>{{ data.text|nl2br }}</p>
+{% endblock %}
+
+{% block present %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="pic"><img alt="" src="img/icons/large_{{ data.currency == 'caps' ? 'cap' : 'token' }}.gif"/></div>
+  <p>L'équipe du Café vous offre {{ data.currency == 'caps' ? ui.caps(data.amount) : (data.currency == 'white' ? ui.freeSugar(data.amount) : ui.sugar(data.amount)) }} !</p>
+  {% if data.reason %}<p>{{ data.reason }}</p>{% endif %}
+  <p class="help">Votre cadeau a déjà été ajouté à votre réserve. Bon jeu !</p>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# Champ du chat à l'écran, dont js/live/ connaît la salle. #}
+{% set reference = 'st_' ~ unique_id() %}
+<div id="input">
+  <form onsubmit="js.App.sendChatMessage(js.App.c._shownRoom(),this.elements.chatInput); return false;" autocomplete="off">
+    <input class="field" id="chatInput" name="chatInput" type="text" maxlength="200" aria-label="Message"/>
+    <div class="color_0" id="currentColor"><div class="col"></div></div>
+    <a class="smileyButton" id="{{ reference }}" onclick="if( mt.js.Tip.lastRef == this ){ mt.js.Tip.hide(); } else { js.App.c._smileyTip(this,'chatInput'); }"><img alt="Smileys" src="img/icons/small_smiley.gif"/></a>
+    <input class="button" id="chatSubmit" type="submit" value="Dire"/>
+  </form>
+</div>

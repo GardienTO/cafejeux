@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  {{ include('colors.html.twig') }}
+  <title>CaféJeux</title>
+  <link rel="icon" href="img/favicon.ico">
+  <link rel="stylesheet" href="css/legacy.css">
+  <link rel="stylesheet" href="css/site.css">
+  {{ include('modules.html.twig') }}
+  <script src="js/legacy-client.js" defer></script>
+  <script src="js/actions.js" defer></script>
+  {# Dans cet ordre : js/boot.js montre les premières pages, qui peuvent avoir besoin de la connexion en direct. #}
+  <script src="js/live/index.js" type="module"></script>
+  <script src="js/boot.js" defer></script>
+  <script src="js/stage/element.js" type="module"></script>
+  <script src="js/duel/index.js" type="module"></script>
+  <script src="js/duel/watch.js" type="module"></script>
+  <script src="js/home-animation/index.js" type="module"></script>
+  <script>
+    // L'adresse nomme une autre page : cacher celle-ci pendant que js/boot.js la charge.
+    if (location.hash.length > 4) {
+      document.documentElement.className = "restoring";
+    }
+  </script>
+</head>
+{# La première page est complète, pour s'afficher aussitôt. Le client en remplace ensuite des parties. #}
+<body data-start="{{ start }}"{% if player is not null %} data-player="{{ player.number }}" data-blocked="{{ blocked|join(';') }}" data-version="{{ version() }}"{% endif %}>
+  {# Ids utilisés par js/legacy-client.js : ne pas les renommer. #}
+  <div id="globalContainer">
+    <div class="{{ player is null ? 'offline' : 'online' }}" id="siteBg">
+      <div id="homeLink"><a href="#" onclick="js.XmlHttp.get(js.BackForward.urlBase,this); return false;"><img alt="Accueil" src="img/design/pixel.gif"></a></div>
+      <div id="siteHeader">
+        <div id="contentBg">
+          <div id="contentHeader">
+            <div id="drinkContainer">{{ block('drinkContainer', 'head.html.twig') }}</div>
+            <div id="defyContainer">{{ block('defyContainer', 'head.html.twig') }}</div>
+            {% if player is not null %}
+              {% import 'macros.html.twig' as ui %}
+              <div class="stocks">
+                <div class="free" id="userFreeMoney" {{ ui.opens('bank') }} onmouseover="mt.js.Tip.show(this,js.App.applyTpl('global@userFreeMoney',null),null)" onmouseout="mt.js.Tip.hide()">{{ purse.freeSugar }}</div>
+                <div class="bought" id="userMoney" {{ ui.opens('bank') }} onmouseover="mt.js.Tip.show(this,js.App.applyTpl('global@userMoney',null),null)" onmouseout="mt.js.Tip.hide()">{{ purse.boughtSugar }}</div>
+                <div class="prizeToken" id="userPrizeToken" {{ ui.opens('shop') }} onmouseover="mt.js.Tip.show(this,js.App.applyTpl('global@userPrizeToken',null),null)" onmouseout="mt.js.Tip.hide()">{{ purse.caps }}</div>
+              </div>
+              <div class="connectStatus" id="cnxIcon"></div>
+              <div class="contactLink" id="contacts" onclick="if( mt.js.Tip.lastRef == this ){ mt.js.Tip.hide(); } else { js.XmlHttp.get('user/tipContact?rid=contacts',this); }">Amis</div>
+            {% endif %}
+            <div class="server" id="headBar">{{ block('headBar', 'head.html.twig') }}</div>
+            {% if player is null %}
+              {# Les boutons des pages envoient ce formulaire : voir macros.html.twig. #}
+              <div id="login">
+                <form id="signIn" method="post" action="/oauth/start"><input class="button" type="submit" value="Se connecter avec Eternaltwin"></form>
+              </div>
+            {% endif %}
+            <div id="menu">{{ block('menu', 'head.html.twig') }}</div>
+            <div id="siteSound">{{ block('siteSound', 'head.html.twig') }}</div>
+            <div class="hidden" id="queue"></div>
+            <div id="contentFooter">
+              {% if refused %}<p class="nack">Vous avez refusé la connexion avec Eternaltwin.</p>{% endif %}
+              <noscript><p class="nack">Ce site a besoin de JavaScript.</p></noscript>
+              <div{% if notice is null %} class="hidden"{% endif %} id="notice">{{ notice is null ? '' : notice|formatted }}</div>
+              <div id="main">{{ block('main', template) }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="siteFooter">
+      [ <a href="#help" onclick="js.XmlHttp.get('help',this); return false;">Voir l'aide de CaféJeux</a> ]
+      Jeux et graphismes d'origine : Motion Twin. Projet bénévole de préservation, sans lien avec Motion Twin.
+    </div>
+    <div class="hidden"><div id="haxe:trace"></div></div>
+  </div>
+</body>
+</html>

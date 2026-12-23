@@ -1,0 +1,45 @@
+{% extends 'fragment.html.twig' %}
+
+{% block back %}{% if taken %}<user money="{{ purse.boughtSugar }}" freeMoney="{{ purse.freeSugar }}"></user>{% endif %}{% endblock %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <h1><strong>Garçon !</strong> Du sucre !</h1>
+  <div class="bank">
+    {% if taken %}
+      <p class="ack">Voilà ! {{ ui.sugar(amount) }} viennent d'être ajoutés à votre réserve.</p>
+    {% endif %}
+    <p>
+      Ici, vous allez pouvoir obtenir du sucre roux
+      (<img alt="sucre roux" src="img/icons/small_bought.gif" {{ ui.htmlTip('Votre réserve de <strong>sucres roux</strong> est affichée en haut du site.') }}/>),
+      qui vous permettra de jouer plus de parties ou d'obtenir d'autres services du Café.
+    </p>
+    <p class="help">Ces sucres sont conservés jusqu'à ce que vous décidiez de les dépenser !</p>
+    {% if amount == 0 %}
+      <p class="nack">Le patron n'offre pas de tournée en ce moment.</p>
+    {% elseif available %}
+      <a class="button b_token" {{ ui.does('bank/take') }}>La tournée du patron : {{ ui.sugar(amount) }} offerts !</a>
+    {% else %}
+      <a class="buttonOff">Vous avez déjà profité de la tournée du patron aujourd'hui</a>
+    {% endif %}
+    <div class="clear"></div>
+    <ul class="options">
+      <li><a {{ ui.to('shop?item=68') }}>
+        <strong>Échanger des caps</strong>
+        Vos victoires vous rapportent des caps : la boutique les échange contre du sucre.
+      </a></li>
+      <li><a {{ ui.to('user/sponsor') }}>
+        <strong>Parrainer vos amis</strong>
+        À chaque fois qu'ils prennent leurs sucres du jour, vous en recevez 15% en bonus.
+      </a></li>
+    </ul>
+    <dl class="faq">
+      <dt>Est-ce que je peux acheter du sucre ?</dt>
+      <dd>Non : ce café est un projet bénévole, rien ne s'y paye en argent réel. Le patron offre sa tournée chaque jour.</dd>
+      <dt>Que se passe-t-il si j'oublie de passer ?</dt>
+      <dd>La tournée d'un jour ne se rattrape pas le lendemain. Vos sucres roux déjà reçus, eux, ne sont jamais perdus.</dd>
+      <dt>Je n'ai plus de sucre du tout, puis-je jouer quand même ?</dt>
+      <dd>Oui, en vous inscrivant dans <a {{ ui.to('game/queue') }}>la file d'attente des joueurs sans sucre</a>. :)</dd>
+    </dl>
+  </div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends 'admin/page.html.twig' %}
+{% set tab = 'admin' %}
+
+{% block panel %}
+  {% import 'macros.html.twig' as ui %}
+  {% import 'admin/macros.html.twig' as form %}
+  {% if closure is not null %}
+    <p class="nack">Le café est fermé : seuls les administrateurs peuvent entrer. <a {{ ui.to('admin/settings') }}>Ouvrir le café</a></p>
+  {% endif %}
+
+  <h2><strong>Me</strong> servir</h2>
+  <p>Vous possédez {{ ui.freeSugar(purse.freeSugar) }}, {{ ui.sugar(purse.boughtSugar) }} et {{ ui.caps(purse.caps) }}.</p>
+  <div class="actions">
+    {% for choice in [['brown', 100, 'sucres roux'], ['brown', 1000, 'sucres roux'], ['white', 10, 'sucres blancs'], ['caps', 100, 'caps'], ['caps', 1000, 'caps']] %}
+      <form class="action" {{ ui.posts('admin/players/' ~ staff.number ~ '/purse') }}>
+        <input type="hidden" name="currency" value="{{ choice[0] }}"/>
+        <input type="hidden" name="amount" value="{{ choice[1] }}"/>
+        <input type="submit" value="+ {{ choice[1] }} {{ choice[2] }}"/>
+      </form>
+    {% endfor %}
+  </div>
+
+  <h2><strong>En</strong> chiffres</h2>
+  <ul class="tiles">
+    {% for tile in [
+      [totals.players, 'joueurs', totals.new ~ ' en 7 jours', 'admin/players'],
+      [totals.online, 'en ligne', totals.month ~ ' en 30 jours', 'admin/players?filter=online'],
+      [totals.running, 'parties en cours', totals.games_today ~ " aujourd'hui", 'admin/duels'],
+      [totals.games, 'parties jouées', 'depuis le début', 'admin/duels'],
+      [totals.tables, 'tables', totals.posts ~ ' messages de forum', 'admin/tables'],
+      [waiting, 'signalements', 'à traiter', 'admin/moderation'],
+      [totals.sugar, 'sucres roux', 'chez les joueurs', 'admin/players?sort=sugar'],
+      [totals.caps, 'caps', 'chez les joueurs', 'admin/players?sort=caps'],
+      [totals.banned, 'suspendus', 'en ce moment', 'admin/players?filter=banned'],
+    ] %}
+      <li {{ ui.opens(tile[3]) }}><strong>{{ tile[0]|number_format(0, ',', ' ') }}</strong> {{ tile[1] }} <em>{{ tile[2] }}</em></li>
+    {% endfor %}
+  </ul>
+
+  <h2><strong>Activité</strong> des 14 derniers jours</h2>
+  {% set most_players = max(1, max(activity|column('players'))) %}
+  {% set most_games = max(1, max(activity|column('games'))) %}
+  <table class="table activity">
+    <tr><th>Jour</th><th>Joueurs venus</th><th>Parties jouées</th></tr>
+    {% for row in activity|reverse %}
+      <tr>
+        <td>{{ row.day }}</td>
+        <td><span class="bar" style="width: {{ (row.players / most_players * 150)|round }}px"></span> {{ row.players }}</td>
+        <td><span class="bar" style="width: {{ (row.games / most_games * 150)|round }}px"></span> {{ row.games }}</td>
+      </tr>
+    {% endfor %}
+  </table>
+
+  {% if popularity %}
+    <h2><strong>Jeux</strong> préférés depuis 30 jours</h2>
+    <table class="table activity">
+      <tr><th>Jeu</th><th>Parties</th></tr>
+      {% for row in popularity %}
+        <tr>
+          <td>{{ ui.gameName(row.game) }}</td>
+          <td><span class="bar" style="width: {{ (row.total / popularity[0].total * 150)|round }}px"></span> {{ row.total }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  {% endif %}
+
+  <h2><strong>Serveur</strong></h2>
+  <p class="info">
+    Node {{ server.node }}, PostgreSQL {{ server.database }}, {{ (server.size / 1048576)|number_format(1, ',', ' ') }} Mo de données,
+    démarré {{ server.started|full_date|lower }}.
+  </p>
+{% endblock %}

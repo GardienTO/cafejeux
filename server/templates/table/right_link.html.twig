@@ -1,0 +1,3 @@
+{% import 'macros.html.twig' as ui %}
+{% set tip %}<div class="title">{{ right.label }}</div><em>Cliquez pour donner/enlever cette autorisation.</em>{% endset %}
+<a {{ ui.does('group/' ~ table.id ~ '/auth?id=' ~ player.number ~ ';auth=' ~ right.value ~ ';v=' ~ (given ? 'false' : 'true')) }}><img alt="{{ right.label }}" src="img/icons/small_r{{ given ? '' : '_off' }}_{{ right.value }}.gif" {{ ui.htmlTip(tip) }}/></a>
