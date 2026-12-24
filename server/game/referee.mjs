@@ -24,9 +24,13 @@ async function giveRewards(duel, outcome, isShort) {
 		for (const seat of [1, 2]) if (duel.paid[seat] !== null) await refundGame(duel.players[seat], duel.paid[seat]);
 		return;
 	}
-	// Les niveaux et les lettres offrent aussi des caps : une partie trop courte n'en donne aucune.
-	for (const seat of isShort ? [] : [1, 2]) {
+	for (const seat of [1, 2]) {
 		const playerId = duel.players[seat], won = winner === seat;
+		if (isShort) {
+			// Les niveaux et les lettres offrent aussi des caps.
+			await addExperience(playerId, duel.gameId, 0);
+			continue;
+		}
 		let caps = await addExperience(playerId, duel.gameId, won ? POINTS_PER_VICTORY : POINTS_PER_GAME);
 		if (caps > 0) await explainLevels(playerId);
 		if (won) await offerLetter('first_victory', playerId);
@@ -35,7 +39,7 @@ async function giveRewards(duel, outcome, isShort) {
 		if (won && duel.paid[seat] !== null) caps += setting('victory_caps');
 		await earnCaps(playerId, caps);
 	}
-	if (duel.kind === 'bar') await rate(duel.gameId, duel.players[1], duel.players[2], { 1: 1, 2: 0 }[winner] ?? 0.5, isShort);
+	if (duel.kind === 'bar') await rate(duel.gameId, duel.players[1], duel.players[2], { 1: 1, 2: 0 }[winner] ?? 0.5);
 }
 async function end(duel, outcome) {
 	const isShort = !isVoid(outcome) && duel.duration < setting('shortest_game') * SECOND;

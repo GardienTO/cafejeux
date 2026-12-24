@@ -48,7 +48,7 @@ export class Duel {
 		this.paid = { 1: duel.paid1, 2: duel.paid2 };
 		this.outcome = duel.endReason === null ? null : outcome(duel.endReason, duel.winner);
 		this.endedAt = duel.endedAt;
-		/** Trop vite finie pour rapporter quelque chose. */
+		/** Trop vite finie pour rapporter des caps. */
 		this.isShort = duel.isShort;
 		/** Début tiré par le juge, null quand un joueur le choisit. */
 		this.start = duel.startData;

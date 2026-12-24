@@ -183,8 +183,9 @@ seconde : un coup met au plus une seconde à arriver.
 - `game/referee.mjs` garde les messages et passe le tour. Chaque joueur a 5 minutes pour toute la partie, comme sur le site
   d'origine. Les limites de temps sont vérifiées quand un joueur demande des nouvelles.
 - `game/message-rules.mjs` refuse ce qu'aucun vrai jeu n'envoie. L'expérience, les points et les caps sont donnés à la fin.
-- Une partie de moins de 30 secondes (réglage `shortest_game`) ne rapporte rien, même contre un robot. Au bar, le perdant perd
-  quand même ses points. L'attente d'un joueur parti ne compte pas dans cette durée.
+- Une partie de moins de 30 secondes (réglage `shortest_game`) ne rapporte ni caps ni expérience, même contre un robot, mais
+  compte pour les classements : partir vite ne prive pas l'adversaire de ses points. L'attente d'un joueur parti ne compte pas
+  dans cette durée.
 - Un joueur qui quitte la page, ou se tait 45 secondes, perd. La partie ne peut pas être reprise.
 - Les messages sont gardés 30 jours. Un spectateur les reçoit avec 3 secondes de retard, depuis le début de la partie.
 - Un texte écrit par un jeu peut venir de l'adversaire : `public/js/play/sanitize.js` ne garde que quelques balises.

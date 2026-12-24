@@ -204,7 +204,7 @@ export class DuelView extends GamePanel {
 	}
 
 	showTooShort() {
-		this.addLine('logMsg chatSystem').textContent = 'Partie trop courte : cette victoire ne rapporte rien.';
+		this.addLine('logMsg chatSystem').textContent = 'Partie trop courte : cette victoire ne rapporte pas de caps.';
 	}
 
 	showPrize(caps) {

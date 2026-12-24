@@ -19,7 +19,8 @@
 {% endif %}
 {% if setting('shortest_game') %}
 <p class="warning">
-  Une victoire en moins de {{ setting('shortest_game') }} secondes ne rapporte ni caps, ni points, ni expérience.
+  Une partie de moins de {{ setting('shortest_game') }} secondes ne rapporte ni caps, ni expérience. Au bar, elle compte
+    quand même pour les classements.
 </p>
 {% endif %}
 <p>

@@ -8,7 +8,7 @@ export const SETTINGS = {
 	sponsor_percentage: { initial: 15, max: 100, label: 'Part du parrain, en % de la tournée' },
 	gift_days: { initial: 0, max: 3650, label: "Jours d'ancienneté pour offrir du sucre à un joueur (0 : dès l'inscription)" },
 	victory_caps: { initial: 1, max: 10_000, label: 'Caps gagnées par victoire' },
-	shortest_game: { initial: 30, max: 600, label: "Secondes de jeu avant qu'une victoire rapporte caps et points (0 : toujours)" },
+	shortest_game: { initial: 30, max: 600, label: "Secondes de jeu avant qu'une victoire rapporte des caps (0 : toujours)" },
 	robot_delay: { initial: 5, max: 300, label: "Secondes d'attente avant qu'un robot vienne (0 : tout de suite)" },
 	robot_easy_caps: { initial: 1, max: 100, label: 'Caps gagnées contre un robot facile' },
 	robot_medium_caps: { initial: 2, max: 100, label: 'Caps gagnées contre un robot moyen' },

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import * as db from '../../server/core/db.mjs';
 import { payGame } from '../../server/game/purses.mjs';
 import { includes } from '../support/markup.js';
 import { idOf, openSite } from '../support/site.js';
@@ -81,8 +80,6 @@ test("la partie d'une table compte pour son classement", async () => {
 	await join('Bob', 5);
 	await site.call('Alice', 'POST', `duel/${duel.id}/claim/won`);
 	await site.call('Bob', 'POST', `duel/${duel.id}/claim/not-won`);
-	assert.match(await site.visit('Alice', `group/${id}/ranking`), /Alice[^]*<strong>0<\/strong>/, 'partie trop courte');
-	await db.run('UPDATE duel SET is_short = false');
 	assert.match(await site.visit('Alice', `group/${id}/ranking`), /Alice[^]*<strong>3<\/strong>/);
 	includes(await site.visit('Bob', `group/${id}/partyHistory`), 'Alice');
 });

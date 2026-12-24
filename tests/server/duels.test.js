@@ -248,16 +248,16 @@ const scoresIn = async (...names) => Promise.all(names.map(async name => {
 	const score = (await scoresOf(idOf(name)))[5];
 	return [score?.rating ?? null, score?.experience.points ?? 0];
 }));
-test('une victoire trop rapide ne rapporte rien, et le perdant perd ses points', async () => {
+test('une victoire trop rapide donne des points, mais ni caps ni expérience', async () => {
 	const [first, second, id] = await startDuel();
 	await site.wait(29);
 	await tell(first, id, 'leave');
 	const { end, isShort } = await stateOf(second, id);
 	assert.deepEqual([end, isShort], [{ reason: 'left', winner: 2 }, true]);
 	assert.equal((await site.purse(second)).caps, 0);
-	assert.deepEqual(await scoresIn(second, first), [[null, 0], [984, 0]]);
+	assert.deepEqual(await scoresIn(second, first), [[1016, 0], [984, 0]]);
 	excludes(await site.visit(second, 'pvmsg/list'), 'Bravo pour cette victoire');
-	includes(await site.visit(second, 'help/ranking'), 'moins de 30 secondes');
+	includes(await site.visit(second, 'help/prizeTokens'), 'moins de 30 secondes');
 });
 test('une partie assez longue rapporte tout', async () => {
 	const [first, second, id] = await startDuel();
@@ -285,7 +285,7 @@ test('les administrateurs changent la durée minimale', async () => {
 	await tell(first, id, 'leave');
 	assert.equal((await stateOf(second, id)).isShort, false);
 	assert.equal((await site.purse(second)).caps, 6);
-	excludes(await site.visit(second, 'help/ranking'), 'Si la partie dure moins');
+	excludes(await site.visit(second, 'help/prizeTokens'), 'Une partie de moins');
 });
 test('un gagnant peut partir aussitôt', async () => {
 	const [first, second, id] = await startDuel();
