@@ -625,6 +625,57 @@ a.button {
 	background-position: 3px 2px;
 }
 
+/* Le gros sucre était collé en haut à gauche de sa case. */
+.bank .ack {
+	min-height: 0;
+	padding: 15px 10px 15px 54px;
+	background-position: 8px 50%;
+}
+
+/* Un message s'ouvre sous le bouton « Suppr. », et son texte sous l'avatar. */
+#msgView {
+	clear: both;
+	padding-top: 10px;
+}
+
+#msgView dl {
+	display: flow-root;
+	margin-top: 0;
+}
+
+#msgView .avatar {
+	position: static;
+	float: right;
+	margin: 0 0 5px 8px;
+}
+
+/* « Amis » a la hauteur du champ qu'il remplit. */
+.row div.input:has(> .contactButton) {
+	display: grid;
+	grid-template-columns: auto auto;
+	place-content: start;
+}
+
+a.contactButton {
+	position: static;
+	display: grid;
+	align-items: center;
+	margin-top: 0;
+	padding-bottom: 0;
+	line-height: 1;
+}
+
+.formatButtons {
+	margin-bottom: 6px;
+	padding-top: 6px;
+}
+
+.formatButtons a.button {
+	margin-right: 8px;
+	padding-right: 10px;
+	padding-left: 10px;
+}
+
 /* Même image que small_ad.gif, dont les bloqueurs de publicité peuvent refuser le nom. */
 a.b_ad {
 	background-image: url('../img/icons/small_screen.gif');

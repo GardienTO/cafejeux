@@ -32,7 +32,7 @@
       {% endif %}
       {{ ui.avatar(player) }}
       <ul class="infos">
-        <li class="name">{{ player.displayName }} <em>({{ ui.status(player) }} {{ online ? 'online' : 'offline' }})</em></li>
+        <li class="name">{{ player.displayName }} <em>({{ ui.status(player) }} {{ online ? 'en ligne' : 'hors ligne' }})</em></li>
         <li class="age">
           {{ player.age is null ? 'âge inconnu' : player.age ~ ' ans' }}
           <img alt="" src="img/icons/small_{{ player.isFemale ? 'female' : 'male' }}.gif"/>
