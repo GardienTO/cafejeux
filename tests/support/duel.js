@@ -16,6 +16,7 @@ class FakeServer {
 	now = 0;
 	claims = {};
 	end = null;
+	isShort = false;
 	turn = 1;
 
 	for(seat) {
@@ -23,7 +24,7 @@ class FakeServer {
 		return {
 			news: async (id, from) => ({
 				messages: this.sent[opponent].slice(from).map(payload => JSON.parse(payload)),
-				state: { turn: this.turn, started: true, time: [300_000, 200_000], end: this.end },
+				state: { turn: this.turn, started: true, time: [300_000, 200_000], end: this.end, isShort: this.isShort },
 			}),
 			send: async (id, position, payload) => {
 				assert.equal(position, this.sent[seat].length);
@@ -81,6 +82,7 @@ export class Computer {
 				'alertTurn',
 				'showOver',
 				'showResult',
+				'showTooShort',
 			]),
 		};
 		this.seat = seat;

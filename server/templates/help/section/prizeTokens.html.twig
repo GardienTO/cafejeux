@@ -17,6 +17,11 @@
   {{ ui.caps(setting('robot_caps')) }} par jour.
 </p>
 {% endif %}
+{% if setting('shortest_game') %}
+<p class="warning">
+  Une victoire en moins de {{ setting('shortest_game') }} secondes ne rapporte ni caps, ni points, ni expérience.
+</p>
+{% endif %}
 <p>
   Enfin, vous pouvez gagner des caps à chaque fois que vous franchissez un niveau d'expérience
   dans un jeu :

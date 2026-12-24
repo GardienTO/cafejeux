@@ -5,6 +5,7 @@ import * as db from '../../server/core/db.mjs';
 import { contradictions } from '../../server/game/audit.mjs';
 import { findDuel, findUnfinished } from '../../server/game/duels.mjs';
 import { scoresOf } from '../../server/game/scores.mjs';
+import { saveSetting } from '../../server/game/settings.mjs';
 import { itemsOfType, offerItem } from '../../server/game/shop.mjs';
 import { excludes, includes } from '../support/markup.js';
 import { idOf, openSite } from '../support/site.js';
@@ -241,6 +242,50 @@ test("partir donne la victoire à l'adversaire", async () => {
 	await tell(first, id, 'leave');
 	assert.deepEqual(await endOf(second, id), { reason: 'left', winner: 2 });
 	assert.equal(await search(first, 5), null);
+});
+/** Points au classement et expérience du gagnant puis du perdant. */
+const scoresIn = async (...names) => Promise.all(names.map(async name => {
+	const score = (await scoresOf(idOf(name)))[5];
+	return [score?.rating ?? null, score?.experience.points ?? 0];
+}));
+test('une victoire trop rapide ne rapporte rien, et le perdant perd ses points', async () => {
+	const [first, second, id] = await startDuel();
+	await site.wait(29);
+	await tell(first, id, 'leave');
+	const { end, isShort } = await stateOf(second, id);
+	assert.deepEqual([end, isShort], [{ reason: 'left', winner: 2 }, true]);
+	assert.equal((await site.purse(second)).caps, 0);
+	assert.deepEqual(await scoresIn(second, first), [[null, 0], [984, 0]]);
+	excludes(await site.visit(second, 'pvmsg/list'), 'Bravo pour cette victoire');
+	includes(await site.visit(second, 'help/ranking'), 'moins de 30 secondes');
+});
+test('une partie assez longue rapporte tout', async () => {
+	const [first, second, id] = await startDuel();
+	await send(first, id, 1, END_TURN_1);
+	await site.wait(30);
+	await tell(first, id, 'leave');
+	assert.equal((await stateOf(second, id)).isShort, false);
+	assert.equal((await site.purse(second)).caps, 6);
+	assert.deepEqual(await scoresIn(second, first), [[1016, 20], [984, 10]]);
+});
+test("l'attente d'un joueur parti n'allonge pas la partie", async () => {
+	const [, second, id] = await startDuel();
+	await site.wait(10);
+	await news('Alice', id);
+	await news('Bob', id);
+	await site.wait(40);
+	await news(second, id);
+	await site.wait(10);
+	const { end, isShort } = await stateOf(second, id);
+	assert.deepEqual([end, isShort], [{ reason: 'left', winner: 2 }, true]);
+});
+test('les administrateurs changent la durée minimale', async () => {
+	await saveSetting('shortest_game', 0);
+	const [first, second, id] = await startDuel();
+	await tell(first, id, 'leave');
+	assert.equal((await stateOf(second, id)).isShort, false);
+	assert.equal((await site.purse(second)).caps, 6);
+	excludes(await site.visit(second, 'help/ranking'), 'Si la partie dure moins');
 });
 test('un gagnant peut partir aussitôt', async () => {
 	const [first, second, id] = await startDuel();

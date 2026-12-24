@@ -203,6 +203,10 @@ export class DuelView extends GamePanel {
 		this.addLine('logMsg chatSystem').textContent = text;
 	}
 
+	showTooShort() {
+		this.addLine('logMsg chatSystem').textContent = 'Partie trop courte : cette victoire ne rapporte rien.';
+	}
+
 	showPrize(caps) {
 		this.addLine('logMsg chatSystem').textContent = `Vous gagnez ${caps} caps !`;
 	}

@@ -183,6 +183,20 @@ test("un joueur parti pendant le coup de l'adversaire en entend la fin, une fois
 	assert.equal(alice.isExpected, true);
 });
 
+test('le gagnant sait que la partie était trop courte', async () => {
+	const {
+		server,
+		computers: [alice, bob],
+		run,
+	} = await start();
+	server.isShort = true;
+	await run(200, { play });
+	bob.game.leave();
+	await run(200);
+	assert.deepEqual(alice.last('showTooShort'), []);
+	assert.equal(bob.last('showTooShort'), undefined);
+});
+
 test("l'adversaire est parti : le joueur gagne", async () => {
 	const {
 		computers: [alice, bob],

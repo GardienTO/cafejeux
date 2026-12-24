@@ -11,6 +11,12 @@
   Quand vous remportez une victoire ou essuyez une défaite, vous gagnez ou perdez un certain nombre de points en
     fonction du niveau de votre adversaire.
 </p>
+{% if setting('shortest_game') %}
+<p>
+  Si la partie dure moins de {{ setting('shortest_game') }} secondes, le gagnant ne reçoit pas de points, mais le perdant
+    perd les siens.
+</p>
+{% endif %}
 <p>
   Ainsi, gagner contre un joueur bien mieux classé vous rapportera plus de points, tandis que perdre contre un joueur
     du même niveau que vous ne vous fera pas perdre beaucoup de points.

@@ -150,6 +150,7 @@ CREATE TABLE IF NOT EXISTS duel (
   is_checked BOOLEAN NOT NULL DEFAULT false,
   result SMALLINT
 );
+ALTER TABLE duel ADD COLUMN IF NOT EXISTS is_short BOOLEAN NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS duel_player1 ON duel (player1_id, ended_at);
 CREATE INDEX IF NOT EXISTS duel_player2 ON duel (player2_id, ended_at);
 CREATE INDEX IF NOT EXISTS duel_table ON duel (table_id);

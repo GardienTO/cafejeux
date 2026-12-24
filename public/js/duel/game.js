@@ -209,7 +209,11 @@ export class DuelGame {
 			}
 		}
 		this.#view.showTurn(null);
-		this.#view.showResult({ reason, won: winner === null ? null : winner === this.#duel.seat });
+		const won = winner === null ? null : winner === this.#duel.seat;
+		this.#view.showResult({ reason, won });
+		if (won && this.#state.isShort) {
+			this.#view.showTooShort();
+		}
 	}
 
 	#showClocks() {

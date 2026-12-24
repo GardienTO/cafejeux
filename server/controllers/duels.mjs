@@ -54,7 +54,8 @@ export async function show(req, res) {
 	const duel = await hear(before, seat);
 	const messages = await messagesOf(duel.id, opponentOf(seat), req.query.integer('from'));
 	const state = JSON.stringify({
-		turn: duel.turn, started: duel.turnStartedAt !== null, time: [duel.timeLeft(1), duel.timeLeft(2)], end: duel.outcome,
+		turn: duel.turn, started: duel.turnStartedAt !== null, time: [duel.timeLeft(1), duel.timeLeft(2)],
+		end: duel.outcome, isShort: duel.isShort,
 	});
 	// Les messages sont déjà en JSON : les décoder ici pourrait les changer.
 	res.data(`{"messages":[${messages.join(',')}],"state":${state}}`);

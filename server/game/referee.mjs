@@ -1,7 +1,7 @@
 // Transmet les messages entre les joueurs et termine les duels. Sans tâche de fond : les limites de temps sont vérifiées quand un
 // joueur demande des nouvelles.
 import * as db from '../core/db.mjs';
-import { now } from '../core/clock.mjs';
+import { SECOND, now } from '../core/clock.mjs';
 import { addMessage, countPlayed, findDuel, historyOf, markDuelSeen, measureMessages, passTurn, saveClaim, saveOutcome, saveRuling, saveStart, startClock } from './duels.mjs';
 import { judge } from './judge.mjs';
 import { InvalidMessageError, checkItems } from './message-rules.mjs';
@@ -16,12 +16,16 @@ const MAX_PAYLOAD_BYTES = 15_000, MAX_MESSAGES = 1_000, MAX_TOTAL_LENGTH = 200_0
 const SEEN_PRECISION = 5_000;
 const GAMES_BEFORE_LETTER = 10;
 
-async function giveRewards(duel, { reason, winner }) {
-	if (reason === 'cancelled' || reason === 'disputed') {
+const isVoid = ({ reason }) => reason === 'cancelled' || reason === 'disputed';
+
+async function giveRewards(duel, outcome, isShort) {
+	const { winner } = outcome;
+	if (isVoid(outcome)) {
 		for (const seat of [1, 2]) if (duel.paid[seat] !== null) await refundGame(duel.players[seat], duel.paid[seat]);
 		return;
 	}
-	for (const seat of [1, 2]) {
+	// Les niveaux et les lettres offrent aussi des caps : une partie trop courte n'en donne aucune.
+	for (const seat of isShort ? [] : [1, 2]) {
 		const playerId = duel.players[seat], won = winner === seat;
 		let caps = await addExperience(playerId, duel.gameId, won ? POINTS_PER_VICTORY : POINTS_PER_GAME);
 		if (caps > 0) await explainLevels(playerId);
@@ -31,12 +35,13 @@ async function giveRewards(duel, { reason, winner }) {
 		if (won && duel.paid[seat] !== null) caps += setting('victory_caps');
 		await earnCaps(playerId, caps);
 	}
-	if (duel.kind === 'bar') await rate(duel.gameId, duel.players[1], duel.players[2], { 1: 1, 2: 0 }[winner] ?? 0.5);
+	if (duel.kind === 'bar') await rate(duel.gameId, duel.players[1], duel.players[2], { 1: 1, 2: 0 }[winner] ?? 0.5, isShort);
 }
 async function end(duel, outcome) {
+	const isShort = !isVoid(outcome) && duel.duration < setting('shortest_game') * SECOND;
 	await db.transaction(async () => {
 		// L'autre joueur a pu le terminer avant.
-		if (await saveOutcome(duel.id, outcome)) await giveRewards(duel, outcome);
+		if (await saveOutcome(duel.id, outcome, isShort)) await giveRewards(duel, outcome, isShort);
 	});
 	return await findDuel(duel.id) ?? duel;
 }

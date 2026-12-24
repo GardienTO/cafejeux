@@ -61,9 +61,10 @@ export const saveClaim = (id, seat, won) => db.run(
 	`UPDATE duel SET claim${seat} = :won WHERE id = :id AND claim${seat} IS NULL AND ended_at IS NULL`, { id, won },
 );
 /** La première fin l'emporte. Vrai si cet appel a terminé le duel. */
-export const saveOutcome = async (id, { reason, winner }) => await db.run(
-	'UPDATE duel SET ended_at = :now, end_reason = :reason, winner = :winner WHERE id = :id AND ended_at IS NULL',
-	{ id, reason, winner, now: now() },
+export const saveOutcome = async (id, { reason, winner }, isShort) => await db.run(
+	`UPDATE duel SET ended_at = :now, end_reason = :reason, winner = :winner, is_short = :isShort
+	 WHERE id = :id AND ended_at IS NULL`,
+	{ id, reason, winner, isShort, now: now() },
 ) > 0;
 
 /** Messages d'un joueur : leur nombre, et leur longueur. */
@@ -104,23 +105,25 @@ export const runningDuels = (kind, limit) => selectDuels(
 	`ended_at IS NULL AND turn_started_at IS NOT NULL AND kind = :kind ${RECENT}`, { kind, limit },
 );
 
-/** `rate` : victoires, en pour cent. */
-function tally({ victories, draws, total }) {
+/** `rate` : victoires, en pour cent. Une victoire trop rapide compte, sans donner de points. */
+function tally({ victories, short_victories: short, draws, total }) {
 	const defeats = total - victories - draws;
-	return { victories, draws, defeats, points: victories * POINTS_PER_VICTORY + draws, rate: Math.round(100 * victories / Math.max(1, total)) };
+	return { victories, draws, defeats, points: (victories - short) * POINTS_PER_VICTORY + draws, rate: Math.round(100 * victories / Math.max(1, total)) };
 }
 /** Parties amicales d'un joueur : { id du jeu : bilan } */
 export const friendlyTallies = async playerId => Object.fromEntries((await db.rows(
 	`SELECT game_id, COUNT(*) AS total, COUNT(*) FILTER (WHERE winner IS NULL) AS draws,
-	   COUNT(*) FILTER (WHERE winner = 1 AND player1_id = :playerId OR winner = 2 AND player2_id = :playerId) AS victories
-	 FROM duel WHERE ${PLAYED} AND kind = 'friendly' AND (player1_id = :playerId OR player2_id = :playerId) GROUP BY game_id`, { playerId },
+	   COUNT(*) FILTER (WHERE winner = seat) AS victories, COUNT(*) FILTER (WHERE winner = seat AND is_short) AS short_victories
+	 FROM (SELECT *, CASE WHEN player1_id = :playerId THEN 1 ELSE 2 END AS seat FROM duel) AS duel
+	 WHERE ${PLAYED} AND kind = 'friendly' AND (player1_id = :playerId OR player2_id = :playerId) GROUP BY game_id`, { playerId },
 )).map(line => [line.game_id, tally(line)]));
 /** Classement d'une table : [{ playerId, …bilan }], le meilleur d'abord, et le dernier qui a joué entre deux joueurs à égalité. */
 export const tableTallies = async (tableId, since) => (await db.rows(
-	`SELECT player_id, COUNT(*) AS total, COUNT(*) FILTER (WHERE winner IS NULL) AS draws, COUNT(*) FILTER (WHERE winner = seat) AS victories
+	`SELECT player_id, COUNT(*) AS total, COUNT(*) FILTER (WHERE winner IS NULL) AS draws, COUNT(*) FILTER (WHERE winner = seat) AS victories,
+	   COUNT(*) FILTER (WHERE winner = seat AND is_short) AS short_victories
 	 FROM (
-	   SELECT player1_id AS player_id, 1 AS seat, winner, ended_at FROM duel WHERE ${PLAYED} AND table_id = :tableId AND ended_at >= :since
+	   SELECT player1_id AS player_id, 1 AS seat, winner, is_short, ended_at FROM duel WHERE ${PLAYED} AND table_id = :tableId AND ended_at >= :since
 	   UNION ALL
-	   SELECT player2_id AS player_id, 2 AS seat, winner, ended_at FROM duel WHERE ${PLAYED} AND table_id = :tableId AND ended_at >= :since
+	   SELECT player2_id AS player_id, 2 AS seat, winner, is_short, ended_at FROM duel WHERE ${PLAYED} AND table_id = :tableId AND ended_at >= :since
 	 ) AS result GROUP BY player_id ORDER BY MAX(ended_at) DESC, player_id`, { tableId, since },
 )).map(line => ({ playerId: line.player_id, ...tally(line) })).sort((a, b) => b.points - a.points);

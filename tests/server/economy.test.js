@@ -86,6 +86,7 @@ test("un joueur bloqué n'offre rien", async () => {
 test('la première victoire est récompensée', async () => {
 	const { id, names: [first] } = await startDuel();
 	await site.call(first, 'POST', `duel/${id}/messages/0`, { body: '[0,[["init",["Init",0],null]]]' });
+	await site.wait(40);
 	await site.call('Bob', 'POST', `duel/${id}/leave`);
 	assert.equal((await site.purse('Alice')).caps, 6, 'un pour la victoire, cinq pour la première');
 	assert.equal((await site.purse('Bob')).caps, 0);

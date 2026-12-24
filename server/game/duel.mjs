@@ -48,6 +48,8 @@ export class Duel {
 		this.paid = { 1: duel.paid1, 2: duel.paid2 };
 		this.outcome = duel.endReason === null ? null : outcome(duel.endReason, duel.winner);
 		this.endedAt = duel.endedAt;
+		/** Trop vite finie pour rapporter quelque chose. */
+		this.isShort = duel.isShort;
 		/** Début tiré par le juge, null quand un joueur le choisit. */
 		this.start = duel.startData;
 		this.isChecked = duel.isChecked;
@@ -70,6 +72,14 @@ export class Duel {
 	timeLeft(seat) {
 		const isRunning = seat === this.turn && this.turnStartedAt !== null && this.outcome === null;
 		return Math.max(0, this.time[seat] - (isRunning ? now() - this.turnStartedAt : 0));
+	}
+
+	/** Temps joué depuis le premier tour, sans l'attente d'un joueur parti. */
+	get duration() {
+		if (this.turnStartedAt === null) return 0;
+		const silences = SEATS.map(seat => now() - (this.seenAt[seat] ?? this.createdAt)).filter(silence => silence > MAX_SILENCE);
+		const played = 2 * TIME_PER_PLAYER - this.time[1] - this.time[2] + now() - this.turnStartedAt;
+		return Math.max(0, played - Math.max(0, ...silences));
 	}
 
 	/** Fin du duel si personne ne fait plus rien, null s'il continue. */

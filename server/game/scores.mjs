@@ -70,8 +70,10 @@ export const saveScore = (playerId, gameId, experience, rating) => db.run(
 	 ON CONFLICT (player_id, game_id) DO UPDATE SET experience = excluded.experience, rating = excluded.rating`,
 	{ playerId, gameId, experience, rating },
 );
-/** Les deux joueurs doivent avoir de l'expérience dans ce jeu. `result` : celui du premier. */
-export async function rate(gameId, firstId, secondId, result) {
+/** `result` : celui du premier. `onlyLosses` : personne ne gagne de points, mais on peut en perdre. */
+export async function rate(gameId, firstId, secondId, result, onlyLosses = false) {
+	// Une partie trop courte ne donne pas d'expérience : ces lignes peuvent manquer.
+	if (onlyLosses) for (const playerId of [firstId, secondId].sort()) await addExperience(playerId, gameId, 0);
 	// Toujours dans le même ordre : deux parties qui finissent ensemble ne s'attendent pas l'une l'autre.
 	const lines = await db.rows(
 		`SELECT player_id, COALESCE(rating, ${FIRST_RATING}) AS rating FROM score
@@ -80,6 +82,7 @@ export async function rate(gameId, firstId, secondId, result) {
 	const ratings = Object.fromEntries(lines.map(line => [line.player_id, line.rating]));
 	const gain = ratingGain(ratings[firstId], ratings[secondId], result);
 	for (const [playerId, points] of [[firstId, gain], [secondId, -gain]]) {
+		if (onlyLosses && points >= 0) continue;
 		await db.run(
 			'UPDATE score SET rating = :rating WHERE player_id = :playerId AND game_id = :gameId',
 			{ playerId, gameId, rating: ratings[playerId] + points },

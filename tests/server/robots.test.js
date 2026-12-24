@@ -47,6 +47,9 @@ test('une partie rapporte ses caps une fois', async () => {
 	await start();
 	await site.wait(5);
 	assert.equal((await win()).caps, 0, 'personne ne joue si vite');
+	assert.equal((await win()).isShort, true);
+	await site.wait(20);
+	assert.equal((await win()).caps, 0, 'moins de 30 secondes');
 	await site.wait(10);
 	assert.equal((await win()).caps, 1);
 	assert.equal((await win()).caps, 0, 'la même partie');

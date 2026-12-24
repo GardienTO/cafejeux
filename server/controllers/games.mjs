@@ -6,7 +6,7 @@ import { GAMES, prototypes, releasedGames, sharedOptions } from '../game/games.m
 import { joinQueue, leaveQueue, queuedPlayers, waitingDuel } from '../game/matchmaker.mjs';
 import { findPlayers } from '../game/players.mjs';
 import { updateDuel } from '../game/referee.mjs';
-import { nextPrize, robotLimit, startRobotGame, winRobotGame } from '../game/robots.mjs';
+import { isRobotGameShort, nextPrize, robotLimit, startRobotGame, winRobotGame } from '../game/robots.mjs';
 import { experienceIn, ranking as readRanking, rankingPages, scoresOf } from '../game/scores.mjs';
 import { currentPlayer } from '../guards.mjs';
 
@@ -84,4 +84,7 @@ export async function startRobot(req, res) {
 	await startRobotGame(req.player.id, req.query.integer('level'));
 	res.data({ caps: await nextPrize(req.player.id), limit: robotLimit() });
 }
-export async function winRobot(req, res) { res.data({ caps: await winRobotGame(req.player.id), limit: robotLimit() }); }
+export async function winRobot(req, res) {
+	const isShort = await isRobotGameShort(req.player.id);
+	res.data({ caps: await winRobotGame(req.player.id), limit: robotLimit(), isShort });
+}

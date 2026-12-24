@@ -148,9 +148,11 @@ class DuelTable extends HTMLElement {
 
 	async #showPrize() {
 		if (this.#robotVictory !== null) {
-			const { caps } = await this.#robotVictory;
+			const { caps, isShort } = await this.#robotVictory;
 			if (caps > 0) {
 				this.#view.showPrize(caps);
+			} else if (isShort) {
+				this.#view.showTooShort();
 			}
 		}
 	}
