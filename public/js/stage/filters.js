@@ -5,6 +5,7 @@
 
 /** Lumière que personne ne peut voir. */
 const FAINT = 0.001;
+const TO_PART = 1 / 255;
 
 /** Distance en pixels jusqu'où un filtre peut dessiner : horizontale et verticale. */
 export function marginOf(filter, scale) {
@@ -64,11 +65,12 @@ function blurColors({ data, width, height }, { blurX, blurY, quality }, scale) {
 	const [red, green, blue, alpha] = planes;
 	for (let i = 0, j = 0; i < count; i++, j += 4) {
 		// Les pixels transparents ne doivent pas donner leur couleur aux autres.
-		const part = data[j + 3] / 255;
+		const opacity = data[j + 3];
+		const part = opacity * TO_PART;
 		red[i] = data[j] * part;
 		green[i] = data[j + 1] * part;
 		blue[i] = data[j + 2] * part;
-		alpha[i] = data[j + 3];
+		alpha[i] = opacity;
 	}
 	const size = { width, height, blurX: blurX * scale, blurY: blurY * scale, quality };
 	planes.forEach(plane => blur(plane, size));
@@ -129,7 +131,7 @@ function glow({ data, width, height }, filter, scale, dx, dy) {
 /** Listes réutilisées : un jeu peut faire cent effets par seconde. */
 const lists = [];
 /** Places dans ces listes ; les quatre premières sont pour les couleurs. */
-const [SMALL, SPARE, SUMS] = [4, 5, 6];
+const [SMALL, SPARE, SUMS, NOTHING] = [4, 5, 6, 7];
 
 /** @return {Float32Array} garde le contenu de la dernière fois */
 function borrow(place, length) {
@@ -141,6 +143,15 @@ function borrow(place, length) {
 
 /** Un flou cache les détails : un grand est fait sur une image plus petite, où il couvre encore ce nombre de pixels. */
 const ENOUGH_PIXELS = 8;
+/** Pareil quand c'est le navigateur qui agrandit. */
+const SMOOTH_PIXELS = 5;
+const MAX_STEP = 4;
+
+/** Un grand flou est fait sur une image plus petite : nombre de fois. */
+export function findStep(filters, scale) {
+	const sizes = filters.flatMap(({ type, blurX, blurY }) => (type === 'Blur' ? [blurX, blurY] : [0]));
+	return sizes.length === 0 ? 1 : Math.max(1, Math.min(MAX_STEP, Math.floor((Math.min(...sizes) * scale) / SMOOTH_PIXELS)));
+}
 
 /** Vrai si une partie de l'image donne les mêmes pixels que l'image entière. */
 export function isLocal({ type, blurX, blurY }, scale) {
@@ -158,10 +169,11 @@ function blur(plane, { width, height, blurX, blurY, quality }) {
 	const small = borrow(SMALL, columns * rows).fill(0);
 	for (let y = 0; y < height; y++) {
 		const row = Math.floor(y / ky) * columns;
-		for (let column = 0, x = 0; column < columns; column++) {
+		const last = (y + 1) * width;
+		for (let column = 0, i = y * width; column < columns; column++) {
 			let sum = 0;
-			for (const end = Math.min(width, x + kx); x < end; x++) {
-				sum += plane[y * width + x];
+			for (const end = Math.min(last, i + kx); i < end; i++) {
+				sum += plane[i];
 			}
 			small[row + column] += sum;
 		}
@@ -174,19 +186,27 @@ function blur(plane, { width, height, blurX, blurY, quality }) {
 }
 
 function enlarge(small, columns, rows, plane, width, height, kx, ky) {
+	const line = borrow(SUMS, columns);
 	for (let y = 0; y < height; y++) {
 		const v = Math.max(0, Math.min(rows - 1, (y + 0.5) / ky - 0.5));
 		const top = Math.floor(v) * columns;
 		const bottom = Math.min(rows - 1, Math.floor(v) + 1) * columns;
 		const down = v - Math.floor(v);
-		for (let x = 0; x < width; x++) {
-			const u = Math.max(0, Math.min(columns - 1, (x + 0.5) / kx - 0.5));
-			const left = Math.floor(u);
-			const right = Math.min(columns - 1, left + 1);
-			const across = u - left;
-			plane[y * width + x] =
-				(small[top + left] * (1 - across) + small[top + right] * across) * (1 - down) +
-				(small[bottom + left] * (1 - across) + small[bottom + right] * across) * down;
+		for (let column = 0; column < columns; column++) {
+			line[column] = small[top + column] * (1 - down) + small[bottom + column] * down;
+		}
+		// Entre les milieux de deux colonnes, la valeur change toujours d'autant.
+		let i = y * width;
+		for (let column = -1; column < columns; column++) {
+			const left = line[Math.max(0, column)];
+			const step = (line[Math.min(columns - 1, column + 1)] - left) / kx;
+			const start = Math.ceil((column + 0.5) * kx - 0.5);
+			const end = Math.min(width, Math.ceil((column + 1.5) * kx - 0.5));
+			let value = left + step * (start + 0.5 - (column + 0.5) * kx);
+			for (let x = Math.max(0, start); x < end; x++) {
+				plane[i++] = value;
+				value += step;
+			}
 		}
 	}
 }
@@ -216,16 +236,32 @@ function reachOf(size) {
 
 function blurRows(from, to, width, height, size) {
 	const [whole, part] = reachOf(size);
+	const share = 1 / size;
+	const reach = whole + 1;
+	// Au milieu, tous les voisins existent.
+	const first = Math.min(width, reach);
+	const last = Math.max(first, width - reach);
 	for (let start = 0; start < width * height; start += width) {
 		let sum = 0;
 		for (let x = 0; x <= whole && x < width; x++) {
 			sum += from[start + x];
 		}
-		for (let x = 0; x < width; x++) {
-			const after = x + whole + 1 < width ? from[start + x + whole + 1] : 0;
-			const before = x - whole - 1 >= 0 ? from[start + x - whole - 1] : 0;
-			to[start + x] = (sum + part * (before + after)) / size;
+		const move = x => {
+			const after = x + reach < width ? from[start + x + reach] : 0;
+			const before = x - reach >= 0 ? from[start + x - reach] : 0;
+			to[start + x] = (sum + part * (before + after)) * share;
 			sum += after - (x - whole >= 0 ? from[start + x - whole] : 0);
+		};
+		for (let x = 0; x < first; x++) {
+			move(x);
+		}
+		for (let i = start + first; i < start + last; i++) {
+			const after = from[i + reach];
+			to[i] = (sum + part * (from[i - reach] + after)) * share;
+			sum += after - from[i - whole];
+		}
+		for (let x = last; x < width; x++) {
+			move(x);
 		}
 	}
 }
@@ -233,19 +269,22 @@ function blurRows(from, to, width, height, size) {
 /** Dans l'ordre de la mémoire, bien plus vite que colonne par colonne. */
 function blurColumns(from, to, width, height, size) {
 	const [whole, part] = reachOf(size);
+	const share = 1 / size;
 	const sums = borrow(SUMS, width).fill(0);
+	const nothing = borrow(NOTHING, width).fill(0);
+	const lineAt = y => (y >= 0 && y < height ? from.subarray(y * width, (y + 1) * width) : nothing);
 	for (let y = 0; y <= whole && y < height; y++) {
 		for (let x = 0; x < width; x++) {
 			sums[x] += from[y * width + x];
 		}
 	}
 	for (let y = 0; y < height; y++) {
-		const [row, after, before, last] = [y, y + whole + 1, y - whole - 1, y - whole].map(line => line * width);
-		const [hasAfter, hasBefore, hasLast] = [y + whole + 1 < height, before >= 0, last >= 0];
+		const row = y * width;
+		const [after, before, last] = [y + whole + 1, y - whole - 1, y - whole].map(lineAt);
 		for (let x = 0; x < width; x++) {
-			const next = hasAfter ? from[after + x] : 0;
-			to[row + x] = (sums[x] + part * ((hasBefore ? from[before + x] : 0) + next)) / size;
-			sums[x] += next - (hasLast ? from[last + x] : 0);
+			const next = after[x];
+			to[row + x] = (sums[x] + part * (before[x] + next)) * share;
+			sums[x] += next - last[x];
 		}
 	}
 }

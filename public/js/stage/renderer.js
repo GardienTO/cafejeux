@@ -1,6 +1,6 @@
 import { SAME_COLORS, combine, combineColors, isSameList, joinBounds, moveBounds, scaleOf } from './geometry.js';
 import { tint } from './drawings.js';
-import { applyFilter, isLocal, marginOf } from './filters.js';
+import { applyFilter, findStep, isLocal, marginOf } from './filters.js';
 import { findChanges, readLook } from './looks.js';
 import { forDrawing, forReading } from './spares.js';
 
@@ -44,6 +44,11 @@ export class Surface {
 
 	draw(node) {
 		this.#draw(node, node.parent === null ? this.view : combine(this.view, node.parent.world), SAME_COLORS);
+	}
+
+	/** Dessine une partie du contenu d'un groupe. */
+	drawChildren(group, from, to) {
+		this.#drawList(group.children.slice(from, to), combine(this.view, group.world), SAME_COLORS);
 	}
 
 	/** Dessine un nœud comme s'il était ailleurs, avec d'autres couleurs et sans ses effets. */
@@ -163,9 +168,10 @@ export class Surface {
 		forDrawing.give(shape.canvas);
 	}
 
-	pasteOn(context, x, y) {
+	/** @param {number} step agrandissement */
+	pasteOn(context, x, y, step = 1) {
 		const { canvas, width, height } = this;
-		context.drawImage(canvas, 0, 0, width, height, x, y, width, height);
+		context.drawImage(canvas, 0, 0, width, height, x, y, width * step, height * step);
 	}
 
 	/** @return {number[]|null} x, y, largeur et hauteur communes à toutes les limites, en pixels entiers */
@@ -210,7 +216,7 @@ export class Surface {
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.globalAlpha = Math.max(0, Math.min(1, colors[3]));
 		context.globalCompositeOperation = OPERATIONS[node.blendMode] ?? 'source-over';
-		withColors(effect, colors).pasteOn(context, x + effect.x, y + effect.y);
+		withColors(effect, colors).pasteOn(context, x + effect.x * effect.step, y + effect.y * effect.step, effect.step);
 		context.restore();
 	}
 
@@ -290,7 +296,8 @@ export class Surface {
 	}
 
 	#canPatch(effect, { filters }) {
-		return effect.surface !== null && filters.length > 0 && filters.every(filter => isLocal(filter, this.scale));
+		const isWritten = effect.surface !== null && effect.step === 1 && filters.length > 0;
+		return isWritten && filters.every(filter => isLocal(filter, this.scale));
 	}
 
 	/** Refait une partie d'un effet, avec ses voisins, dont elle dépend. */
@@ -326,6 +333,7 @@ export class Surface {
 			place,
 			spares,
 			bounds: node.bounds,
+			step: findStep(node.filters, this.scale),
 			surface: null,
 			tinted: null,
 			isWhole: true,
@@ -340,25 +348,31 @@ export class Surface {
 			effect.isWhole = isSameList(seen, box);
 			box = seen;
 		}
-		const [left, right, top, bottom] = box;
+		const { step } = effect;
+		const [left, right, top, bottom] = box.map((side, i) => (i % 2 === 0 ? Math.floor(side / step) : Math.ceil(side / step)));
 		if (right <= left || bottom <= top) {
 			return effect;
 		}
-		return Object.assign(effect, { surface: this.#drawEffect(node, turn, box, spares).surface, x: left, y: top });
+		const { surface } = this.#drawEffect(node, turn, [left, right, top, bottom], spares, step);
+		return Object.assign(effect, { surface, x: left, y: top });
 	}
 
-	/** @param {number[]} box gauche, droite, haut et bas, à partir de la place du nœud */
-	#drawEffect(node, turn, [left, right, top, bottom], spares) {
+	/**
+	 * @param {number[]} box gauche, droite, haut et bas, à partir de la place du nœud
+	 * @param {number} step pixels de la vue par pixel de l'effet
+	 */
+	#drawEffect(node, turn, [left, right, top, bottom], spares, step = 1) {
 		const [width, height] = [right - left, bottom - top];
 		const canvas = spares.take(width, height);
 		// Les masques se trouvent à partir de la place du nœud sur la scène.
-		const world = combine(this.view, node.world);
-		const surface = new Surface(canvas, move(this.view, -world[4] - left, -world[5] - top), width, height);
-		surface.#drawContent(node, [...turn, -left, -top], SAME_COLORS);
+		const view = this.view.map(value => value / step);
+		const world = combine(view, node.world);
+		const surface = new Surface(canvas, move(view, -world[4] - left, -world[5] - top), width, height);
+		surface.#drawContent(node, [...turn.map(value => value / step), -left, -top], SAME_COLORS);
 		let image = null;
 		if (node.filters.length > 0) {
 			image = surface.context.getImageData(0, 0, width, height);
-			node.filters.forEach(filter => applyFilter(image, filter, this.scale));
+			node.filters.forEach(filter => applyFilter(image, filter, this.scale / step));
 			surface.context.putImageData(image, 0, 0);
 		}
 		return { surface, canvas, image };

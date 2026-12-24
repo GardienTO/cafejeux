@@ -1,6 +1,8 @@
 import { platform } from './platform.js';
 
-const MAX_COUNT = 12;
+const MAX_COUNT = 64;
+/** En pixels, pour tous. */
+const MAX_AREA = 6_000_000;
 /** Combien de fois trop grand un canvas peut être. */
 const MAX_WASTE = 2;
 
@@ -8,8 +10,9 @@ const MAX_WASTE = 2;
  * Petits canvas réutilisés : un jeu peut en demander mille par seconde, et chaque nouveau coûte de la mémoire à la
  * carte graphique.
  */
-class Spares {
+export class Spares {
 	#canvases = [];
+	#area = 0;
 	#settings;
 
 	constructor(settings) {
@@ -28,6 +31,7 @@ class Spares {
 			return canvas;
 		}
 		const [canvas] = this.#canvases.splice(i, 1);
+		this.#area -= canvas.width * canvas.height;
 		const context = canvas.getContext('2d');
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.globalCompositeOperation = 'source-over';
@@ -37,8 +41,10 @@ class Spares {
 
 	give(canvas) {
 		this.#canvases.push(canvas);
-		if (this.#canvases.length > MAX_COUNT) {
-			this.#canvases.shift();
+		this.#area += canvas.width * canvas.height;
+		while (this.#canvases.length > MAX_COUNT || this.#area > MAX_AREA) {
+			const oldest = this.#canvases.shift();
+			this.#area -= oldest.width * oldest.height;
 		}
 	}
 }

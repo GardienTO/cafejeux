@@ -5,6 +5,7 @@ import { Bitmap } from '../../public/js/stage/bitmaps.js';
 import { NODE } from '../../public/js/stage/faces.js';
 import { applyFilter } from '../../public/js/stage/filters.js';
 import { ImageNode } from '../../public/js/stage/nodes.js';
+import { Spares } from '../../public/js/stage/spares.js';
 import { play } from '../support/stage.js';
 
 const WIDTH = 90;
@@ -115,7 +116,8 @@ async function showTerrain(size) {
 	for (let x = 20; x < size; x += 50) {
 		terrain.fill(x, 40 + (x % 70), 30, size - 150, 0xff40a060);
 	}
-	const node = root.face.createEmptyMovieClip('terrain', 1)[NODE];
+	const game = root.face.createEmptyMovieClip('game', 1)[NODE];
+	const node = game.face.createEmptyMovieClip('terrain', 1)[NODE];
 	node.face.filters = [language.create(language.globals.flash.filters.GlowFilter, 0, 1, 2, 2, 2)];
 	const canvas = createCanvas(400, 400);
 	const redo = () => node.add(new ImageNode(stage, terrain, false), 0);
@@ -171,4 +173,75 @@ test('la vue glisse sur un très grand terrain sans tout refaire', async () => {
 	redo();
 	assert.ok(draw().equals(last), 'la même image que si tout était refait');
 	assert.notEqual(node.effect, effect);
+});
+
+test('un grand flou est fait sur une image réduite, sans différence visible', async () => {
+	const { stage, wait } = await play('viewer', {
+		width: 100,
+		height: 100,
+		variables: { gfx: '0,0,0,0,0,0,0,0,2,0,0,0,3,0,3,6,6,0', avatarurl: 'avatar', dir: '0' },
+	});
+	await wait(10);
+	const { language, root } = stage;
+	const [node] = root.children;
+	const canvas = createCanvas(200, 200);
+	const draw = () => {
+		stage.render(canvas, [2, 0, 0]);
+		return canvas.getContext('2d').getImageData(0, 0, 200, 200).data;
+	};
+	node.face.filters = [language.create(language.globals.flash.filters.BlurFilter, 16, 16, 1)];
+	const reduced = draw();
+	assert.equal(node.effect.step, 4);
+	// Une matrice qui ne change rien empêche de réduire l'image.
+	const same = language.create(language.globals.flash.filters.ColorMatrixFilter);
+	node.face.filters = [...node.face.filters, same];
+	const exact = draw();
+	assert.equal(node.effect.step, 1);
+	const worst = exact.reduce((most, value, i) => Math.max(most, i % 4 === 3 ? Math.abs(value - reduced[i]) : 0), 0);
+	assert.ok(worst <= 12, `écart de ${worst}`);
+});
+
+test('la réserve sert à beaucoup de petits canvas, sans garder trop de pixels', () => {
+	const spares = new Spares({});
+	const used = Array.from({ length: 40 }, () => spares.take(50, 50));
+	used.forEach(canvas => spares.give(canvas));
+	for (let i = 0; i < 40; i++) {
+		assert.ok(used.includes(spares.take(45, 48)));
+	}
+	const large = Array.from({ length: 5 }, () => spares.take(1500, 1000));
+	large.forEach(canvas => spares.give(canvas));
+	assert.equal(spares.take(1500, 1000), large[1], 'le plus ancien est oublié');
+});
+
+test('un décor immobile est dessiné une seule fois', async () => {
+	const { node, terrain, draw } = await showTerrain(200);
+	const game = node.parent;
+	const front = game.face.createEmptyMovieClip('front', 2)[NODE];
+	front.add(new ImageNode(node.stage, new Bitmap(20, 20, true, 0xffff0000), false), 0);
+	let drawn = 0;
+	const { paint } = ImageNode.prototype;
+	node.children[0].paint = function count(...values) {
+		drawn++;
+		paint.apply(this, values);
+	};
+	const move = images => {
+		for (let i = 0; i < images; i++) {
+			front.face._x += 1;
+			draw();
+		}
+	};
+	node.face.filters = [];
+	move(20);
+	assert.ok(drawn < 12, `${drawn} dessins`);
+	const before = drawn;
+	move(20);
+	assert.equal(drawn, before);
+
+	game.face._x += 3;
+	draw();
+	assert.equal(drawn, before + 1, 'toute la scène tremble');
+	terrain.fill(0, 0, 200, 200, 0xff0000ff);
+	const pixels = draw();
+	assert.equal(drawn, before + 2);
+	assert.deepEqual([...pixels.subarray(-4)], [0, 0, 255, 255], 'un changement se voit aussitôt');
 });

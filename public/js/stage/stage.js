@@ -1,3 +1,4 @@
+import { Backdrop } from './backdrop.js';
 import { NODE } from './faces.js';
 import { isSameList } from './geometry.js';
 import { Keyboard, Pointer } from './input.js';
@@ -38,6 +39,7 @@ export class Stage {
 	#names = 0;
 	#scripts = new Map();
 	#drawn = null;
+	#backdrop = new Backdrop();
 
 	/**
 	 * @param {object} options
@@ -344,7 +346,7 @@ export class Stage {
 		const context = canvas.getContext('2d');
 		context.setTransform(1, 0, 0, 1, 0, 0);
 		context.clearRect(0, 0, canvas.width, canvas.height);
-		new Surface(canvas, [scale / 20, 0, 0, scale / 20, x, y]).draw(this.root);
+		this.#backdrop.draw(new Surface(canvas, [scale / 20, 0, 0, scale / 20, x, y]), this.root, place);
 		return true;
 	}
 }
