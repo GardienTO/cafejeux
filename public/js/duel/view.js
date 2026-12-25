@@ -122,13 +122,24 @@ export class DuelView extends GamePanel {
 		} else {
 			this.#announce(`${start} et ne compte pas.`);
 		}
-		this.#announce('Vous restez en attente : si un joueur arrive, la vraie partie commence, pour un sucre.');
+		this.#announce("Si un joueur arrive, vous pourrez choisir de jouer avec lui.");
 	}
 
-	/** Une vraie partie remplace celle du robot dans quelques secondes. */
-	showArrival() {
-		this.playSound('_PartyStarted');
-		this.#announce("Un adversaire vient d'arriver ! Votre partie contre lui commence tout de suite, celle du robot s'arrête.");
+	showInvitation() {
+		this.playSound('_NewDefy');
+		if (this.isHidden()) {
+			this.#setTitle('Un adversaire a été trouvé !');
+		}
+		this.find('#invitation').hidden = false;
+	}
+
+	hideInvitation() {
+		this.#setTitle(null);
+		this.find('#invitation').hidden = true;
+	}
+
+	showGuestGone() {
+		this.#announce("Trop tard, cet adversaire n'est plus libre. Votre partie contre le robot continue.");
 	}
 
 	#announce(...contents) {

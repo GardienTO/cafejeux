@@ -13,6 +13,8 @@ const CONFIRMATION = 'Votre adversaire sera déclaré vainqueur. Êtes-vous sûr
 const MAX_REFUSALS = 3;
 /** Secondes sans un clic, contre un robot, avant de ne plus faire attendre personne. */
 const MAX_IDLE = 300;
+/** Secondes laissées aux joueurs contre un robot pour venir, avant qu'un robot vienne aussi pour celui qui cherche. */
+const STANDBY_DELAY = 10;
 const ROBOT_CONFIRMATION = 'Êtes-vous sûr de vouloir abandonner la partie contre le robot ?';
 
 /** Quand le site ne répond pas : une partie contre un robot n'en a pas besoin. */
@@ -29,6 +31,8 @@ class DuelTable extends HTMLElement {
 	#waited = 0;
 	#refusals = 0;
 	#clickedAt = 0;
+	/** Dernière partie proposée, même après la réponse. */
+	#invitation = null;
 	#lastFrame = 0;
 
 	/** Partie cherchée ou jouée. Un vrai adversaire prend la place d'un robot. */
@@ -37,19 +41,22 @@ class DuelTable extends HTMLElement {
 		return isBusy && this.#robotTable === null ? Number(this.dataset.game) : null;
 	}
 
-	/** Jeu où le joueur attend encore quelqu'un, pendant sa partie contre un robot. */
-	get waitingGame() {
-		const isWaiting = this.#robotTable !== null && this.isPlaying && this.#waited - this.#clickedAt < MAX_IDLE;
-		return isWaiting ? Number(this.dataset.game) : null;
+	/** Contre un robot, le joueur attend encore quelqu'un. */
+	get isOnStandby() {
+		return this.#robotTable !== null && this.isPlaying && this.#waited - this.#clickedAt < MAX_IDLE;
 	}
 
-	/** Rend false quand il n'y a pas de partie contre un robot à remplacer. */
-	announceOpponent() {
-		if (this.#robotTable === null || !this.isPlaying) {
-			return false;
+	/** Quelqu'un veut jouer avec ce joueur, ou plus personne si `id` est null. */
+	showInvitation(id) {
+		if (id === this.#invitation || (id !== null && !this.isOnStandby)) {
+			return;
 		}
-		this.#view.showArrival();
-		return true;
+		this.#invitation = id;
+		if (id === null) {
+			this.#view.hideInvitation();
+		} else {
+			this.#view.showInvitation();
+		}
 	}
 
 	get isUsed() {
@@ -115,6 +122,13 @@ class DuelTable extends HTMLElement {
 					this.#reload();
 				}
 				break;
+			case 'accept':
+				this.#accept();
+				break;
+			case 'decline':
+				this.#view.hideInvitation();
+				server.declineInvitation();
+				break;
 			case 'rules':
 				this.#view.toggleRules();
 				break;
@@ -147,7 +161,7 @@ class DuelTable extends HTMLElement {
 		}
 		this.#requesting = true;
 		try {
-			const { duel, sugar } = await server.search(this.dataset.game);
+			const { duel, sugar, hasStandby } = await server.search(this.dataset.game);
 			this.#refusals = 0;
 			window.js.App.updateMoney(sugar.bought, sugar.free);
 			if (duel !== null && this.#searching) {
@@ -155,8 +169,11 @@ class DuelTable extends HTMLElement {
 			} else if (duel !== null) {
 				// Le joueur est parti pendant que la réponse arrivait.
 				server.leave(duel.id);
-			} else if (this.#waited >= Number(this.dataset.robotDelay) && this.#view.wantsRobot) {
-				await this.#playWithRobot();
+			} else {
+				const delay = Math.max(Number(this.dataset.robotDelay), hasStandby ? STANDBY_DELAY : 0);
+				if (this.#waited >= delay && this.#view.wantsRobot) {
+					await this.#playWithRobot();
+				}
 			}
 		} catch (error) {
 			if (error.status === 401) {
@@ -205,12 +222,12 @@ class DuelTable extends HTMLElement {
 		const [files, { RobotTable }, prize] = await Promise.all([
 			loadFiles(file),
 			import('./robot-table.js'),
-			server.startRobot(rank).catch(() => NO_PRIZE),
+			server.startRobot(rank, game).catch(() => NO_PRIZE),
 		]);
 		if (!this.#searching) {
 			return;
 		}
-		// Le joueur attend toujours : js/live/news.js le dit au site, et ouvre la vraie partie quand quelqu'un arrive.
+		// Le joueur attend toujours : js/live/news.js le dit au site, et montre qui veut jouer avec lui.
 		this.#clickedAt = this.#waited;
 		this.#robotTable = new RobotTable({
 			game: Number(game),
@@ -225,6 +242,16 @@ class DuelTable extends HTMLElement {
 			},
 		});
 		this.#play(this.#robotTable.duel, this.#robotTable.server, { level, prize });
+	}
+
+	async #accept() {
+		this.#view.hideInvitation();
+		const { started } = await server.acceptInvitation().catch(() => ({ started: false }));
+		if (started) {
+			this.#reload();
+		} else {
+			this.#view.showGuestGone();
+		}
 	}
 
 	#play(duel, link, robot = null) {
@@ -260,6 +287,7 @@ class DuelTable extends HTMLElement {
 	/** Une partie contre un robot est finie : personne ne doit plus arriver. */
 	#stopWaiting() {
 		if (this.#robotTable !== null) {
+			this.#view.hideInvitation();
 			server.cancelSearch();
 		}
 	}

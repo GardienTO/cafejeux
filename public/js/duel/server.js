@@ -29,6 +29,8 @@ async function request(path, method = 'POST', body = undefined, options = {}) {
 export const server = {
 	search: game => request(`duel/search/${game}`),
 	cancelSearch: () => navigator.sendBeacon('duel/search/cancel'),
+	acceptInvitation: () => request('duel/invitation/accept'),
+	declineInvitation: () => navigator.sendBeacon('duel/invitation/decline'),
 	/** `from` : nombre de messages déjà reçus. */
 	news: (id, from) => request(`duel/${id}?from=${from}`, 'GET'),
 	send: (id, position, payload) => request(`duel/${id}/messages/${position}`, 'POST', payload),
@@ -37,7 +39,7 @@ export const server = {
 	/** Marche même pendant la fermeture de la page. */
 	leave: id => navigator.sendBeacon(`duel/${id}/leave`),
 	/** Rendent les caps d'une victoire contre un robot, et la limite du jour. */
-	startRobot: level => request(`robot/start?level=${level}`),
+	startRobot: (level, game) => request(`robot/start?level=${level};game=${game}`),
 	beatRobot: () => request('robot/win', 'POST', undefined, { keepalive: true }),
 	recording: (id, from) => request(`party/${id}/messages?from=${from}`, 'GET'),
 };

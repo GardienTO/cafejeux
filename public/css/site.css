@@ -202,6 +202,47 @@ duel-recording .gameClient {
 	grid-area: names;
 }
 
+/* Par-dessus les messages, pour que rien ne se décale. */
+.game #historyContainer {
+	position: relative;
+}
+
+.game #invitation {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	padding: 8px 6px 4px;
+	background: #403a43;
+	border: 1px solid #ea9b62;
+	border-radius: 7px;
+}
+
+.game #invitation[hidden] {
+	display: none;
+}
+
+.game #invitation p {
+	margin: 0 0 6px;
+	text-align: center;
+}
+
+.game #invitation p.help {
+	font-size: 12.5px;
+}
+
+.game #invitation .answers {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+}
+
+.game #invitation a.button {
+	width: auto;
+	margin: 0 0 4px;
+	padding-right: 10px;
+}
+
 :is(.game.wide, .largeGame .game) .chrono {
 	grid-area: clocks;
 }

@@ -76,27 +76,67 @@ test("les autres voient qu'un joueur attend, jusqu'à son départ", async () => 
 	const waiting = async name => (await site.news(name)).waiting;
 	const badge = async name => /<span class="waitingPlayer" data-game="5"([^>]*)>/.exec(await site.visit(name, 'game'))[1];
 	await search('Alice', 5);
-	assert.deepEqual(await waiting('Bob'), [5]);
+	assert.deepEqual(await waiting('Bob'), { 5: 1 });
 	assert.equal(await badge('Bob'), '');
-	assert.deepEqual(await waiting('Alice'), [], 'pas pour elle-même');
+	assert.deepEqual(await waiting('Alice'), {}, 'pas pour elle-même');
 	assert.match(await badge('Alice'), /hidden/);
 	await site.act('Alice', 'duel/search/cancel');
-	assert.deepEqual(await waiting('Bob'), []);
+	assert.deepEqual(await waiting('Bob'), {});
 	await search('Alice', 5);
 	await site.wait(16);
-	assert.deepEqual(await waiting('Bob'), [], 'page fermée');
+	assert.deepEqual(await waiting('Bob'), {}, 'page fermée');
 });
-test("contre un robot, un joueur attend toujours, et sa vraie partie l'attend", async () => {
-	await search('Alice', 5);
+const playRobot = async name => {
+	await search(name, 5);
+	await site.json(name, 'POST', 'robot/start?level=1;game=5');
+};
+const invitationOf = async name => (await site.news(name, '?standby=1')).invitation;
+const accept = async name => (await site.json(name, 'POST', 'duel/invitation/accept')).started;
+const sugarOf = async name => (await site.purse(name)).freeSugar;
+
+test('contre un robot, un joueur attend toujours', async () => {
+	await playRobot('Alice');
 	for (let i = 0; i < 4; i++) {
 		await site.wait(10);
-		await site.news('Alice', '?waiting=5');
+		assert.equal(await invitationOf('Alice'), null);
 	}
-	assert.deepEqual((await site.news('Bob')).waiting, [5]);
-	const { id } = await search('Bob', 5);
-	assert.equal((await site.news('Alice', '?waiting=5')).duel.id, id);
-	assert.deepEqual((await site.news('Carol')).waiting, [], 'elle ne se remet pas à attendre');
-	assert.equal((await search('Alice', 5)).id, id);
+	assert.deepEqual((await site.news('Bob')).waiting, { 5: 1 });
+	await search('Carol', 5);
+	assert.deepEqual((await site.news('Bob')).waiting, { 5: 2 });
+	await site.act('Alice', 'duel/search/cancel');
+	assert.deepEqual((await site.news('Bob')).waiting, { 5: 1 }, 'sa partie est finie');
+});
+test('le premier qui clique joue avec celui qui cherche', async () => {
+	await playRobot('Alice');
+	await playRobot('Carol');
+	const { duel, hasStandby } = await site.json('Bob', 'POST', 'duel/search/5');
+	assert.deepEqual([duel, hasStandby], [null, true]);
+	const sugar = await sugarOf('Alice');
+	for (const name of ['Alice', 'Carol']) assert.equal(typeof await invitationOf(name), 'number', 'sans dire qui');
+	assert.equal(await sugarOf('Alice'), sugar, 'rien à payer sans cliquer');
+
+	assert.deepEqual((await Promise.all(['Alice', 'Carol'].map(accept))).toSorted(), [false, true]);
+	const [winner, loser] = (await site.news('Alice')).duel ? ['Alice', 'Carol'] : ['Carol', 'Alice'];
+	assert.equal(await sugarOf(loser), sugar, 'trop tard : rien à payer');
+	assert.equal(await sugarOf(winner), sugar - 1);
+	assert.equal(await invitationOf(loser), null);
+	assert.equal((await search('Bob', 5)).id, (await search(winner, 5)).id);
+	assert.deepEqual((await site.news('Dave')).waiting, { 5: 1 }, 'le second attend toujours');
+});
+test("qui finit sa partie n'est plus dérangé par la même personne", async () => {
+	await playRobot('Alice');
+	await search('Bob', 5);
+	await site.act('Alice', 'duel/invitation/decline');
+	assert.equal(await invitationOf('Alice'), null);
+	assert.equal((await site.json('Bob', 'POST', 'duel/search/5')).hasStandby, false);
+	assert.deepEqual((await site.news('Bob')).waiting, {});
+	assert.deepEqual((await site.news('Carol')).waiting, { 5: 2 });
+	await site.act('Bob', 'duel/search/cancel');
+	await search('Carol', 5);
+	assert.ok(await invitationOf('Alice'), "Carol est quelqu'un d'autre");
+	await site.act('Carol', 'duel/search/cancel');
+	assert.equal(await invitationOf('Alice'), null);
+	assert.equal(await accept('Alice'), false, 'plus personne');
 });
 test('deux joueurs qui cherchent au même moment ont une seule partie', async () => {
 	await site.player('Alice');

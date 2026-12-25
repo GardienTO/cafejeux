@@ -83,6 +83,8 @@ export function createRouter() {
 	connected.get('/live', live.show);
 	connected.get('/smileyTip', chat.smileys);
 	connected.post('/duel/search/cancel', duels.cancel);
+	connected.post('/duel/invitation/accept', duels.accept);
+	connected.post('/duel/invitation/decline', duels.decline);
 	connected.post('/robot/start', games.startRobot);
 	connected.post('/robot/win', games.winRobot);
 	connected.get('/duel/:duel', duels.show);

@@ -3,7 +3,7 @@ import { found } from '../core/http.mjs';
 import { escapeJson } from '../core/text.mjs';
 import { runningDuels } from '../game/duels.mjs';
 import { GAMES, prototypes, releasedGames, sharedOptions } from '../game/games.mjs';
-import { joinQueue, leaveQueue, queuedPlayers, waitingDuel, waitingGames } from '../game/matchmaker.mjs';
+import { joinQueue, leaveQueue, queuedPlayers, standBy, waitingDuel, waitingPlayers } from '../game/matchmaker.mjs';
 import { findPlayers } from '../game/players.mjs';
 import { updateDuel } from '../game/referee.mjs';
 import { isRobotGameShort, nextPrize, robotLimit, startRobotGame, winRobotGame } from '../game/robots.mjs';
@@ -13,7 +13,7 @@ import { currentPlayer } from '../guards.mjs';
 const DUELS_SHOWN = 50;
 
 export async function list(req, res) {
-	res.page('game/list', { games: releasedGames, prototypes, waiting: await waitingGames(req.player.id) });
+	res.page('game/list', { games: releasedGames, prototypes, waiting: await waitingPlayers(req.player.id) });
 }
 export async function show(req, res) {
 	const game = found(GAMES.get(req.params.id));
@@ -83,6 +83,8 @@ export async function local(req, res) {
 
 /** Ce que disent les navigateurs des parties contre un robot, jouées sans le site. */
 export async function startRobot(req, res) {
+	const game = GAMES.get(req.query.integer('game'));
+	if (game?.released) await standBy(game.id, req.player.id);
 	await startRobotGame(req.player.id, req.query.integer('level'));
 	res.data({ caps: await nextPrize(req.player.id), limit: robotLimit() });
 }

@@ -93,6 +93,14 @@
         <div id="history"></div>
         {{ include('chat/input.html.twig') }}
         <div id="rules" hidden="hidden"></div>
+        <div id="invitation" hidden="hidden">
+          <p><strong>Un adversaire a été trouvé !</strong></p>
+          <p class="help">Cette partie coûte un sucre.</p>
+          <div class="answers">
+            <a class="button b_play" href="#" data-action="accept">Jouer</a>
+            <a class="button b_back" href="#" data-action="decline">Finir ma partie</a>
+          </div>
+        </div>
       </template>
       <template data-name="client"><div class="gameClient"></div></template>
       <template data-name="over">

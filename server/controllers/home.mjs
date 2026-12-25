@@ -7,7 +7,7 @@ import { comeIn } from '../game/chat.mjs';
 import { contactsOf } from '../game/contacts.mjs';
 import { drinkOfDay } from '../game/drinks.mjs';
 import { GAMES, prototypes, releasedGames } from '../game/games.mjs';
-import { waitingGames } from '../game/matchmaker.mjs';
+import { waitingPlayers } from '../game/matchmaker.mjs';
 import { countUnread } from '../game/messages.mjs';
 import { latestNews } from '../game/news.mjs';
 import { nextStep } from '../game/players.mjs';
@@ -70,7 +70,7 @@ export async function index(req, res) {
 		drinks: player === null ? [] : await drinksOf(player.id),
 		games: releasedGames,
 		prototypes,
-		waiting: player === null ? [] : await waitingGames(player.id),
+		waiting: player === null ? {} : await waitingPlayers(player.id),
 		refused: req.query.text('login') === 'refused',
 	});
 }

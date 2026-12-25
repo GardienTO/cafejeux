@@ -338,3 +338,11 @@ CREATE TABLE IF NOT EXISTS staff_log (
   done_at BIGINT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS staff_log_player ON staff_log (player_id, id);
+
+-- Joueurs qui attendent quelqu'un en jouant contre un robot. `declined_id` est le dernier avec qui ils n'ont pas voulu jouer.
+CREATE TABLE IF NOT EXISTS duel_standby (
+  player_id VARCHAR(36) PRIMARY KEY REFERENCES player (id) ON DELETE CASCADE,
+  game_id SMALLINT NOT NULL,
+  seen_at BIGINT NOT NULL,
+  declined_id VARCHAR(36) REFERENCES player (id) ON DELETE SET NULL
+);

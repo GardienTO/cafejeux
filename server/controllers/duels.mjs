@@ -4,7 +4,7 @@ import { found } from '../core/http.mjs';
 import { opponentOf } from '../game/duel.mjs';
 import { findDuel, messagesOf, recordingOf } from '../game/duels.mjs';
 import { GAMES } from '../game/games.mjs';
-import { cancelSearch, search as searchDuel } from '../game/matchmaker.mjs';
+import { acceptInvitation, cancelSearch, declineInvitation, hasStandby, search as searchDuel } from '../game/matchmaker.mjs';
 import { InvalidMessageError } from '../game/message-rules.mjs';
 import { findPlayer, findPlayers } from '../game/players.mjs';
 import { findPurse } from '../game/purses.mjs';
@@ -37,10 +37,20 @@ export async function search(req, res) {
 	if (duel === 'no-sugar') return res.status(402).data({});
 	if (duel?.seatOf(req.player.id) === 1) duel = await prepareDuel(duel);
 	const { freeSugar, boughtSugar } = await findPurse(req.player.id);
-	res.data({ duel: duel && await describe(duel, req.player), sugar: { free: freeSugar, bought: boughtSugar } });
+	res.data({
+		duel: duel && await describe(duel, req.player),
+		hasStandby: duel === null && await hasStandby(game.id, req.player.id),
+		sugar: { free: freeSugar, bought: boughtSugar },
+	});
 }
 export async function cancel(req, res) {
 	await cancelSearch(req.player.id);
+	res.data({});
+}
+/** Réponse d'un joueur contre un robot : sa page s'ouvre alors sur la vraie partie. */
+export async function accept(req, res) { res.data({ started: await acceptInvitation(req.player.id) !== null }); }
+export async function decline(req, res) {
+	await declineInvitation(req.player.id);
 	res.data({});
 }
 

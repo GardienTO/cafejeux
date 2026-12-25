@@ -25,15 +25,48 @@ export const queuedPlayers = () => db.column(
 	'SELECT player_id FROM duel_queue WHERE seen_at >= :limit ORDER BY joined_at, player_id', { limit: now() - MAX_QUEUE_SILENCE },
 );
 
-export const cancelSearch = playerId => db.run('DELETE FROM duel_search WHERE player_id = :playerId', { playerId });
-/** Ids des jeux où quelqu'un d'autre attend un adversaire. */
-export const waitingGames = playerId => db.column(
-	'SELECT game_id FROM duel_search WHERE player_id <> :playerId AND seen_at >= :limit ORDER BY game_id',
+export async function cancelSearch(playerId) {
+	await db.run('DELETE FROM duel_search WHERE player_id = :playerId', { playerId });
+	await db.run('DELETE FROM duel_standby WHERE player_id = :playerId', { playerId });
+}
+/** Nombre d'autres joueurs qui attendent, par id de jeu. Un joueur ne voit plus ceux qui lui ont dit non. */
+export async function waitingPlayers(playerId) {
+	const games = await db.shapes(
+		`SELECT game_id, COUNT(*) AS players FROM (
+		   SELECT game_id FROM duel_search WHERE player_id <> :playerId AND seen_at >= :limit
+		   UNION ALL
+		   SELECT game_id FROM duel_standby WHERE player_id <> :playerId AND seen_at >= :limit AND declined_id IS DISTINCT FROM :playerId
+		 ) AS waiting GROUP BY game_id`,
+		{ playerId, limit: now() - MAX_SEARCH_SILENCE },
+	);
+	return Object.fromEntries(games.map(({ gameId, players }) => [gameId, players]));
+}
+
+/** Un robot vient : le joueur ne cherche plus, mais on peut encore lui proposer une partie. */
+export const standBy = (gameId, playerId) => db.transaction(async () => {
+	await cancelSearch(playerId);
+	await db.run(
+		`INSERT INTO duel_standby (player_id, game_id, seen_at) VALUES (:playerId, :gameId, :now)
+		 ON CONFLICT (player_id) DO NOTHING`, { playerId, gameId, now: now() },
+	);
+});
+export const stayOnStandby = playerId => db.run('UPDATE duel_standby SET seen_at = :now WHERE player_id = :playerId', { playerId, now: now() });
+/** Vrai si des joueurs contre un robot peuvent encore répondre à celui qui cherche. */
+export const hasStandby = async (gameId, playerId) => await db.count(
+	`SELECT COUNT(*) FROM duel_standby
+	 WHERE game_id = :gameId AND player_id <> :playerId AND seen_at >= :limit AND declined_id IS DISTINCT FROM :playerId`,
+	{ gameId, playerId, limit: now() - MAX_SEARCH_SILENCE },
+) > 0;
+/** Début de la recherche à laquelle ce joueur peut répondre, ou null. Tous ceux du même jeu la voient. */
+export const invitationOf = playerId => db.value(
+	`SELECT duel_search.started_at FROM duel_standby JOIN duel_search ON duel_search.game_id = duel_standby.game_id
+	 WHERE duel_standby.player_id = :playerId AND duel_search.player_id <> :playerId AND duel_search.seen_at >= :limit
+	   AND declined_id IS DISTINCT FROM duel_search.player_id`,
 	{ playerId, limit: now() - MAX_SEARCH_SILENCE },
 );
-/** Pendant une partie contre un robot. Sans effet si un adversaire vient d'arriver. */
-export const keepWaiting = (gameId, playerId) => db.run(
-	'UPDATE duel_search SET seen_at = :now WHERE game_id = :gameId AND player_id = :playerId', { gameId, playerId, now: now() },
+export const declineInvitation = playerId => db.run(
+	`UPDATE duel_standby SET declined_id = duel_search.player_id FROM duel_search
+	 WHERE duel_standby.player_id = :playerId AND duel_search.game_id = duel_standby.game_id`, { playerId },
 );
 /** Prend le joueur en attente, pour que personne d'autre ne le puisse. */
 const takeWaiting = (gameId, playerId) => db.value(
@@ -81,6 +114,12 @@ export const startDuel = ({ gameId, kind, tableId = null, ids }) => db.transacti
 	await lockPlayers(ids);
 	for (const id of ids) if (await isBusy(id) || !(await findPurse(id)).hasSugar) return null;
 	return create({ gameId, kind, tableId, ids, payers: ids });
+});
+/** Le premier qui accepte joue. Rend null pour les suivants, ou si celui qui cherchait est parti. */
+export const acceptInvitation = playerId => db.transaction(async () => {
+	const gameId = await db.value('SELECT game_id FROM duel_standby WHERE player_id = :playerId', { playerId });
+	const opponentId = gameId === null ? null : await takeWaiting(gameId, playerId);
+	return opponentId === null ? null : startDuel({ gameId, kind: 'bar', ids: [playerId, opponentId] });
 });
 async function startWithQueue(gameId, playerId) {
 	for (const opponentId of await queuedPlayers()) {
