@@ -16,6 +16,7 @@ export class News {
 	#requesting = false;
 	#mustAskAgain = false;
 	#stopped = false;
+	#paused = false;
 	#lastMessage = null;
 	#challengesShown = false;
 	#challenges = null;
@@ -44,7 +45,7 @@ export class News {
 	}
 
 	async ask() {
-		if (this.#requesting || this.#stopped) {
+		if (this.#requesting || this.#stopped || this.#paused) {
 			this.#mustAskAgain = this.#requesting;
 			return;
 		}
@@ -53,6 +54,9 @@ export class News {
 		let news;
 		try {
 			news = await this.#server.news(this.#lastMessage, this.#chat.party);
+			if (this.#paused) {
+				return;
+			}
 			this.#client.connected(news !== null);
 		} catch {
 			this.#client.connected(false);
@@ -71,6 +75,12 @@ export class News {
 			this.#mustAskAgain = false;
 			await this.ask();
 		}
+	}
+
+	/** Une autre fenêtre a la main : voir windows.js. */
+	setPaused(isPaused) {
+		this.#paused = isPaused;
+		return this.ask();
 	}
 
 	setChallengesShown(isShown) {

@@ -27,6 +27,9 @@ ligne, tourne dans un fil à part du même programme.
 `js/live/refresh.js` recharge la page ouverte dès que le joueur ne fait rien depuis 20 secondes ou regarde un autre onglet,
 jamais pendant une partie ni sur un élément `data-unsaved`.
 
+Comme sur le site d'origine, une seule fenêtre a la main (`js/live/windows.js`) : les autres s'arrêtent et proposent de se
+reconnecter, sauf celle où une partie se joue. Cela ne concerne que les fenêtres d'un même navigateur.
+
 ## Connexion des joueurs
 
 `controllers/etwin.mjs` suit le parcours OAuth 2 d'Eternaltwin : un `state` aléatoire, utilisable une seule fois, puis un jeton

@@ -25,7 +25,7 @@ export function createClient(js) {
 	});
 }
 
-export function connect(client, { chat, news, page }) {
+export function connect(client, { chat, news, page, windows }) {
 	Object.assign(client, {
 		_displayChatRoom: room => {
 			chat.show(room);
@@ -61,6 +61,6 @@ export function connect(client, { chat, news, page }) {
 		_hideGame: nothing,
 		_cancelParty: nothing,
 		_disconnect: nothing,
-		_autoReconnect: () => news.ask(),
+		_autoReconnect: () => windows?.takeOver(),
 	});
 }

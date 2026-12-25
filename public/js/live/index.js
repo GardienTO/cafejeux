@@ -5,6 +5,7 @@ import { News } from './news.js';
 import { createPage } from './page.js';
 import { RoomFile } from './room-file.js';
 import { server } from './server.js';
+import { Windows } from './windows.js';
 
 const MACROS = ['chat', 'defy', 'game', 'global'];
 
@@ -17,19 +18,22 @@ const page = createPage(js);
 const file = new RoomFile({ haxe: window.haxe, types: window, find: () => document.getElementById('rooms') });
 const chat = new Chat({ client, page, file, server, me: Number(document.body.dataset.player) });
 const news = new News({ client, page, chat, server });
-connect(client, { chat, news, page });
+const { player } = document.body.dataset;
+const windows = player ? new Windows({ channel: new BroadcastChannel(`cafejeux-${player}`), client, page, news }) : null;
+connect(client, { chat, news, page, windows });
 file.install({
 	onReady: room => chat.draw(room),
 	onMove: (room, seat) => chat.move(room, seat),
 	onLoad: url => js.XmlHttp.get(url),
 });
 
-if (document.body.dataset.player) {
+if (player) {
+	page.showRefreshWarning();
 	chat.block(document.body.dataset.blocked.split(';').map(Number));
 	loadMacros().then(() => {
 		client.connecting();
 		new Worker('js/ticker.js').onmessage = () => news.tick();
-		news.ask();
+		windows.takeOver();
 	});
 }
 

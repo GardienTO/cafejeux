@@ -719,6 +719,12 @@ a.contactButton {
 	background-image: url('../img/icons/small_act_no.gif');
 }
 
+/* Visible même quand la page a défilé. */
+.sitePopup {
+	position: fixed;
+	left: 0;
+}
+
 /* Même image que small_ad.gif, dont les bloqueurs de publicité peuvent refuser le nom. */
 a.b_ad {
 	background-image: url('../img/icons/small_screen.gif');

@@ -1,6 +1,6 @@
 /** Ce que la connexion en direct lit et change dans la page. Les tests le remplacent. */
 import { playSound } from '../sound.js';
-import { Refresh } from './refresh.js';
+import { Refresh, isRefreshed } from './refresh.js';
 
 const byId = id => document.getElementById(id);
 
@@ -15,6 +15,22 @@ export function createPage(js) {
 		reload: () => js.App.reboot(),
 		refresh: version => refresh.update(version),
 
+		/** Le joueur vient d'actualiser la page. */
+		showRefreshWarning() {
+			const [navigation] = performance.getEntriesByType('navigation');
+			if (isRefreshed({ type: navigation?.type, wasDiscarded: document.wasDiscarded, storage: sessionStorage })) {
+				byId('refreshWarning').className = '';
+			}
+		},
+
+		showWindowWarning(html) {
+			const warning = byId('multipleLoginWarning');
+			warning.innerHTML = html;
+			warning.className = '';
+		},
+
+		isPlaying: () => document.querySelector('duel-table')?.isPlaying === true,
+		stopSearch: () => document.querySelector('duel-table')?.stopSearch(),
 		currentGame: () => document.querySelector('duel-table')?.currentGame ?? null,
 
 		addLine(html, isOld = false) {

@@ -69,6 +69,25 @@
       [ <a href="#help" onclick="js.XmlHttp.get('help',this); return false;">Voir l'aide de CaféJeux</a> ]
       Jeux et graphismes d'origine : Motion Twin. Projet bénévole de préservation, sans lien avec Motion Twin.
     </div>
+    {% if player is not null %}
+      {# Avertissements d'origine, que montre js/live/page.js. #}
+      <div class="hidden" id="refreshWarning">
+        <div class="sitePopup">
+          <div class="header"></div>
+          <div class="content">
+            <p>
+              <img alt="" src="img/icons/large_refresh.gif">
+              Attention, l'utilisation du bouton <strong>Actualiser</strong> du navigateur est déconseillée sur le Café Jeux.<br>
+              En effet, vous serez <strong>déconnecté(e)</strong> du site.
+            </p>
+            <a href="#" class="button" onclick="document.getElementById('refreshWarning').className='hidden'; return false;">Oups, je ne le referai plus ^^</a>
+          </div>
+          <div class="footer"></div>
+        </div>
+        <div class="black"></div>
+      </div>
+      <div class="hidden" id="multipleLoginWarning"></div>
+    {% endif %}
     <div class="hidden"><div id="haxe:trace"></div></div>
   </div>
 </body>

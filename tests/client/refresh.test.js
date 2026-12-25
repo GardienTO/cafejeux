@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { beforeEach, mock, test } from 'node:test';
-import { Refresh } from '../../public/js/live/refresh.js';
+import { Refresh, isRefreshed } from '../../public/js/live/refresh.js';
 
 let page, reloads, stored, refresh;
 
@@ -78,4 +78,14 @@ test('un navigateur qui ne garde rien ne se recharge pas sans fin', () => {
 	};
 	refresh = open({ getItem: refuse, setItem: refuse });
 	assert.equal(countReloads(), 0);
+});
+
+test("l'avertissement ne vient que si le joueur actualise lui-même", () => {
+	const warns = (type, wasDiscarded = false) => isRefreshed({ type, wasDiscarded, storage: memory });
+	assert.equal(warns('navigate'), false);
+	assert.equal(warns('reload'), true);
+	assert.equal(warns('reload', true), false, 'le navigateur avait oublié cet onglet');
+	assert.equal(countReloads('new'), 1);
+	assert.equal(warns('reload'), false, 'le site vient de se mettre à jour');
+	assert.equal(warns('reload'), true);
 });

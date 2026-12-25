@@ -7,6 +7,19 @@
 const QUIET_MS = 20_000;
 const SIGNS = ['pointerdown', 'pointermove', 'keydown', 'wheel'];
 const STORED = 'refreshedFor';
+const AUTOMATIC = 'automaticReload';
+
+/** Vrai quand le joueur a actualisé la page lui-même : ni le site après une mise à jour, ni le navigateur. */
+export function isRefreshed({ type, wasDiscarded, storage }) {
+	try {
+		const isAutomatic = Boolean(storage.getItem(AUTOMATIC));
+		storage.setItem(AUTOMATIC, '');
+		return type === 'reload' && !wasDiscarded && !isAutomatic;
+	} catch {
+		// Le navigateur ne garde rien : la page ne se recharge alors jamais toute seule.
+		return type === 'reload' && !wasDiscarded;
+	}
+}
 
 export class Refresh {
 	#document;
@@ -62,6 +75,7 @@ export class Refresh {
 				return false;
 			}
 			this.#storage.setItem(STORED, version);
+			this.#storage.setItem(AUTOMATIC, '1');
 			return true;
 		} catch {
 			// Le navigateur ne garde rien.

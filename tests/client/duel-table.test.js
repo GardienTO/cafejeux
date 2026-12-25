@@ -236,6 +236,35 @@ test("un robot vient après 5 secondes, si le joueur l'accepte", async () => {
 	assert.equal(page.ticker, null);
 });
 
+test("la recherche s'arrête quand une partie se joue dans une autre fenêtre", async () => {
+	const table = openTable();
+	const answer = globalThis.fetch;
+	globalThis.fetch = async url => {
+		await answer(url);
+		return new Response('{}', { status: 409 });
+	};
+	click(table, 'search');
+	await wait(8);
+	assert.equal(page.searches, 3);
+	assert.equal(page.ticker, null);
+	assert.equal(table.isUsed, false);
+	assert.match(table.querySelector('#infos .help').textContent, /dans une autre fenêtre/);
+});
+
+test('une fenêtre qui perd la main ne cherche plus', async () => {
+	const table = openTable();
+	const loaded = [];
+	js.XmlHttp = { get: path => loaded.push(path) };
+	table.stopSearch();
+	assert.deepEqual(loaded, [], 'elle ne cherchait rien');
+	click(table, 'search');
+	await wait(1);
+	table.stopSearch();
+	assert.deepEqual(page.beacons, ['duel/search/cancel']);
+	assert.deepEqual(loaded, [`game/${EXPANZ}`]);
+	assert.equal(page.ticker, null);
+});
+
 test("les administrateurs choisissent quand vient un robot", async () => {
 	const table = openTable();
 	table.dataset.robotDelay = '0';

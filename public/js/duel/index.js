@@ -9,6 +9,8 @@ import { server } from './server.js';
 import { DuelView } from './view.js';
 
 const CONFIRMATION = 'Votre adversaire sera déclaré vainqueur. Êtes-vous sûr de vouloir abandonner la partie ?';
+/** Secondes de refus, une partie étant ouverte ailleurs, avant de ne plus chercher. Une partie quittée se ferme avant. */
+const MAX_REFUSALS = 3;
 const ROBOT_CONFIRMATION = 'Êtes-vous sûr de vouloir abandonner la partie contre le robot ?';
 
 /** Quand le site ne répond pas : une partie contre un robot n'en a pas besoin. */
@@ -23,6 +25,7 @@ class DuelTable extends HTMLElement {
 	#robotTable = null;
 	#robotVictory = null;
 	#waited = 0;
+	#refusals = 0;
 	#lastFrame = 0;
 
 	/** Partie cherchée ou jouée. Un vrai adversaire prend la place d'un robot. */
@@ -33,6 +36,18 @@ class DuelTable extends HTMLElement {
 
 	get isUsed() {
 		return this.#searching || this.#game !== null;
+	}
+
+	get isPlaying() {
+		return this.#game?.isRunning === true;
+	}
+
+	/** Une autre fenêtre a la main. */
+	stopSearch() {
+		if (this.#searching && this.#game === null) {
+			this.#quit();
+			this.#reload();
+		}
 	}
 
 	connectedCallback() {
@@ -114,6 +129,7 @@ class DuelTable extends HTMLElement {
 		this.#requesting = true;
 		try {
 			const { duel, sugar } = await server.search(this.dataset.game);
+			this.#refusals = 0;
 			window.js.App.updateMoney(sugar.bought, sugar.free);
 			if (duel !== null && this.#searching) {
 				this.#play(duel, server);
@@ -132,6 +148,11 @@ class DuelTable extends HTMLElement {
 				this.#view.showNoSugar();
 			} else if (error.status === 409) {
 				this.#view.showSearchProblem('Vous avez déjà une partie en cours dans une autre fenêtre.');
+				// Sinon la recherche reprendrait toute seule après cette partie.
+				if (++this.#refusals >= MAX_REFUSALS) {
+					this.#searching = false;
+					this.#stop();
+				}
 			}
 			// Sinon le réseau est coupé : la prochaine demande peut réussir.
 		} finally {
