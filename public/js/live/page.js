@@ -31,6 +31,8 @@ export function createPage(js) {
 
 		isPlaying: () => document.querySelector('duel-table')?.isPlaying === true,
 		stopSearch: () => document.querySelector('duel-table')?.stopSearch(),
+		waitingGame: () => document.querySelector('duel-table')?.waitingGame ?? null,
+		announceOpponent: () => document.querySelector('duel-table')?.announceOpponent() === true,
 		currentGame: () => document.querySelector('duel-table')?.currentGame ?? null,
 
 		addLine(html, isOld = false) {
@@ -76,6 +78,13 @@ export function createPage(js) {
 				js.App.c.fill('defy', 'defy@icon', {});
 			} else {
 				icon.innerHTML = quietIcon;
+			}
+		},
+
+		/** Pastilles de la page des jeux. */
+		showWaitingPlayers(games) {
+			for (const badge of document.querySelectorAll('.waitingPlayer')) {
+				badge.hidden = !games.includes(Number(badge.dataset.game));
 			}
 		},
 

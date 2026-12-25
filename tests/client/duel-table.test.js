@@ -216,7 +216,8 @@ test("un robot vient après 5 secondes, si le joueur l'accepte", async () => {
 	await waitForRobot(table);
 	assert.equal(opponentOf(table), 'Robot');
 	assert.ok(page.texts.some(text => text.includes('au niveau difficile')));
-	assert.deepEqual(page.beacons, ['duel/search/cancel'], 'plus personne ne peut venir');
+	assert.deepEqual(page.beacons, [], "quelqu'un peut encore venir");
+	assert.equal(table.waitingGame, EXPANZ);
 	assert.equal(table.currentGame, null, 'sauf si une vraie partie vient de se faire : elle remplace le robot');
 	assert.equal(table.querySelector('#input'), null);
 	assert.deepEqual(page.rooms, []);
@@ -234,6 +235,22 @@ test("un robot vient après 5 secondes, si le joueur l'accepte", async () => {
 	click(table, 'abandon');
 	assert.deepEqual(page.beacons, ['duel/search/cancel']);
 	assert.equal(page.ticker, null);
+});
+
+test('contre un robot, un joueur absent ne fait plus attendre personne', async () => {
+	const table = openTable();
+	assert.equal(table.announceOpponent(), false, 'pas de partie à remplacer');
+	tick(table, true);
+	click(table, 'search');
+	await wait(5);
+	await waitForRobot(table);
+	assert.equal(table.announceOpponent(), true);
+	assert.ok(page.texts.some(text => text.includes("vient d'arriver")));
+
+	for (let second = 0; second < 300; second++) page.ticker.onmessage();
+	assert.equal(table.waitingGame, null);
+	tick(table, true);
+	assert.equal(table.waitingGame, EXPANZ, 'il est revenu');
 });
 
 test("la recherche s'arrête quand une partie se joue dans une autre fenêtre", async () => {

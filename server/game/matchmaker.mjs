@@ -26,6 +26,15 @@ export const queuedPlayers = () => db.column(
 );
 
 export const cancelSearch = playerId => db.run('DELETE FROM duel_search WHERE player_id = :playerId', { playerId });
+/** Ids des jeux où quelqu'un d'autre attend un adversaire. */
+export const waitingGames = playerId => db.column(
+	'SELECT game_id FROM duel_search WHERE player_id <> :playerId AND seen_at >= :limit ORDER BY game_id',
+	{ playerId, limit: now() - MAX_SEARCH_SILENCE },
+);
+/** Pendant une partie contre un robot. Sans effet si un adversaire vient d'arriver. */
+export const keepWaiting = (gameId, playerId) => db.run(
+	'UPDATE duel_search SET seen_at = :now WHERE game_id = :gameId AND player_id = :playerId', { gameId, playerId, now: now() },
+);
 /** Prend le joueur en attente, pour que personne d'autre ne le puisse. */
 const takeWaiting = (gameId, playerId) => db.value(
 	'DELETE FROM duel_search WHERE game_id = :gameId AND player_id <> :playerId AND seen_at >= :limit RETURNING player_id',

@@ -72,6 +72,32 @@ test('qui ne cherche plus est oublié', async () => {
 	assert.equal(await search('Alice', 5), null, 'Bob a fermé la page');
 	assert.ok(await search('Carol', 5), 'Alice a pris la place de Bob');
 });
+test("les autres voient qu'un joueur attend, jusqu'à son départ", async () => {
+	const waiting = async name => (await site.news(name)).waiting;
+	const badge = async name => /<span class="waitingPlayer" data-game="5"([^>]*)>/.exec(await site.visit(name, 'game'))[1];
+	await search('Alice', 5);
+	assert.deepEqual(await waiting('Bob'), [5]);
+	assert.equal(await badge('Bob'), '');
+	assert.deepEqual(await waiting('Alice'), [], 'pas pour elle-même');
+	assert.match(await badge('Alice'), /hidden/);
+	await site.act('Alice', 'duel/search/cancel');
+	assert.deepEqual(await waiting('Bob'), []);
+	await search('Alice', 5);
+	await site.wait(16);
+	assert.deepEqual(await waiting('Bob'), [], 'page fermée');
+});
+test("contre un robot, un joueur attend toujours, et sa vraie partie l'attend", async () => {
+	await search('Alice', 5);
+	for (let i = 0; i < 4; i++) {
+		await site.wait(10);
+		await site.news('Alice', '?waiting=5');
+	}
+	assert.deepEqual((await site.news('Bob')).waiting, [5]);
+	const { id } = await search('Bob', 5);
+	assert.equal((await site.news('Alice', '?waiting=5')).duel.id, id);
+	assert.deepEqual((await site.news('Carol')).waiting, [], 'elle ne se remet pas à attendre');
+	assert.equal((await search('Alice', 5)).id, id);
+});
 test('deux joueurs qui cherchent au même moment ont une seule partie', async () => {
 	await site.player('Alice');
 	await site.player('Bob');

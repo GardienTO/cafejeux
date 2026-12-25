@@ -32,6 +32,7 @@ const nothing = {
 	sent: null,
 	refusal: null,
 	queue: null,
+	waiting: [],
 	notice: null,
 	duel: null,
 };
@@ -67,6 +68,7 @@ beforeEach(() => {
 			'hideQueue',
 			'reload',
 			'showNotice',
+			'showWaitingPlayers',
 			'showFragment',
 			'refresh',
 		]),
@@ -76,6 +78,8 @@ beforeEach(() => {
 		isHidden: () => false,
 		isLoading: () => false,
 		currentGame: () => null,
+		waitingGame: () => null,
+		announceOpponent: () => false,
 	};
 	const file = recorder(events, ['showUsers', 'join', 'leave', 'move', 'speak', 'highlight', 'close']);
 	chat = new Chat({ client, page, file, server: recorder(events, ['say']), me: ME });
@@ -248,8 +252,8 @@ test('seuls les nouveaux messages sont demandés', async () => {
 	chat.show('party_ab');
 	await receive({});
 	assert.deepEqual(asked, [
-		[null, null],
-		[12, 'ab'],
+		[null, null, null],
+		[12, 'ab', null],
 	]);
 });
 
@@ -388,4 +392,24 @@ test("le fichier de la salle n'est appelé qu'une fois prêt", async () => {
 	file.close();
 	file.leave(2);
 	assert.deepEqual(calls, [['flashJsRemotingCall', '_cj_chat_group_7', 'api.+oD9l', [2, 'lol']]]);
+});
+
+test("les jeux où quelqu'un attend sont signalés, puis oubliés", async () => {
+	await receive({ waiting: [1, 5] });
+	await receive({});
+	assert.deepEqual(named('showWaitingPlayers'), [
+		['showWaitingPlayers', [1, 5]],
+		['showWaitingPlayers', []],
+	]);
+});
+
+test('contre un robot, le joueur attend toujours, puis il est prévenu avant de changer de partie', async context => {
+	context.mock.timers.enable({ apis: ['setTimeout'] });
+	page.waitingGame = () => 5;
+	page.announceOpponent = () => true;
+	await receive({ duel: { id: 'ab', game: 5, accepted: null } });
+	assert.equal(asked.at(-1)[2], 5);
+	assert.deepEqual(named('load'), []);
+	context.mock.timers.tick(3000);
+	assert.deepEqual(named('load'), [['load', 'game/5']]);
 });

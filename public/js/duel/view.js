@@ -122,6 +122,13 @@ export class DuelView extends GamePanel {
 		} else {
 			this.#announce(`${start} et ne compte pas.`);
 		}
+		this.#announce('Vous restez en attente : si un joueur arrive, la vraie partie commence, pour un sucre.');
+	}
+
+	/** Une vraie partie remplace celle du robot dans quelques secondes. */
+	showArrival() {
+		this.playSound('_PartyStarted');
+		this.#announce("Un adversaire vient d'arriver ! Votre partie contre lui commence tout de suite, celle du robot s'arrête.");
 	}
 
 	#announce(...contents) {

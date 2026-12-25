@@ -209,6 +209,8 @@ retrouve son sucre, et `game/audit.mjs` montre aux administrateurs qui est souve
 Si le joueur l'accepte, un robot prend la place de l'adversaire quand personne ne vient après 5 secondes (réglage
 `robot_delay`). Les joueurs de la file d'attente sont appelés au moins une seconde avant.
 
+- Le joueur reste en attente pendant cette partie, tant qu'il clique au moins toutes les 5 minutes : `js/live/news.js` le dit au
+  site. Si quelqu'un arrive, il est prévenu, et la vraie partie remplace celle du robot 3 secondes plus tard.
 - Tout se passe dans le navigateur, avec un serveur en mémoire et un second client jamais dessiné. La partie ne coûte
   pas de sucre, ne donne pas d'expérience et n'apparaît pas dans l'historique.
 - Le joueur choisit un robot facile, moyen ou difficile. Une victoire rapporte 1, 2 ou 3 caps selon ce niveau, noté au début de

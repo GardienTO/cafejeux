@@ -8,7 +8,7 @@ import { chatAfter, comeIn, guestsOf, lastChatId } from '../game/chat.mjs';
 import { opponentOf } from '../game/duel.mjs';
 import { findDuel } from '../game/duels.mjs';
 import { GAMES } from '../game/games.mjs';
-import { queuedPlayers, stayInQueue, waitingDuel } from '../game/matchmaker.mjs';
+import { keepWaiting, queuedPlayers, stayInQueue, waitingDuel, waitingGames } from '../game/matchmaker.mjs';
 import { countUnread, lastUnreadAuthor } from '../game/messages.mjs';
 import { findPlayer, findPlayers } from '../game/players.mjs';
 import { findPurse } from '../game/purses.mjs';
@@ -79,10 +79,12 @@ async function describeDuel(playerId) {
 	};
 }
 
-/** `after` est l'id du dernier message de tchat reçu, et `party` la partie à l'écran ; les deux sont facultatifs. */
+/** `after` est l'id du dernier message de tchat reçu, `party` la partie à l'écran, et `waiting` le jeu où le
+ *  joueur attend quelqu'un en jouant contre un robot. Tout est facultatif. */
 export async function show(req, res) {
 	const { player, query } = req;
 	await comeIn(player);
+	if (query.has('waiting')) await keepWaiting(query.integer('waiting'), player.id);
 	const tables = await tablesOf(player.id), members = await membershipsOf(player.id);
 	const { freeSugar, boughtSugar, caps } = await findPurse(player.id);
 	const unread = await countUnread(player.id);
@@ -102,6 +104,7 @@ export async function show(req, res) {
 		sent: (await sentChallenge(player.id))?.id ?? null,
 		refusal: await describeRefusal(player.id),
 		queue: await placeInQueue(player.id),
+		waiting: await waitingGames(player.id),
 		notice: text && format(text),
 		duel: await describeDuel(player.id),
 	});

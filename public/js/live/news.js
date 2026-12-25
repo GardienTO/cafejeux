@@ -6,6 +6,8 @@ const BAR_MS = 8_000;
 const INTERVAL = { active: 2, idle: 5, hidden: 15 };
 /** La page d'un jeu peut ne pas se charger : elle est redemandée après ce temps. */
 const RETRY_MS = 10_000;
+/** Pour lire qu'un adversaire arrive, avant que sa partie remplace celle du robot. */
+const SWITCH_MS = 3_000;
 
 export class News {
 	#client;
@@ -53,7 +55,7 @@ export class News {
 		this.#seconds = 0;
 		let news;
 		try {
-			news = await this.#server.news(this.#lastMessage, this.#chat.party);
+			news = await this.#server.news(this.#lastMessage, this.#chat.party, this.#page.waitingGame());
 			if (this.#paused) {
 				return;
 			}
@@ -96,7 +98,7 @@ export class News {
 	get #interval() {
 		const isActive = this.#chat.shown !== null || this.#challengesShown || this.#isQueued;
 		if (this.#page.isHidden()) {
-			return isActive ? INTERVAL.idle : INTERVAL.hidden;
+			return isActive || this.#page.waitingGame() !== null ? INTERVAL.idle : INTERVAL.hidden;
 		}
 		return isActive ? INTERVAL.active : INTERVAL.idle;
 	}
@@ -110,6 +112,7 @@ export class News {
 		this.#showApplications(news.applications);
 		this.#showChallenges(news);
 		this.#showQueue(news.queue);
+		this.#page.showWaitingPlayers(news.waiting);
 		if (news.notice !== this.#notice) {
 			this.#notice = news.notice;
 			this.#page.showNotice(news.notice);
@@ -202,6 +205,11 @@ export class News {
 		if (duel.accepted !== null) {
 			this.#client.headBar('defy@accepted', { _name: escape(duel.accepted) }, BAR_MS);
 		}
-		this.#client.load(`game/${duel.game}`);
+		const load = () => this.#client.load(`game/${duel.game}`);
+		if (this.#page.announceOpponent()) {
+			setTimeout(() => this.#page.isLoading() || load(), SWITCH_MS);
+		} else {
+			load();
+		}
 	}
 }

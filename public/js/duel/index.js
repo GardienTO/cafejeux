@@ -11,6 +11,8 @@ import { DuelView } from './view.js';
 const CONFIRMATION = 'Votre adversaire sera déclaré vainqueur. Êtes-vous sûr de vouloir abandonner la partie ?';
 /** Secondes de refus, une partie étant ouverte ailleurs, avant de ne plus chercher. Une partie quittée se ferme avant. */
 const MAX_REFUSALS = 3;
+/** Secondes sans un clic, contre un robot, avant de ne plus faire attendre personne. */
+const MAX_IDLE = 300;
 const ROBOT_CONFIRMATION = 'Êtes-vous sûr de vouloir abandonner la partie contre le robot ?';
 
 /** Quand le site ne répond pas : une partie contre un robot n'en a pas besoin. */
@@ -26,12 +28,28 @@ class DuelTable extends HTMLElement {
 	#robotVictory = null;
 	#waited = 0;
 	#refusals = 0;
+	#clickedAt = 0;
 	#lastFrame = 0;
 
 	/** Partie cherchée ou jouée. Un vrai adversaire prend la place d'un robot. */
 	get currentGame() {
 		const isBusy = this.#searching && (this.#game === null || this.#game.isRunning);
 		return isBusy && this.#robotTable === null ? Number(this.dataset.game) : null;
+	}
+
+	/** Jeu où le joueur attend encore quelqu'un, pendant sa partie contre un robot. */
+	get waitingGame() {
+		const isWaiting = this.#robotTable !== null && this.isPlaying && this.#waited - this.#clickedAt < MAX_IDLE;
+		return isWaiting ? Number(this.dataset.game) : null;
+	}
+
+	/** Rend false quand il n'y a pas de partie contre un robot à remplacer. */
+	announceOpponent() {
+		if (this.#robotTable === null || !this.isPlaying) {
+			return false;
+		}
+		this.#view.showArrival();
+		return true;
 	}
 
 	get isUsed() {
@@ -74,6 +92,7 @@ class DuelTable extends HTMLElement {
 	}
 
 	handleEvent(event) {
+		this.#clickedAt = this.#waited;
 		if (event.target.closest('.robotChoice') !== null) {
 			this.#view.keepRobotChoice();
 			return;
@@ -163,6 +182,7 @@ class DuelTable extends HTMLElement {
 	async #askForNews() {
 		if (!(await this.#game.poll()) && this.#ticker !== null) {
 			this.#stop();
+			this.#stopWaiting();
 			await this.#showPrize();
 		}
 	}
@@ -190,8 +210,8 @@ class DuelTable extends HTMLElement {
 		if (!this.#searching) {
 			return;
 		}
-		// Quelqu'un peut arriver juste avant : js/live/news.js ouvre alors sa partie.
-		server.cancelSearch();
+		// Le joueur attend toujours : js/live/news.js le dit au site, et ouvre la vraie partie quand quelqu'un arrive.
+		this.#clickedAt = this.#waited;
 		this.#robotTable = new RobotTable({
 			game: Number(game),
 			level: rank,
@@ -229,12 +249,20 @@ class DuelTable extends HTMLElement {
 	#quit = () => {
 		if (this.#game !== null) {
 			this.#game.leave();
+			this.#stopWaiting();
 		} else if (this.#searching) {
 			server.cancelSearch();
 		}
 		this.#searching = false;
 		this.#stop();
 	};
+
+	/** Une partie contre un robot est finie : personne ne doit plus arriver. */
+	#stopWaiting() {
+		if (this.#robotTable !== null) {
+			server.cancelSearch();
+		}
+	}
 
 	#stop() {
 		this.#ticker?.terminate();

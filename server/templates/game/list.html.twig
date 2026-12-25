@@ -14,6 +14,7 @@
       <a class="pic" {{ ui.to('game/' ~ game.id) }} {{ ui.htmlTip(tip) }}>
         <img class="label" alt="" src="img/games/label_{{ game.difficulty }}.gif"/>
         <img class="cover" alt="{{ game.name }}" src="games/img/{{ game.slug }}.gif"/>
+        <span class="waitingPlayer" data-game="{{ game.id }}"{% if game.id not in waiting %} hidden="hidden"{% endif %}>1 en attente</span>
       </a>
     </div>
   {% endfor %}

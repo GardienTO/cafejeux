@@ -25,6 +25,7 @@ function open({ isPlaying = false } = {}) {
 		stopSearch: () => (shown.searches = false),
 		showWindowWarning: html => (shown.warning = html),
 		isHidden: () => false,
+		waitingGame: () => null,
 	};
 	const server = {
 		news: () => {

@@ -17,8 +17,8 @@ function address(room) {
 }
 
 export const server = {
-	async news(after, party) {
-		const query = Object.entries({ after, party }).filter(([, value]) => value !== null);
+	async news(after, party, waiting) {
+		const query = Object.entries({ after, party, waiting }).filter(([, value]) => value !== null);
 		const response = await fetch(`live?${query.map(pair => pair.join('=')).join(';')}`);
 		if (!response.ok) {
 			throw new Error(`Requête refusée : ${response.status}`);

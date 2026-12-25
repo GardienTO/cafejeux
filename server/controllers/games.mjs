@@ -3,7 +3,7 @@ import { found } from '../core/http.mjs';
 import { escapeJson } from '../core/text.mjs';
 import { runningDuels } from '../game/duels.mjs';
 import { GAMES, prototypes, releasedGames, sharedOptions } from '../game/games.mjs';
-import { joinQueue, leaveQueue, queuedPlayers, waitingDuel } from '../game/matchmaker.mjs';
+import { joinQueue, leaveQueue, queuedPlayers, waitingDuel, waitingGames } from '../game/matchmaker.mjs';
 import { findPlayers } from '../game/players.mjs';
 import { updateDuel } from '../game/referee.mjs';
 import { isRobotGameShort, nextPrize, robotLimit, startRobotGame, winRobotGame } from '../game/robots.mjs';
@@ -12,7 +12,9 @@ import { currentPlayer } from '../guards.mjs';
 
 const DUELS_SHOWN = 50;
 
-export const list = (req, res) => res.page('game/list', { games: releasedGames, prototypes });
+export async function list(req, res) {
+	res.page('game/list', { games: releasedGames, prototypes, waiting: await waitingGames(req.player.id) });
+}
 export async function show(req, res) {
 	const game = found(GAMES.get(req.params.id));
 	res.page('game/show', {
