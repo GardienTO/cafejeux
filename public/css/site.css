@@ -676,6 +676,49 @@ a.contactButton {
 	padding-left: 10px;
 }
 
+/* Le gris des navigateurs se lisait mal sur le fond des champs. */
+::placeholder {
+	color: #f3d9bd;
+	opacity: 1;
+}
+
+/* Défi reçu : l'avatar à gauche, la proposition et les réponses à droite. */
+.challengeView {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 6px 12px;
+	margin-bottom: 15px;
+	padding: 10px;
+	text-align: left;
+	background-color: #48434b;
+	border: 1px solid #56505a;
+	border-radius: 10px;
+}
+
+.challengeView .avatar {
+	grid-row: span 3;
+	align-self: start;
+}
+
+.challengeView p,
+.challengeView a.button {
+	margin: 0;
+}
+
+.challengeView form {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.challengeView form input.button {
+	width: auto;
+	height: 23px;
+	margin: 0;
+	font-size: 11pt;
+	background-image: url('../img/icons/small_act_no.gif');
+}
+
 /* Même image que small_ad.gif, dont les bloqueurs de publicité peuvent refuser le nom. */
 a.b_ad {
 	background-image: url('../img/icons/small_screen.gif');

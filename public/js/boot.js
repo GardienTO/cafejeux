@@ -11,6 +11,8 @@
 	// Les scripts de la première page ont déjà tourné.
 	document.querySelectorAll('script[id^="jsid-"]').forEach(script => script.removeAttribute('id'));
 
+	// Début de l'adresse des images dans ctpl/.
+	js.App.DATA = './';
 	js.App.baseTitle = document.title;
 	js.App.setTitle(null);
 
