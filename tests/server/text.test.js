@@ -18,6 +18,7 @@ const FORMATTED = {
 	'[cite]mot[/cite]': '<cite>mot</cite>',
 	'#2#rouge##': '<span class="color_2">rouge</span>',
 	'a\nb': 'a<br/>b',
+	':xmas: :x': ':xmas: <img src="img/smiley/icon_mad.gif" alt=":x"/>',
 	'<b onclick="x">': '&lt;b onclick=&quot;x&quot;&gt;',
 	'[lien]javascript:a(1)[/lien]': '[lien]javascript:a(1)[/lien]',
 	'a\x010\x02b': 'a0b',

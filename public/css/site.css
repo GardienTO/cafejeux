@@ -1083,3 +1083,9 @@ body.message {
 	width: auto;
 	margin-left: 0;
 }
+
+/* L'icône est plus haute que la ligne d'origine, qui la coupait. */
+.forumContainer .becool {
+	line-height: 21px;
+	background-position: 5px center;
+}

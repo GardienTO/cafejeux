@@ -20,8 +20,8 @@ export const lengthOf = text => [...text].length;
 export const cutAt = (text, length) => [...text].slice(0, length).join('');
 
 const codes = Object.keys(SMILEYS).sort((a, b) => b.length - a.length).map(code => code.replace(/[()?!]/g, '\\$&'));
-// Les entités d'abord : la fin de « &quot; » n'est pas le début d'un clin d'œil.
-const SMILEY = new RegExp(`&#?\\w+;|${codes.join('|')}`, 'g');
+// Ni « &quot; » ni « :xmas: », une icône d'Eternaltwin, ne contiennent de smiley.
+const SMILEY = new RegExp(`&#?\\w+;|${codes.filter(code => /^:\w+:$/.test(code)).join('|')}|:[a-z][a-z0-9-]+:|${codes.join('|')}`, 'g');
 const drawSmileys = html => html.replace(SMILEY, code => (
 	SMILEYS[code] === undefined ? code : `<img src="img/smiley/icon_${SMILEYS[code]}.gif" alt="${code}"/>`
 ));
