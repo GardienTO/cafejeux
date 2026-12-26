@@ -192,6 +192,7 @@ export function createRouter() {
 	ready.get('/defy/choosePlayer', challenges.friends);
 	ready.form('/defy/new', challenges.form, challenges.send);
 	ready.post('/defy/cancel', challenges.cancel);
+	ready.post('/defy/rematch/:duel', challenges.rematch);
 	ready.post('/defy/:id/accept', challenges.accept);
 	ready.post('/defy/:id/refuse', challenges.refuse);
 

@@ -58,6 +58,36 @@ test("on ne défie qu'un joueur disponible", async () => {
 	includes(await send('Alice', 'Bob'), 'ne peut pas recevoir');
 	includes(await send('Alice', 'Alice'), 'vous-même');
 });
+async function playFriendly() {
+	await site.act('Bob', `defy/${await challenge('Alice', 'Bob')}/accept`);
+	const duel = await join('Alice', 5);
+	await join('Bob', 5);
+	return duel;
+}
+async function finish({ id }) {
+	await site.call('Alice', 'POST', `duel/${id}/claim/won`);
+	await site.call('Bob', 'POST', `duel/${id}/claim/not-won`);
+}
+test('un match amical fini, un joueur propose la revanche', async () => {
+	const duel = await playFriendly(), path = `defy/rematch/${duel.id}`;
+	assert.deepEqual([duel.kind, duel.table], ['friendly', null]);
+	await site.news('Alice');
+	includes(await site.act('Bob', path), 'pas disponible', 'la partie continue');
+	await finish(duel);
+	assert.equal(await site.statusOf('Carol', 'POST', path), 404);
+	assert.equal(await site.act('Bob', path), '<load>defy</load>');
+	const [{ id, name }] = (await site.news('Alice')).challenges;
+	assert.equal(name, 'Bob');
+	assert.equal(await site.act('Alice', `defy/${id}/accept`), '<load>game/5</load>');
+	assert.notEqual((await join('Bob', 5)).id, duel.id);
+});
+test("pas de revanche après une partie au bar", async () => {
+	await join('Alice', 5);
+	const duel = await join('Bob', 5);
+	assert.equal(duel.kind, 'bar');
+	await finish(duel);
+	assert.equal(await site.statusOf('Bob', 'POST', `defy/rematch/${duel.id}`), 404);
+});
 test('chaque joueur paie son sucre', async () => {
 	const id = await challenge('Alice', 'Bob');
 	while (await payGame(idOf('Bob')) !== null);
@@ -78,8 +108,8 @@ test("la partie d'une table compte pour son classement", async () => {
 	await site.act('Bob', `defy/${challengeId}/accept`);
 	const duel = await join('Alice', 5);
 	await join('Bob', 5);
-	await site.call('Alice', 'POST', `duel/${duel.id}/claim/won`);
-	await site.call('Bob', 'POST', `duel/${duel.id}/claim/not-won`);
+	assert.deepEqual([duel.kind, duel.table], ['table', id]);
+	await finish(duel);
 	assert.match(await site.visit('Alice', `group/${id}/ranking`), /Alice[^]*<strong>3<\/strong>/);
 	includes(await site.visit('Bob', `group/${id}/partyHistory`), 'Alice');
 });

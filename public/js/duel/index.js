@@ -26,6 +26,7 @@ class DuelTable extends HTMLElement {
 	#searching = false;
 	#requesting = false;
 	#game = null;
+	#duel = null;
 	#robotTable = null;
 	#robotVictory = null;
 	#waited = 0;
@@ -128,6 +129,12 @@ class DuelTable extends HTMLElement {
 			case 'decline':
 				this.#view.hideInvitation();
 				server.declineInvitation();
+				break;
+			case 'rematch':
+				window.js.XmlHttp.act(`defy/rematch/${this.#duel.id}`, button);
+				break;
+			case 'table':
+				window.js.XmlHttp.get(`group/${this.#duel.table}`, button);
 				break;
 			case 'rules':
 				this.#view.toggleRules();
@@ -255,6 +262,7 @@ class DuelTable extends HTMLElement {
 	}
 
 	#play(duel, link, robot = null) {
+		this.#duel = duel;
 		this.#game = new DuelGame({ duel, server: link, view: this.#view });
 		const { game, file, hint } = this.dataset;
 		this.#view.showGame(duel, { game: Number(game), file, hint, robot, bridge: this.#game.bridge });

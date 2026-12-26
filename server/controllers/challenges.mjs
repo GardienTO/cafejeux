@@ -5,6 +5,8 @@ import {
 	sendChallenge, sentChallenge,
 } from '../game/challenges.mjs';
 import { contactsOf } from '../game/contacts.mjs';
+import { opponentOf } from '../game/duel.mjs';
+import { findDuel } from '../game/duels.mjs';
 import { GAMES, releasedGames } from '../game/games.mjs';
 import { findByNumber, findPlayer } from '../game/players.mjs';
 import { closedGames } from '../game/settings.mjs';
@@ -58,6 +60,16 @@ export async function send(req, res) {
 	const problem = await sendingProblem(req.player, opponent, game, tableId);
 	if (problem) return res.errors(problem);
 	await sendChallenge(req.player.id, opponent.id, game.id, tableId);
+	res.load('defy');
+}
+/** Bouton de fin d'un match amical : le même jeu, contre le même adversaire. */
+export async function rematch(req, res) {
+	const duel = found(await findDuel(req.params.duel)), seat = found(duel.seatOf(req.player.id));
+	found(duel.kind === 'friendly');
+	const opponent = found(await findPlayer(duel.players[opponentOf(seat)]));
+	const problem = await sendingProblem(req.player, opponent, GAMES.get(duel.gameId), null);
+	if (problem) return res.alert(problem);
+	await sendChallenge(req.player.id, opponent.id, duel.gameId, null);
 	res.load('defy');
 }
 export async function cancel(req, res) {

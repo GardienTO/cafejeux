@@ -22,6 +22,8 @@ async function describe(duel, player) {
 	return {
 		id: duel.id,
 		seat,
+		kind: duel.kind,
+		table: duel.tableId,
 		names: seat === 1 ? [player.displayName, opponent.displayName] : [opponent.displayName, player.displayName],
 		opponent: { number: opponent.number, avatar: opponent.avatar?.gfx ?? null, level, progress },
 		options: duel.options,

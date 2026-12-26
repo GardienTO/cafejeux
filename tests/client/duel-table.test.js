@@ -166,6 +166,8 @@ beforeEach(() => {
 		robot: [],
 		texts: [],
 		parts: [],
+		filled: [],
+		end: null,
 		prize: { caps: 0, limit: 0 },
 	};
 	mock.method(performance, 'now', () => page.now);
@@ -184,7 +186,7 @@ beforeEach(() => {
 		hidden: false,
 		addEventListener() {},
 		removeEventListener() {},
-		importNode: () => null,
+		importNode: name => (page.filled.push(name), null),
 		querySelector: selector => (selector === '#siteSound a' ? soundButton : null),
 		createElement: name => {
 			const part = name === 'game-client' ? (page.client = new FakeGame()) : new FakePart();
@@ -201,6 +203,9 @@ beforeEach(() => {
 		}
 		if (url === 'duel/invitation/accept') {
 			return Response.json({ started: page.started });
+		}
+		if (url.startsWith('duel/d?')) {
+			return Response.json({ messages: [], state: { turn: 1, started: true, time: [300_000, 300_000], end: page.end } });
 		}
 		return Response.json({ duel: page.duel, hasStandby: page.hasStandby, sugar: { bought: 0, free: 1 } });
 	};
@@ -421,6 +426,39 @@ test('un joueur passe avant un robot', async () => {
 	assert.deepEqual(page.rooms, ['party_d']);
 	assert.equal(table.currentGame, EXPANZ);
 	assert.deepEqual(page.beacons, []);
+});
+
+async function finishDuel(kind, table) {
+	const view = openTable(), asked = [];
+	for (const name of ['over', 'over-friendly', 'over-table', 'rematch']) {
+		view.querySelector(`template[data-name=${name}]`).content = name;
+	}
+	js.XmlHttp = { get: path => asked.push(['get', path]), act: path => asked.push(['act', path]) };
+	page.duel = { id: 'd', seat: 1, kind, table, names: ['Alice', 'Bob'], options: [], start: null, opponent: OPPONENT };
+	click(view, 'search');
+	await wait(1);
+	page.end = { reason: 'finished', winner: 1 };
+	await wait(2);
+	return { table: view, asked, buttons: page.filled.at(-1) };
+}
+
+test('après un match amical, un bouton propose la revanche', async () => {
+	const { table, asked, buttons } = await finishDuel('friendly', null);
+	assert.equal(buttons, 'rematch');
+	assert.equal(table.querySelector('#backButton .opponent').textContent, 'Bob');
+	click(table, 'rematch');
+	assert.deepEqual(asked, [['act', 'defy/rematch/d']]);
+});
+
+test('après un match de table, un bouton ramène à la table', async () => {
+	const { table, asked, buttons } = await finishDuel('table', 7);
+	assert.equal(buttons, 'over-table');
+	click(table, 'table');
+	assert.deepEqual(asked, [['get', 'group/7']]);
+});
+
+test('après un match au bar, un bouton cherche un autre adversaire', async () => {
+	assert.equal((await finishDuel('bar', null)).buttons, 'over');
 });
 
 test("un son dit qu'un adversaire est venu, sans attendre le jeu", async () => {

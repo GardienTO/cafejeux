@@ -15,6 +15,9 @@ const RESULTS = {
 	finished: { won: () => 'Vous remportez ce match !', lost: () => 'Vous avez perdu !' },
 };
 
+/** Boutons de fin de partie, selon le type de match. */
+const OVER = { bar: 'over', friendly: 'over-friendly', table: 'over-table' };
+
 const ROBOT_KEY = 'duel:robot';
 const ROBOT_LEVEL_KEY = 'duel:robot-level';
 const welcome = level =>
@@ -22,6 +25,7 @@ const welcome = level =>
 
 export class DuelView extends GamePanel {
 	#opponent = '';
+	#kind = 'bar';
 	/** Ce que le jeu écrit à côté de l'avatar, et ce qu'on dit quand il n'écrit rien. */
 	#infos = '';
 	#hint = '';
@@ -78,8 +82,9 @@ export class DuelView extends GamePanel {
 	 * L'adversaire est null pour un robot. Le second paramètre complète les réglages du client. `robot` a le niveau du
 	 * robot, et ce que rapporte une victoire.
 	 */
-	showGame({ id, seat, names, options, opponent }, { game, file, hint = '', bridge, robot }) {
+	showGame({ id, seat, kind = 'bar', names, options, opponent }, { game, file, hint = '', bridge, robot }) {
 		this.#opponent = names[2 - seat];
+		this.#kind = kind;
 		this.#hint = hint;
 
 		// Tout de suite, avant l'écran de chargement : le joueur regarde peut-être un autre onglet.
@@ -203,12 +208,18 @@ export class DuelView extends GamePanel {
 	}
 
 	showOver() {
-		this.fill('#backButton', 'over');
+		this.fill('#backButton', OVER[this.#kind]);
+	}
+
+	/** Seulement quand les deux joueurs ont fini : avant, l'adversaire est encore occupé. */
+	#showRematch() {
+		this.fill('#backButton', 'rematch');
+		this.find('#backButton .opponent').textContent = this.#opponent;
 	}
 
 	/** `won` est null pour un match nul. */
 	showResult({ reason, won }) {
-		this.showOver();
+		this.#kind === 'friendly' ? this.#showRematch() : this.showOver();
 		this.table.classList.toggle('p2offline', reason === 'left' && won === true);
 		let text = 'Match nul !';
 		if (reason === 'cancelled') {

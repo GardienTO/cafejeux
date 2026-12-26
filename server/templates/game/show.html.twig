@@ -107,6 +107,15 @@
         <a class="button b_back" {{ ui.to('game') }}>Retour au bar</a>
         <a class="button b_play" {{ ui.to('game/' ~ game.id) }}>Trouver un autre adversaire</a>
       </template>
+      <template data-name="over-friendly"><a class="button b_back" {{ ui.to('game') }}>Retour au bar</a></template>
+      <template data-name="rematch">
+        <a class="button b_back" {{ ui.to('game') }}>Retour au bar</a>
+        <a class="button b_fight" href="#" data-action="rematch">Proposer la revanche à <span class="opponent"></span></a>
+      </template>
+      <template data-name="over-table">
+        <a class="button b_back" {{ ui.to('game') }}>Retour au bar</a>
+        <a class="button" href="#" data-action="table">Retour à la table</a>
+      </template>
     </duel-table>
   {% else %}
     <h1><strong>Jeu :</strong> {{ game.name }}</h1>
