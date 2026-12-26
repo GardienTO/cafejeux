@@ -41,6 +41,10 @@ export function readConfig(env = process.env) {
 			throw new Error(`CAFEJEUX_ADMINISTRATORS : id Eternaltwin attendu : ${player}`);
 		}
 	}
+	const forumSections = list(env.CAFEJEUX_ETWIN_FORUM);
+	for (const section of forumSections) {
+		if (!/^[\w-]{1,36}$/.test(section)) throw new Error(`CAFEJEUX_ETWIN_FORUM : clé ou id de section attendu : ${section}`);
+	}
 	return {
 		port: Number(get('PORT', 8080)),
 		host: get('HOST', '127.0.0.1'),
@@ -51,6 +55,7 @@ export function readConfig(env = process.env) {
 		eternaltwin: { uri, api, id, secret, callback: `${siteUri}/oauth/callback` },
 		databaseUrl: get('DATABASE_URL', 'postgres://cafejeux:cafejeux@127.0.0.1:5432/cafejeux'),
 		administrators,
+		forumSections,
 		moderators: list(env.CAFEJEUX_MODERATORS),
 	};
 }

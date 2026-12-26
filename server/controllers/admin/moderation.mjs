@@ -35,6 +35,7 @@ export async function removePost(req, res) {
 	const post = await findPost(req.params.id);
 	// Les forums des tables ne sont pas publics.
 	if (!post || !(await findThread(post.threadId, req.player.id))?.forum) return show(req, res, { error: "Ce message n'existe plus." });
+	if (post.etwinId !== null) return show(req, res, { error: "Ce message se supprime sur le forum d'Eternaltwin." });
 	await deletePost(post);
 	await logPostDeletion(req.player, post, await findPlayer(post.authorId));
 	await show(req, res, { done: 'Le message est supprimé.' });

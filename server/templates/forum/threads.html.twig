@@ -20,15 +20,15 @@
         {% if thread.isLocked %}<img class="lockicon" alt="Verrou" src="img/icons/small_lock.gif" title="Sujet verrouillé"/>{% endif %}
         {{ thread.title }}
       </td>
-      <td class="user">{{ local.author(players[thread.authorId]) }}</td>
+      <td class="user">{{ local.author(players[thread.authorId] ?? null, thread.authorName) }}</td>
       <td class="msgcount">{{ thread.postCount - 1 }}</td>
-      <td class="lastmsg">{{ thread.lastPostAt|hour }}, {{ local.author(players[thread.lastAuthorId]) }}</td>
+      <td class="lastmsg">{{ thread.lastPostAt|hour }}, {{ local.author(players[thread.lastAuthorId] ?? null, thread.lastAuthorName) }}</td>
     </tr>
   {% endfor %}
 </table>
 
 {# Le clic sur un nom ne doit pas ouvrir aussi le sujet. #}
-{% macro author(player) %}
+{% macro author(player, name) %}
 {% import 'macros.html.twig' as ui %}
-<span onclick="event.stopPropagation();">{{ ui.user(player) }}</span>
+{% if player %}<span onclick="event.stopPropagation();">{{ ui.user(player) }}</span>{% else %}{{ name }}{% endif %}
 {% endmacro %}

@@ -41,6 +41,7 @@ services:
       CAFEJEUX_ETWIN_API: http://eternaltwin:50320
       # Avec l'Eternaltwin de test, un nom suffit.
       CAFEJEUX_ADMINISTRATORS: ${CAFEJEUX_ADMINISTRATORS:-Alice}
+      CAFEJEUX_ETWIN_FORUM: ${CAFEJEUX_ETWIN_FORUM:-}
     volumes:
       - .:/app
       - node_modules:/app/node_modules

@@ -1,11 +1,11 @@
-{# `thread` est null pour un aperçu. #}
+{# `thread` est null pour un aperçu, et `author` pour quelqu'un d'Eternaltwin qui n'est jamais venu au Café. #}
 {% import 'macros.html.twig' as ui %}
-{% set moderator = is_moderator(author) ? ' thread_mode' : '' %}
+{% set moderator = author and is_moderator(author) ? ' thread_mode' : '' %}
 <tr class="head{{ moderator }} readed_{{ isUnread ? 'false' : 'true' }}">
-  <td class="avatarContainer" rowspan="2">{{ ui.avatar(author) }}</td>
+  <td class="avatarContainer" rowspan="2">{% if author %}{{ ui.avatar(author) }}{% else %}<div class="avatar"></div>{% endif %}</td>
   <td class="header">
     <span class="user">
-      {{ ui.user(author) }}
+      {% if author %}{{ ui.user(author) }}{% else %}{{ post.authorName }}{% endif %}
       {% if moderator %}<em {{ ui.tip('Ce message a été posté par un modérateur du forum.') }}><img alt="*" src="img/icons/small_admin.gif"/> Modérateur</em>{% endif %}
     </span>
     <span class="date">{{ ui.date(post.postedAt) }}</span>
@@ -15,9 +15,9 @@
   <td class="content">
     {{ post.content|formatted }}
     {% if thread %}
-      {% if is_moderator(player) %}
+      {% if is_moderator(player) and thread.etwinId is null %}
         <a class="button b_delete" {{ ui.doesAfter('Voulez-vous vraiment effacer ce message ?', 'forum/post/' ~ post.id ~ '/delete') }}>Supprimer</a>
-      {% elseif can_report and author.id != player.id %}
+      {% elseif can_report and author and author.id != player.id %}
         <a class="button b_report" {{ ui.doesAfter('Êtes-vous sûr de vouloir prévenir les modérateurs à propos de ce message ?', 'forum/post/' ~ post.id ~ '/report') }}>Prévenir</a>
       {% endif %}
     {% endif %}

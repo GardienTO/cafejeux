@@ -1,0 +1,13 @@
+{% extends 'fragment.html.twig' %}
+
+{% block main %}
+  {% import 'macros.html.twig' as ui %}
+  <div class="forumContainer">
+    <a class="button b_back" {{ ui.to(address) }}>Retour</a>
+    <h1><strong>Écrire</strong> sur le forum</h1>
+    <p>Ce forum est aussi celui d'Eternaltwin. Pour y écrire, reconnectez-vous en acceptant que CaféJeux y poste vos messages.</p>
+    <form method="post" action="/oauth/start">
+      <input class="button" type="submit" value="Se reconnecter avec Eternaltwin"/>
+    </form>
+  </div>
+{% endblock %}

@@ -1,13 +1,24 @@
 // Forums publics, et forum privé de chaque table, qui est un seul sujet.
+import { config } from '../config.mjs';
 import * as db from '../core/db.mjs';
 import { lengthOf } from '../core/text.mjs';
 import { now } from '../core/clock.mjs';
 
-/** Avec les numéros du site d'origine. */
+/** Avec les numéros du site d'origine. `section` : celle du forum d'Eternaltwin qui remplace ce forum, ou null. */
 export const FORUMS = new Map([
-	{ id: 5, title: 'Le Café Jeux', icon: 'large_chat.gif', description: "Bienvenue sur l'espace de discussions de la communauté du Café Jeux !" },
-	{ id: 2, title: 'Les tables', icon: 'large_table.gif', description: 'Présentez vos tables ici et organisez vos événements !' },
+	{
+		id: 5, title: 'Le Café Jeux', icon: 'large_chat.gif', description: "Bienvenue sur l'espace de discussions de la communauté du Café Jeux !",
+		get section() { return config.forumSections[0] ?? null; },
+	},
+	{
+		id: 2, title: 'Les tables', icon: 'large_table.gif', description: 'Présentez vos tables ici et organisez vos événements !',
+		get section() { return config.forumSections[1] ?? null; },
+	},
 ].map(forum => [forum.id, forum]));
+export const isLinked = () => config.forumSections.length > 0;
+/** Une fois le site relié à Eternaltwin, un forum sans section n'existe plus. */
+export const openForums = () => [...FORUMS.values()].filter(({ section }) => section !== null || !isLinked());
+export const findForum = id => openForums().find(forum => forum.id === id) ?? null;
 export const MAX_TITLE = 34;
 const POSTS_PER_PAGE = 15, THREADS_PER_PAGE = 20;
 const MAX_TERMS = 8, MIN_TERM_LENGTH = 2;
@@ -35,7 +46,7 @@ export const countPostsAfter = (threadId, postId) => db.count(
 
 /** `forum` est null pour le forum d'une table. `lastReadId` : dernier message vu par le joueur, 0 s'il n'a jamais ouvert le sujet. */
 const select = async (condition, readerId, values = {}) => (await db.shapes(
-	`SELECT thread.*, summary.post_count, summary.last_post_id, last_post.author_id AS last_author_id,
+	`SELECT thread.*, summary.post_count, summary.last_post_id, last_post.author_id AS last_author_id, last_post.author_name AS last_author_name,
 	   last_post.posted_at AS last_post_at, COALESCE(reading.last_post_id, 0) AS last_read_id,
 	   COALESCE(reading.is_bookmarked, false) AS is_bookmarked
 	 FROM forum_thread AS thread

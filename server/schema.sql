@@ -346,3 +346,15 @@ CREATE TABLE IF NOT EXISTS duel_standby (
   seen_at BIGINT NOT NULL,
   declined_id VARCHAR(36) REFERENCES player (id) ON DELETE SET NULL
 );
+
+-- Copie du forum d'Eternaltwin (game/etwin-forum.mjs). `author_id` est null quand l'auteur n'est jamais venu au Café : son nom est
+-- dans `author_name`. `etwin_state` et `etwin_revision` disent si la copie est à jour.
+ALTER TABLE forum_thread ADD COLUMN IF NOT EXISTS etwin_id VARCHAR(36) UNIQUE;
+ALTER TABLE forum_thread ADD COLUMN IF NOT EXISTS etwin_state VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE forum_thread ADD COLUMN IF NOT EXISTS author_name VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE forum_thread ALTER COLUMN author_id DROP NOT NULL;
+ALTER TABLE forum_thread ALTER COLUMN title TYPE VARCHAR(80);
+ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS etwin_id VARCHAR(36) UNIQUE;
+ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS etwin_revision VARCHAR(36);
+ALTER TABLE forum_post ADD COLUMN IF NOT EXISTS author_name VARCHAR(64) NOT NULL DEFAULT '';
+ALTER TABLE forum_post ALTER COLUMN author_id DROP NOT NULL;

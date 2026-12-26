@@ -1,8 +1,9 @@
-// Connexion avec Eternaltwin (OAuth 2, https://eternaltwin.org/docs/app/etwin-oauth). Le jeton d'accès ne sert qu'à lire l'identité du
-// joueur, puis est jeté.
+// Connexion avec Eternaltwin (OAuth 2, https://eternaltwin.org/docs/app/etwin-oauth). Le jeton d'accès sert à lire l'identité du joueur,
+// puis est jeté, sauf s'il permet d'écrire sur le forum d'Eternaltwin : la session le garde alors.
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { config } from '../config.mjs';
 import { signIn } from '../game/entrance.mjs';
+import { isLinked } from '../game/forums.mjs';
 
 const TIMEOUT = 10_000;
 /** Refus que le joueur peut comprendre, par code d'erreur d'Eternaltwin. */
@@ -25,7 +26,7 @@ async function ask(path, headers, body) {
 	try { return JSON.parse(text); } catch { throw new Error(`Eternaltwin ${path} : réponse ${response.status} illisible`); }
 }
 
-/** Les tests remplacent cette fonction. Rend { id, name }, ou { refusal } avec un code d'erreur. */
+/** Les tests remplacent cette fonction. Rend { id, name, forumToken }, ou { refusal } avec un code d'erreur. */
 export const provider = {
 	async identify(code) {
 		const { id, secret } = config.eternaltwin;
@@ -38,7 +39,7 @@ export const provider = {
 		if (self.type !== 'AccessToken' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(self.user?.id) || typeof name !== 'string') {
 			throw new Error("Eternaltwin : ce compte n'est pas celui d'un joueur");
 		}
-		return { id: self.user.id, name };
+		return { id: self.user.id, name, forumToken: isLinked() && self.scopes?.forum_write === true ? token.access_token : null };
 	},
 };
 
@@ -49,7 +50,8 @@ export async function start(req, res) {
 	const { uri, id, callback } = config.eternaltwin;
 	const state = randomBytes(32).toString('hex');
 	await req.session.save({ state });
-	const query = new URLSearchParams({ response_type: 'code', client_id: id, redirect_uri: callback, state, scope: 'base' });
+	const scope = isLinked() ? 'base forum:write' : 'base';
+	const query = new URLSearchParams({ response_type: 'code', client_id: id, redirect_uri: callback, state, scope });
 	// Eternaltwin ne lit pas « + » comme une espace.
 	res.redirect(`${uri}/oauth/authorize?${query.toString().replaceAll('+', '%20')}`);
 }

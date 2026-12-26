@@ -38,9 +38,11 @@
   <h2><strong>Derniers</strong> messages des forums</h2>
   {% for post in posts %}
     <div class="message">
-      <div class="head"><strong>{{ here.name(players[post.authorId] ?? null, staff) }}</strong>, {{ ui.date(post.postedAt) }}, <a {{ ui.to('forum/thread/' ~ post.threadId) }}>voir le sujet</a></div>
+      <div class="head"><strong>{{ post.authorId ? here.name(players[post.authorId] ?? null, staff) : post.authorName }}</strong>, {{ ui.date(post.postedAt) }}, <a {{ ui.to('forum/thread/' ~ post.threadId) }}>voir le sujet</a></div>
       <div>{{ post.content|formatted }}</div>
-      {{ form.action('admin/moderation/post/' ~ post.id ~ '/delete', 'Supprimer', 'Supprimer ce message ? Tout le sujet disparaît si c’est le premier.') }}
+      {% if post.etwinId is null %}
+        {{ form.action('admin/moderation/post/' ~ post.id ~ '/delete', 'Supprimer', 'Supprimer ce message ? Tout le sujet disparaît si c’est le premier.') }}
+      {% endif %}
       {{ here.mute(players[post.authorId] ?? null) }}
     </div>
   {% else %}

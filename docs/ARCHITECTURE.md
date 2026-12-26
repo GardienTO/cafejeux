@@ -33,11 +33,23 @@ reconnecter, sauf celle où une partie se joue. Cela ne concerne que les fenêtr
 ## Connexion des joueurs
 
 `controllers/etwin.mjs` suit le parcours OAuth 2 d'Eternaltwin : un `state` aléatoire, utilisable une seule fois, puis un jeton
-qui sert une fois à lire l'id et le nom du joueur, et qui est aussitôt oublié. Un bannissement sur Eternaltwin ne compte
+qui sert une fois à lire l'id et le nom du joueur, et qui est aussitôt oublié, sauf si
+le forum est relié (voir plus bas). Un bannissement sur Eternaltwin ne compte
 donc qu'à la connexion suivante. Il n'y a pas d'inscription sur le site.
 
 **Doubles comptes** : `game/traces.mjs` note, à chaque ouverture du site, le réseau du joueur et l'empreinte d'un repère que garde son
 navigateur. `admin/doubles` montre les comptes qui en partagent un ; rien n'est décidé tout seul. Ces traces durent 90 jours.
+
+## Forum relié à Eternaltwin
+
+`CAFEJEUX_ETWIN_FORUM` nomme la section du forum d'Eternaltwin que montre la page Forum. Vide, le site garde son propre forum.
+
+- **Lecture** : `game/etwin-forum.mjs` copie la section dans `forum_thread` et `forum_post`, et la relit quand un joueur ouvre le
+  forum. Une page n'attend pas Eternaltwin plus d'une demi-seconde : elle montre sinon la dernière copie.
+- **Écriture** : la connexion demande `forum:write`, et la session garde le jeton du joueur pour écrire en son nom. Eternaltwin doit
+  d'abord permettre ce droit à l'application : sinon, plus personne ne peut se connecter.
+- **Textes** : `game/marktwin.mjs` les traduit dans les deux sens. Un message écrit au Café y garde son texte d'origine.
+- **Modération** : elle se fait sur Eternaltwin, et la copie suit. Les forums des tables restent sur le site.
 
 ## Administration
 

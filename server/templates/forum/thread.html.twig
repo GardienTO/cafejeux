@@ -17,11 +17,12 @@
         {% if shown %}
           <table class="{{ class }}">
             {% for post in shown %}
-              {{ include('forum/post.html.twig', { author: players[post.authorId], isUnread: post.id > thread.lastReadId }) }}
+              {{ include('forum/post.html.twig', { author: players[post.authorId] ?? null, isUnread: post.id > thread.lastReadId }) }}
             {% endfor %}
           </table>
         {% endif %}
       {% endfor %}
+      {% if etwin_address %}<a class="button b_view" href="{{ etwin_address }}" target="_blank" rel="noopener">Voir sur Eternaltwin</a>{% endif %}
       <div id="threadButtons">{{ include('forum/thread_buttons.html.twig') }}</div>
       {{ ui.pages('forum/thread/' ~ thread.id ~ '?page=', page, pages) }}
     </div>
